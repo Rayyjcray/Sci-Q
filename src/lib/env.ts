@@ -1,21 +1,17 @@
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-
-if (!supabaseUrl) {
-  throw new Error('Missing VITE_SUPABASE_URL environment variable.')
-}
-
-if (!supabasePublishableKey) {
-  throw new Error('Missing VITE_SUPABASE_PUBLISHABLE_KEY environment variable.')
-}
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL ?? '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
 
 export const env = {
   supabaseUrl,
-  supabasePublishableKey,
-} as const
+  supabaseAnonKey,
+  appUrl: import.meta.env.VITE_APP_URL ?? window.location.origin,
+};
 
-console.log('Supabase URL:', import.meta.env.VITE_SUPABASE_URL)
-console.log(
-  'Supabase key prefix:',
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.slice(0, 20),
-)
+export function isSupabaseConfigured(): boolean {
+  return Boolean(
+    supabaseUrl &&
+      supabaseAnonKey &&
+      !supabaseUrl.includes('your-project') &&
+      !supabaseAnonKey.includes('your-anon-key')
+  );
+}
