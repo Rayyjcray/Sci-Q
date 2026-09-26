@@ -27,6 +27,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [mode, setMode] = useState<Mode>(params.get('mode') === 'signup' ? 'signup' : 'signin');
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -71,10 +72,20 @@ export default function LoginPage() {
 
         navigate('/home', { replace: true });
       } else {
+        const trimmedDisplayName = displayName.trim();
+
+        if (trimmedDisplayName.length < 2) {
+          setError('Enter a display name with at least 2 characters.');
+          return;
+        }
+
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
+            data: {
+              display_name: trimmedDisplayName,
+            },
             emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
@@ -208,6 +219,26 @@ export default function LoginPage() {
           <div className="auth__divider">or with your email</div>
 
           <form className="auth__form" onSubmit={handleEmailSubmit}>
+            {mode === 'signup' && (
+              <div className="auth__field">
+                <label htmlFor="auth-display-name">Display name</label>
+                <div className="auth__input">
+                  <Icon name="person" size={18} />
+                  <input
+                    id="auth-display-name"
+                    className="input"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="How should we call you?"
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                    minLength={2}
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
             <div className="auth__field">
               <label htmlFor="auth-email">Email</label>
               <div className="auth__input">
