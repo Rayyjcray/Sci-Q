@@ -1,3 +1,4 @@
+main.auth-page { background: radial-gradient(circle at 14% 18%, rgba(255, 107, 85, .22) 0, transparent 28rem), radial-gradient(circle at 88% 82%, rgba(199, 238, 98, .14) 0, transparent 30rem), radial-gradient(circle at 82% 12%, rgba(142, 219, 255, .12) 0, transparent 24rem), #14243b; }
 :root {
   font-family: 'Trebuchet MS', 'Avenir Next', sans-serif;
   color: #14243b;
