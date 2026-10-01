@@ -1,68 +1,58 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../../../lib/supabase'
-import { signOut as signOutService } from '../services/auth.service'
-import { AuthContext, type AuthContextValue } from './auth-context'
 
-interface AuthProviderProps {
-  children: ReactNode
+interface AuthContextValue {
+  session: Session | null
+  loading: boolean
+  signOut: () => Promise<void>
 }
 
-export function AuthProvider({ children }: AuthProviderProps) {
+const AuthContext = createContext<AuthContextValue | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    let isMounted = true
-
-    async function loadSession() {
-      const {
-        data: { session: initialSession },
-      } = await supabase.auth.getSession()
-
-      if (isMounted) {
-        setSession(initialSession)
-        setIsLoading(false)
-      }
+    if (!supabase) {
+      setLoading(false)
+      return
     }
 
-    void loadSession()
+    let mounted = true
+    void supabase.auth.getSession().then(({ data }) => {
+      if (mounted) {
+        setSession(data.session)
+        setLoading(false)
+      }
+    })
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
-      setIsLoading(false)
+      setLoading(false)
     })
 
     return () => {
-      isMounted = false
-      subscription.unsubscribe()
+      mounted = false
+      data.subscription.unsubscribe()
     }
   }, [])
 
-  const value = useMemo<AuthContextValue>(
-    () => ({
-      session,
-      user: session?.user ?? null,
-      isLoading,
-      signOut: async () => {
-        const { error } = await signOutService()
-
-        if (error) {
-          throw error
-        }
-
-        setSession(null)
-      },
-    }),
-    [isLoading, session],
-  )
+  const value = useMemo<AuthContextValue>(() => ({
+    session,
+    loading,
+    signOut: async () => {
+      if (supabase) await supabase.auth.signOut()
+      setSession(null)
+    },
+  }), [loading, session])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (!context) throw new Error('useAuth must be used inside AuthProvider')
+  return context
 }

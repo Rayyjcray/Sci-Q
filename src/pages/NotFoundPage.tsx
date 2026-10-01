@@ -1,20 +1,5 @@
 import { Link } from 'react-router-dom'
 
 export function NotFoundPage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <section className="text-center">
-        <h1 className="text-4xl font-bold text-slate-900">Page not found</h1>
-        <p className="mt-3 text-slate-600">
-          The Sci-Q page you requested does not exist.
-        </p>
-        <Link
-          to="/"
-          className="mt-6 inline-block rounded-lg bg-cyan-600 px-4 py-2 font-semibold text-white"
-        >
-          Return home
-        </Link>
-      </section>
-    </main>
-  )
+  return <main className="center-page"><section className="auth-card"><p className="eyebrow">404 · LOST IN THE LAB</p><h1>This page went off the map.</h1><Link className="button primary" to="/">Back to Sci-Q →</Link></section></main>
 }
