@@ -1,21 +1,11 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '../../features/auth/hooks/auth-context.ts'
+import { useAuth } from '../../features/auth/hooks/useAuth'
 
 export function ProtectedRoute() {
-  const { user, isLoading } = useAuth()
+  const { session, loading } = useAuth()
   const location = useLocation()
 
-  if (isLoading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p className="text-slate-600">Loading Sci-Q...</p>
-      </main>
-    )
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace state={{ from: location }} />
-  }
-
+  if (loading) return <main className="center-page">Loading your lab...</main>
+  if (!session) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
   return <Outlet />
 }

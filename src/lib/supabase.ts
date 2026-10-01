@@ -1,11 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { env } from './env'
 
-// Vite uses import.meta.env, NOT process.env!
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-if (!supabaseUrl || !supabaseKey) {
-  console.error('Supabase environment variables are missing! Check your .env file.');
-}
-
-export const supabase = createClient(supabaseUrl, supabaseKey);
+export const supabase: SupabaseClient | null = env.supabaseUrl && env.supabaseKey
+  ? createClient(env.supabaseUrl, env.supabaseKey, { auth: { flowType: 'pkce', detectSessionInUrl: false } })
+  : null
