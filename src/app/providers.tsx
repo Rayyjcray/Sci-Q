@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { AuthProvider } from '../features/auth/hooks/useAuth'
+import { AuthProvider } from '../features/auth/hooks/AuthProvider'
 
 const queryClient = new QueryClient()
 
