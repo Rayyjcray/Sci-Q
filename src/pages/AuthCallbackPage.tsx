@@ -10,5 +10,5 @@ export function AuthCallbackPage() {
     if (!supabase || !code) { navigate('/auth/error?error_description=Authentication could not be completed.', { replace: true }); return }
     void supabase.auth.exchangeCodeForSession(code).then(({ error }) => navigate(error ? `/auth/error?error_description=${encodeURIComponent(error.message)}` : '/dashboard', { replace: true }))
   }, [navigate, params])
-  return <main className="center-page">Completing authentication...</main>
+  return <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">Completing authentication...</main>
 }

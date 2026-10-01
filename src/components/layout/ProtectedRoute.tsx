@@ -5,7 +5,7 @@ export function ProtectedRoute() {
   const { session, loading } = useAuth()
   const location = useLocation()
 
-  if (loading) return <main className="center-page">Loading your lab...</main>
+  if (loading) return <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">Loading your lab...</main>
   if (!session) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
   return <Outlet />
 }
