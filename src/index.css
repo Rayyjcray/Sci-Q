@@ -11,6 +11,7 @@
   --color-sky: #8edbff;
   --color-violet: #c3b5ff;
   --color-warm: #fff2e8;
+  --background-image-auth: linear-gradient(rgba(20, 36, 59, .18), rgba(20, 36, 59, .24)), url('/login/login-background.png');
 }
 
 @layer base {
