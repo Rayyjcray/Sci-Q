@@ -1,140 +1,246 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import {
-  signInWithGoogle,
-  signInWithPassword,
-  signUpWithPassword,
-} from '../features/auth/services/auth.service'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { PixelScene } from '../components/pixel/sprites'
+import { Brand } from '../components/ui/Brand'
+import { ThemeControls } from '../components/ui/ThemeControls'
+import { signInWithPassword, signUpWithPassword } from '../features/auth/services/auth.service'
+import { useAuth } from '../features/auth/hooks/useAuth'
+import { homeFor, type Role } from '../features/game/content'
+import { useGame } from '../features/game/useGame'
 import { isSupabaseConfigured } from '../lib/env'
+import { cx } from '../lib/cx'
 
-type Mode = 'signin' | 'signup'
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const STRENGTH = ['Too weak', 'Weak', 'Okay', 'Strong', 'Very strong']
+
+function strength(value: string) {
+  return Number(value.length >= 8) + Number(/\d/.test(value)) + Number(/[A-Z]/.test(value)) + Number(/[^A-Za-z0-9]/.test(value))
+}
 
 export function LoginPage() {
+  const { session, loading } = useAuth()
+  const { profile, fx, remember, enter, openForgot } = useGame()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [mode, setMode] = useState<Mode>(
-    params.get('mode') === 'signup' ? 'signup' : 'signin',
-  )
-  const [displayName, setDisplayName] = useState('')
+  const [role, setRole] = useState<Role>(params.get('role') === 'master' ? 'master' : 'student')
+  const [mode, setMode] = useState<'in' | 'up'>(params.get('mode') === 'signup' ? 'up' : 'in')
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [message, setMessage] = useState('')
+  const [code, setCode] = useState('')
+  const [show, setShow] = useState(false)
+  const [caps, setCaps] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const signup = mode === 'up'
+  const student = role === 'student'
+  const score = strength(password)
 
-  async function submit(event: FormEvent) {
+  if (isSupabaseConfigured() && loading) {
+    return <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">Loading...</main>
+  }
+  if ((isSupabaseConfigured() ? Boolean(session) : Boolean(profile.role)) && !notice) {
+    return <Navigate to={params.get('next') || homeFor(profile.role)} replace />
+  }
+
+  function setField(field: string, value: string) {
+    if (field === 'n') setName(value)
+    if (field === 'e') setEmail(value)
+    if (field === 'p') setPassword(value)
+    if (field === 'c') setCode(value.toUpperCase())
+  }
+
+  function validate() {
+    const next: Record<string, string> = {}
+    if (signup && name.trim().length < 2) next.n = 'Enter your full name.'
+    if (!EMAIL.test(email.trim())) next.e = 'Enter a valid email, like name@school.edu.'
+    if (signup ? !(password.length >= 8 && /\d/.test(password)) : password.length < 1) {
+      next.p = signup ? 'Use 8+ characters and at least one number.' : 'Enter your password.'
+    }
+    if (signup && student && code.trim().length < 4) next.c = 'Enter the code from your Quest Master.'
+    setErrors(next)
+    const first = Object.keys(next)[0]
+    if (first) document.getElementById(first)?.focus()
+    return Object.keys(next).length === 0
+  }
+
+  function blurField(field: 'e' | 'p', value: string) {
+    if (!value.trim()) return
+    let message = ''
+    if (field === 'e' && !EMAIL.test(value.trim())) message = 'Enter a valid email, like name@school.edu.'
+    if (field === 'p' && signup && !(value.length >= 8 && /\d/.test(value))) message = 'Use 8+ characters and at least one number.'
+    setErrors((current) => ({ ...current, [field]: message }))
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setNotice('')
+    if (!validate()) return
+    const learner = signup ? name.trim() : email.trim().split('@')[0]
     setBusy(true)
-    setMessage('')
     try {
-      const result =
-        mode === 'signup'
-          ? await signUpWithPassword({ displayName, email, password })
-          : await signInWithPassword(email, password)
+      if (!isSupabaseConfigured()) {
+        enter(role, learner)
+        navigate(params.get('next') || homeFor(role), { replace: true })
+        return
+      }
+      const result = signup
+        ? await signUpWithPassword({
+            displayName: name.trim(),
+            email: email.trim(),
+            password,
+            role,
+            enrollmentCode: student ? code.trim() : undefined,
+          })
+        : await signInWithPassword(email.trim(), password)
       if (result.error) throw result.error
-      if (mode === 'signup' && !result.data.session)
-        setMessage('Account created. Check your email to confirm it.')
-      else navigate('/dashboard', { replace: true })
+      if (signup && !result.data.session) {
+        remember(role, learner)
+        setNotice('Account created. Check your email to confirm it.')
+        return
+      }
+      enter(role, learner)
+      navigate(params.get('next') || homeFor(role), { replace: true })
     } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : 'Authentication failed.',
-      )
+      setErrors({ form: error instanceof Error ? error.message : 'Authentication failed.' })
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-auth bg-cover bg-center p-6">
-      <section className="w-full max-w-[470px] rounded-2xl border border-white/45 bg-white/45 p-8 shadow-[8px_8px_0_rgba(199,238,98,.72)] backdrop-blur-xl">
-        <Link
-          className="text-[1.35rem] font-black tracking-[-.06em] text-ink no-underline"
-          to="/"
-        >
-          Sci<span className="text-coral">-</span>Q
-        </Link>
-        <p className="mb-3 mt-8 text-xs font-black tracking-[.15em] text-coral">
-          LEARNER ACCESS
-        </p>
-        <h1 className="m-0 text-3xl font-black tracking-[-.05em]">
-          {mode === 'signup'
-            ? 'Create your learner account'
-            : 'Welcome back, explorer'}
-        </h1>
-        <p className="text-ink-soft">
-          {mode === 'signup'
-            ? 'Start collecting knowledge, quests, and XP.'
-            : 'Continue your science quests.'}
-        </p>
-        {!isSupabaseConfigured() && (
-          <div className="my-4 rounded-lg border border-[#f1c3a7] bg-warm px-3 py-2 text-xs font-bold text-[#8d543f]">
-            Supabase is not configured.
+    <div className="al">
+      <aside className="art">
+        <PixelScene />
+        <Brand icon={22} />
+        <div className="qt">
+          <b style={{ fontFamily: 'var(--d)', fontSize: '1.15rem' }}>{student ? 'Your next quest is waiting.' : 'Your students are waiting.'}</b>
+          <div className="muted">{student ? 'Pick up where you left off, keep your hearts, and take on the Boss.' : 'Review progress, publish quests, and see who needs support.'}</div>
+        </div>
+      </aside>
+      <main id="main" className="fs">
+        <div className="in-w">
+          <div className="row" style={{ marginBottom: '.8rem' }}>
+            <Link className="btn ghost sm" to="/">
+              Back to home
+            </Link>
+            <span className="grow" />
+            <ThemeControls />
           </div>
-        )}
-        <div className="my-6 grid grid-cols-2 gap-1 rounded-lg bg-[#eef2ee] p-1">
-          <button
-            className={`rounded-md border-0 px-3 py-2 text-sm font-extrabold ${mode === 'signin' ? 'bg-white text-ink shadow-sm' : 'bg-transparent text-ink-soft'}`}
-            onClick={() => setMode('signin')}
-          >
-            Sign in
-          </button>
-          <button
-            className={`rounded-md border-0 px-3 py-2 text-sm font-extrabold ${mode === 'signup' ? 'bg-white text-ink shadow-sm' : 'bg-transparent text-ink-soft'}`}
-            onClick={() => setMode('signup')}
-          >
-            Sign up
-          </button>
-        </div>
-        <button
-          className="w-full rounded-lg border border-line bg-white px-3 py-3 font-extrabold text-ink"
-          onClick={() => void signInWithGoogle()}
-        >
-          Continue with Google
-        </button>
-        <div className="my-5 text-center text-xs text-[#9aa6b4]">
-          or use email
-        </div>
-        <form className="grid gap-3" onSubmit={(event) => void submit(event)}>
-          {mode === 'signup' && (
-            <input
-              className="w-full rounded-lg border border-line bg-white px-3 py-3 outline-none focus:border-coral"
-              required
-              minLength={2}
-              placeholder="Display name"
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
-            />
+          <h1 style={{ fontSize: '1.7rem', marginBottom: '.3rem' }}>{signup ? 'Create your account' : 'Welcome back'}</h1>
+          <p className="muted" style={{ marginBottom: '1rem' }}>
+            {signup ? 'It takes about a minute.' : 'Log in to continue.'}
+          </p>
+          <div className="seg" role="group" aria-label="I am a" style={{ marginBottom: '1rem' }}>
+            <button type="button" aria-pressed={student} className={student ? 'on' : undefined} onClick={() => { fx('tap'); setRole('student') }}>
+              Student
+            </button>
+            <button type="button" aria-pressed={!student} className={!student ? 'on' : undefined} onClick={() => { fx('tap'); setRole('master') }}>
+              Quest Master
+            </button>
+          </div>
+          <form id="af" noValidate onSubmit={(event) => void submit(event)}>
+            {signup && (
+              <div style={{ marginBottom: '.9rem' }}>
+                <label htmlFor="n">Full name</label>
+                <input className={cx('in', errors.n && 'err')} id="n" name="n" autoComplete="name" value={name} onChange={(event) => setField('n', event.target.value)} />
+                <div className="er">{errors.n}</div>
+              </div>
+            )}
+            <div style={{ marginBottom: '.9rem' }}>
+              <label htmlFor="e">Email</label>
+              <input className={cx('in', errors.e && 'err')} id="e" name="e" type="email" autoComplete="email" placeholder="name@school.edu" value={email} onChange={(event) => setField('e', event.target.value)} onBlur={(event) => blurField('e', event.target.value)} />
+              <div className="er">{errors.e}</div>
+            </div>
+            <div style={{ marginBottom: '.9rem' }}>
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <label htmlFor="p" style={{ margin: 0 }}>
+                  Password
+                </label>
+                {!signup && (
+                  <button className="btn ghost sm" type="button" onClick={openForgot}>
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="row" style={{ flexWrap: 'nowrap' }}>
+                <input
+                  className={cx('in', errors.p && 'err')}
+                  id="p"
+                  name="p"
+                  type={show ? 'text' : 'password'}
+                  autoComplete={signup ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(event) => setField('p', event.target.value)}
+                  onBlur={(event) => blurField('p', event.target.value)}
+                  onKeyDown={(event) => setCaps(event.getModifierState('CapsLock'))}
+                  onKeyUp={(event) => setCaps(event.getModifierState('CapsLock'))}
+                />
+                <button className="btn sm" type="button" aria-pressed={show} onClick={() => { fx('tap'); setShow((current) => !current) }}>
+                  {show ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {signup && (
+                <>
+                  <div className="bar" style={{ height: 8, margin: '.4rem 0 .2rem' }}>
+                    <i style={{ width: `${score * 25}%` }} />
+                  </div>
+                  <div className="muted" style={{ fontSize: '.8rem' }}>
+                    {password ? STRENGTH[score] : 'At least 8 characters with one number.'}
+                  </div>
+                </>
+              )}
+              <div className="er">{errors.p}</div>
+              <div className="er" role="status" style={{ color: 'var(--ink2)' }}>
+                {caps ? 'Caps Lock is on.' : ''}
+              </div>
+            </div>
+            {signup && student && (
+              <div style={{ marginBottom: '.9rem' }}>
+                <label htmlFor="c">Chapter enrollment code</label>
+                <input className={cx('in', errors.c && 'err')} id="c" name="c" placeholder="Example: SCI-7A" autoCapitalize="characters" value={code} onChange={(event) => setField('c', event.target.value)} />
+                <div className="muted" style={{ fontSize: '.8rem' }}>
+                  Your Quest Master gives you this code.
+                </div>
+                <div className="er">{errors.c}</div>
+              </div>
+            )}
+            {errors.form && <p className="er">{errors.form}</p>}
+            {notice && <p className="muted" role="status">{notice}</p>}
+            <button className="btn gold" style={{ width: '100%' }} type="submit" id="sub" disabled={busy}>
+              {busy ? 'Please wait...' : signup ? 'Create account' : 'Log in'}
+            </button>
+          </form>
+          <p className="muted" style={{ textAlign: 'center', marginTop: '1rem' }}>
+            {signup ? 'Have an account?' : 'New here?'}{' '}
+            <button className="btn ghost sm" type="button" onClick={() => { fx('tap'); setMode(signup ? 'in' : 'up'); setErrors({}) }}>
+              {signup ? 'Log in' : 'Create account'}
+            </button>
+          </p>
+          {!isSupabaseConfigured() && !signup && (
+            <p style={{ textAlign: 'center' }}>
+              <button
+                className="btn sm"
+                type="button"
+                onClick={() => {
+                  fx('tap')
+                  setEmail('demo@sciq.edu')
+                  setPassword('Demo1234')
+                  document.getElementById('sub')?.focus()
+                }}
+              >
+                Fill demo account
+              </button>
+            </p>
           )}
-          <input
-            className="w-full rounded-lg border border-line bg-white px-3 py-3 outline-none focus:border-coral"
-            required
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-          <input
-            className="w-full rounded-lg border border-line bg-white px-3 py-3 outline-none focus:border-coral"
-            required
-            minLength={8}
-            type="password"
-            placeholder="Password (8+ characters)"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          {message && <p className="text-sm text-[#b64b3d]">{message}</p>}
-          <button
-            className="w-full rounded-lg bg-lime px-4 py-3 font-black text-ink shadow-[4px_4px_0_#14243b] disabled:opacity-50"
-            disabled={busy}
-          >
-            {busy
-              ? 'Working...'
-              : mode === 'signup'
-                ? 'Create account'
-                : 'Sign in'}{' '}
-            →
-          </button>
-        </form>
-      </section>
-    </main>
+          {!isSupabaseConfigured() && (
+            <p className="muted" style={{ textAlign: 'center', fontSize: '.8rem' }}>
+              Demo: any valid email and password works.
+            </p>
+          )}
+        </div>
+      </main>
+    </div>
   )
 }

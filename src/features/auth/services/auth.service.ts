@@ -9,13 +9,18 @@ export interface SignUpInput {
   displayName: string
   email: string
   password: string
+  role?: 'student' | 'master'
+  enrollmentCode?: string
 }
 
-export function signUpWithPassword({ displayName, email, password }: SignUpInput) {
+export function signUpWithPassword({ displayName, email, password, role, enrollmentCode }: SignUpInput) {
   return getSupabase().auth.signUp({
     email,
     password,
-    options: { data: { display_name: displayName }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+    options: {
+      data: { display_name: displayName, role, enrollment_code: enrollmentCode },
+      emailRedirectTo: `${window.location.origin}/auth/callback`,
+    },
   })
 }
 
