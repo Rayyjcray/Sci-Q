@@ -19,10 +19,23 @@ function preferredTheme(): 'light' | 'dark' {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+const risenPaths = new Set<string>()
+const entranceChoice = new Map<string, 'page-rise' | 'page-fade'>()
+
+function pageEntrance(path: string) {
+  const chosen = entranceChoice.get(path)
+  if (chosen) return chosen
+  const next = risenPaths.has(path) ? 'page-fade' : 'page-rise'
+  entranceChoice.set(path, next)
+  return next
+}
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const { session, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const entrancePath = useRef(location.pathname)
+  const entrance = pageEntrance(location.pathname)
   const [profile, setProfile] = useState(loadProfile)
   const [play, setPlay] = useState<PlayState | null>(null)
   const [modal, setModal] = useState<ModalState>(null)
@@ -75,6 +88,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   })
 
   useEffect(() => {
+    if (entrancePath.current !== location.pathname) {
+      entranceChoice.delete(entrancePath.current)
+      entrancePath.current = location.pathname
+    }
+    risenPaths.add(location.pathname)
     window.scrollTo(0, 0)
   }, [location.pathname])
 
@@ -366,7 +384,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div key={location.pathname} className="fi">
+      <div key={location.pathname} className={entrance}>
         {children}
       </div>
       <div id="t" aria-live="polite">
