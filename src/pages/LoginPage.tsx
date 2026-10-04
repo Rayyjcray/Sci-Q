@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { PixelScene } from '../components/pixel/sprites'
 import { Brand } from '../components/ui/Brand'
 import { ThemeControls } from '../components/ui/ThemeControls'
-import { signInWithPassword, signUpWithPassword } from '../features/auth/services/auth.service'
+import { signInWithGoogle, signInWithPassword, signUpWithPassword } from '../features/auth/services/auth.service'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { homeFor, type Role } from '../features/game/content'
 import { useGame } from '../features/game/useGame'
@@ -73,6 +73,31 @@ export function LoginPage() {
     setErrors((current) => ({ ...current, [field]: message }))
   }
 
+  async function continueWithGoogle() {
+    fx('tap')
+    setNotice('')
+    if (signup && student && code.trim().length < 4) {
+      setErrors({ c: 'Enter the code from your Quest Master.' })
+      document.getElementById('c')?.focus()
+      return
+    }
+    if (!isSupabaseConfigured()) {
+      setErrors({ form: 'Supabase is not configured.' })
+      return
+    }
+    setBusy(true)
+    try {
+      remember(role, '')
+      if (signup && student) sessionStorage.setItem('sciq-enrollment', code.trim())
+      const result = await signInWithGoogle()
+      if (result.error) throw result.error
+    } catch (error) {
+      sessionStorage.removeItem('sciq-enrollment')
+      setErrors({ form: error instanceof Error ? error.message : 'Google sign-in failed.' })
+      setBusy(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setNotice('')
@@ -140,6 +165,26 @@ export function LoginPage() {
               Quest Master
             </button>
           </div>
+          {signup && student && (
+            <div style={{ marginBottom: '1rem' }}>
+              <label htmlFor="c">Chapter enrollment code</label>
+              <input className={cx('in', errors.c && 'err')} id="c" name="c" placeholder="Example: SCI-7A" autoCapitalize="characters" value={code} onChange={(event) => setField('c', event.target.value)} />
+              <div className="muted" style={{ fontSize: '.8rem' }}>
+                Your Quest Master gives you this code.
+              </div>
+              <div className="er">{errors.c}</div>
+            </div>
+          )}
+          {isSupabaseConfigured() && (
+            <>
+              <button className="btn" style={{ width: '100%' }} type="button" disabled={busy} onClick={() => void continueWithGoogle()}>
+                Continue with Google
+              </button>
+              <div className="muted" style={{ textAlign: 'center', margin: '1rem 0' }}>
+                or use email
+              </div>
+            </>
+          )}
           <form id="af" noValidate onSubmit={(event) => void submit(event)}>
             {signup && (
               <div style={{ marginBottom: '.9rem' }}>
@@ -196,16 +241,6 @@ export function LoginPage() {
                 {caps ? 'Caps Lock is on.' : ''}
               </div>
             </div>
-            {signup && student && (
-              <div style={{ marginBottom: '.9rem' }}>
-                <label htmlFor="c">Chapter enrollment code</label>
-                <input className={cx('in', errors.c && 'err')} id="c" name="c" placeholder="Example: SCI-7A" autoCapitalize="characters" value={code} onChange={(event) => setField('c', event.target.value)} />
-                <div className="muted" style={{ fontSize: '.8rem' }}>
-                  Your Quest Master gives you this code.
-                </div>
-                <div className="er">{errors.c}</div>
-              </div>
-            )}
             {errors.form && <p className="er">{errors.form}</p>}
             {notice && <p className="muted" role="status">{notice}</p>}
             <button className="btn gold" style={{ width: '100%' }} type="submit" id="sub" disabled={busy}>

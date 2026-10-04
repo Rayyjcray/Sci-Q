@@ -50,11 +50,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const answerRef = useRef<(value: number | string) => void>(() => {})
   const nextRef = useRef<() => void>(() => {})
 
-  const meta = (session?.user.user_metadata ?? {}) as { role?: string; display_name?: string }
+  const meta = (session?.user.user_metadata ?? {}) as { role?: string; display_name?: string; full_name?: string; name?: string }
   const activeProfile: Profile = {
     ...profile,
     role: profile.role ?? (session ? (meta.role === 'master' ? 'master' : 'student') : null),
-    name: profile.name || (session ? meta.display_name || session.user.email?.split('@')[0] || 'Explorer' : ''),
+    name: profile.name || (session ? meta.display_name || meta.full_name || meta.name || session.user.email?.split('@')[0] || 'Explorer' : ''),
   }
   const theme = activeProfile.theme ?? preferredTheme()
 
