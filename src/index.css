@@ -105,6 +105,12 @@
     transform: translateY(6px);
   }
 }
+@keyframes rise-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
 @keyframes dr {
   to {
     transform: translateX(900px);
@@ -750,6 +756,12 @@
     );
   }
   .fi {
+    animation: fi 0.3s both;
+  }
+  .page-rise > :not(.top) {
+    animation: rise-up 0.55s ease-out both;
+  }
+  .page-fade > :not(.top) {
     animation: fi 0.3s both;
   }
   .rv {

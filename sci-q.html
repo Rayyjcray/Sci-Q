@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sci-Q: Science quests for Junior High</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&family=Pixelify+Sans:wght@500;700&family=Press+Start+2P&display=swap">
+<style>
+:root{--bg:#f3ecdb;--s:#fbf6e9;--s2:#f3ead6;--ink:#3d3226;--ink2:#6b5b48;--ln:#dccdae;--ln2:#b7a488;--br:#7a5a43;--b:#6c9dd3;--b2:#a9cbe3;--bk:#22303f;--g:#e0af3c;--g2:#f6d96b;--gk:#5c4413;--ok:#4f7f3a;--bad:#b0452f;--ov:rgba(43,32,20,.55);--dot:rgba(122,90,67,.1);
+--f:'Nunito Sans',system-ui,sans-serif;--d:'Pixelify Sans','Nunito Sans',sans-serif;--p:'Press Start 2P',monospace}
+:root[data-theme=dark]{--bg:#16130f;--s:#221e18;--s2:#2a251d;--ink:#f0e7d2;--ink2:#cbbd9f;--ln:#3b3427;--ln2:#5a4c3c;--br:#a5876a;--b:#7fa8d9;--b2:#31465c;--ok:#8aae6d;--bad:#e08a74;--g:#d9ad45;--ov:rgba(8,6,4,.7);--dot:rgba(240,231,210,.06)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.55 var(--f);background:var(--bg);color:var(--ink);min-height:100vh;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:22px 22px}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--d);line-height:1.15}
+.skip{position:absolute;left:-999px;padding:.5rem 1rem;background:var(--s);z-index:99}.skip:focus{left:8px;top:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1.1rem;font-weight:800;background:var(--s);border:2px solid var(--br);border-radius:8px;box-shadow:0 3px 0 var(--br);transition:transform .06s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--br)}.btn:disabled{opacity:.5;pointer-events:none}
+.pri{background:var(--b);color:var(--bk)}.gold{background:var(--g2);color:var(--gk)}.sm{min-height:36px;padding:.3rem .7rem;font-size:.88rem}
+.ghost{border-color:transparent;box-shadow:none;background:none}
+.card{background:var(--s);border:2px solid var(--ln);border-radius:12px;padding:1.1rem}
+.card h2{font-size:1.2rem;margin-bottom:.6rem}
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .55rem;border:2px solid var(--ln2);border-radius:6px;background:var(--s2);font-size:.8rem;font-weight:800}
+.chip.g{background:var(--g2);color:var(--gk);border-color:var(--br)}.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+.bar{height:14px;background:var(--s2);border:2px solid var(--ln2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--g2) 0 7px,var(--g) 7px 14px);transition:width .6s}
+.bar.b i{background:repeating-linear-gradient(-45deg,var(--b2) 0 7px,var(--b) 7px 14px)}
+.muted{color:var(--ink2);font-size:.9rem}.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.grow{flex:1}.gap>*+*{margin-top:1rem}
+label,.lab{display:block;font-weight:800;font-size:.88rem;margin-bottom:.3rem}
+.in{width:100%;min-height:44px;padding:.5rem .8rem;background:var(--s);border:2px solid var(--ln2);border-radius:8px}
+.in:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 35%,transparent)}.in.err{border-color:var(--bad)}
+.er{color:var(--bad);font-size:.82rem;font-weight:700;margin-top:.25rem;min-height:1.1em}
+.seg{display:flex;border:2px solid var(--ln2);border-radius:9px;overflow:hidden}.seg button{flex:1;min-height:42px;font-weight:800;color:var(--ink2)}.seg .on{background:var(--b);color:var(--bk)}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ln)}.top .wrap{display:flex;align-items:center;gap:.8rem;height:62px}
+.brand{font:700 1.4rem var(--d);display:flex;align-items:center;gap:.5rem}.brand svg{color:var(--b)}
+nav.tabs{display:flex;gap:.3rem;margin-left:1rem}.tabs a{padding:.45rem .8rem;border-radius:8px;font-weight:800;color:var(--ink2)}.tabs a.on{background:var(--b2);color:var(--bk)}
+.hero{padding:3.5rem 0 2.5rem;display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);margin-bottom:1rem}.hero p{font-size:1.08rem;color:var(--ink2);max-width:34rem;margin-bottom:1.4rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding-bottom:3rem}
+.main{padding:1.4rem 20px 6rem;max-width:1040px;margin:0 auto}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:1.2rem;align-items:start}
+.auth{max-width:440px;margin:2.5rem auto;padding:0 20px}
+.trail{display:grid;gap:.9rem;padding:.5rem 0}.node{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;padding:.7rem;border:2px solid var(--ln);border-radius:12px;background:var(--s)}
+.node:nth-child(even){margin-left:2.2rem}.node .dot{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:3px solid var(--br);border-radius:12px;background:var(--b2);color:var(--bk);font:700 1.2rem var(--d);box-shadow:0 3px 0 var(--br)}
+.node.done .dot{background:#9dc07c}.node.now{border-color:var(--g);background:color-mix(in srgb,var(--g2) 25%,var(--s))}.node.now .dot{background:var(--g2);animation:bob 1.6s steps(2) infinite}
+.node.lock{opacity:.6}.node.lock .dot{background:var(--s2);color:var(--ink2)}.node.boss .dot{background:#d98a78}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.opt{display:flex;gap:.8rem;align-items:center;width:100%;text-align:left;min-height:52px;padding:.6rem .9rem;border:2px solid var(--ln2);border-radius:10px;background:var(--s);font-weight:700;margin-bottom:.6rem}
+.opt:hover:not(:disabled){border-color:var(--b)}.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--s))}.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--s))}.opt.gone{opacity:.3}
+kbd{font:.6rem var(--p);border:2px solid var(--ln2);border-bottom-width:4px;border-radius:5px;padding:.3rem .4rem;background:var(--s2);color:var(--ink2)}
+.fb{border:2px solid;border-radius:10px;padding:.8rem 1rem;margin:.8rem 0}.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.lb{display:flex;align-items:center;gap:.8rem;padding:.6rem .8rem;border:2px solid var(--ln);border-radius:10px;margin-bottom:.5rem;background:var(--s2)}.lb.me{border-color:var(--g);background:color-mix(in srgb,var(--g2) 28%,var(--s))}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:.6rem .5rem;border-bottom:2px dashed var(--ln)}th{font-size:.82rem;color:var(--ink2)}
+.bn{display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--s);border-top:2px solid var(--ln2);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom))}.bn a{flex:1;display:grid;justify-items:center;padding:.4rem;font-size:.72rem;font-weight:800;color:var(--ink2);border-radius:9px;min-height:50px}.bn a.on{background:var(--b2);color:var(--bk)}
+#t{position:fixed;top:12px;right:12px;z-index:150;display:grid;gap:.5rem;width:min(330px,calc(100vw - 24px))}.toast{background:var(--s);border:2px solid var(--br);border-radius:10px;padding:.65rem .9rem;font-weight:700;font-size:.92rem}.toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--bad)}
+#m{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:var(--ov)}#m.open{display:grid}.mod{background:var(--s);border:3px solid var(--br);border-radius:14px;padding:1.4rem;width:min(430px,100%);display:grid;gap:.8rem;text-align:center;justify-items:center;max-height:90vh;overflow:auto}
+.mod .row{justify-content:center}
+.scn{border:3px solid var(--br);border-radius:12px;overflow:hidden;box-shadow:0 4px 0 var(--br);height:150px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}.sec{padding:2.2rem 0}.sec>h2{font-size:1.6rem;margin-bottom:1rem}
+.al{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}.art{position:relative;border-right:2px solid var(--ln);overflow:hidden;display:flex;align-items:flex-end}.art>svg{position:absolute;inset:0}
+.art .qt{position:relative;margin:24px;background:var(--s);border:2px solid var(--br);border-radius:12px;padding:1rem 1.2rem;max-width:380px}
+.art .brand{position:absolute;top:22px;left:24px;background:var(--s);padding:.3rem .7rem;border:2px solid var(--br);border-radius:10px;z-index:2}
+.fs{display:flex;flex-direction:column;justify-content:center;padding:1.5rem 20px;background:var(--bg)}.fs .in-w{width:100%;max-width:430px;margin:0 auto}
+.pop{animation:pp .3s steps(3)}@keyframes pp{from{transform:translateY(8px);opacity:0}}
+.foot{border-top:2px solid var(--ln);padding:1.5rem 0 2.5rem;margin-top:1.5rem}
+.nv{display:flex;gap:.2rem;margin-left:1rem}.nv button{padding:.4rem .7rem;border-radius:8px;font-weight:800;color:var(--ink2)}.nv button:hover{background:var(--s2);color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}.sec{scroll-margin-top:72px}.sec>p.lead{color:var(--ink2);max-width:42rem;margin:-.5rem 0 1.2rem}
+.band{background:var(--s2);border-block:2px solid var(--ln);padding:2.4rem 0}.band .wrap{padding:0}
+.big{font:700 2.4rem var(--d);color:var(--br)}[data-theme=dark] .big{color:var(--g2)}
+details{border:2px solid var(--ln);border-radius:10px;background:var(--s);margin-bottom:.6rem}summary{padding:.8rem 1rem;font-weight:800;cursor:pointer;min-height:44px}details p{padding:0 1rem 1rem;color:var(--ink2)}
+.cta{text-align:center;padding:2.4rem 1.2rem;border:3px solid var(--br);border-radius:14px;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--g2) 26%,var(--s)) 0 10px,var(--s) 10px 20px)}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}}.fi{animation:fi .3s both}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}.rv.in{opacity:1;transform:none}.sec .card:hover{transform:translateY(-3px)}
+.scn{position:relative}.cl{position:absolute;top:16%;left:-80px;width:50px;height:10px;background:#fff;opacity:.85;box-shadow:10px -8px 0 #fff,22px 0 0 #fff;animation:dr 50s linear infinite;pointer-events:none}@keyframes dr{to{transform:translateX(900px)}}
+.opt{transition:border-color .15s,transform .12s}.opt:hover:not(:disabled){transform:translateX(3px)}.opt.right{animation:okp .45s}@keyframes okp{40%{transform:scale(1.02)}}
+.opt.wrong,.in.err,.hit{animation:sh .35s}.hit{display:inline-block}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.node{transition:transform .15s,border-color .15s}.node:hover{transform:translateX(4px)}.main .trail .node{animation:fi .4s both}
+@keyframes gl{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--g) 40%,transparent)}}.main .trail .node.glow{animation:fi .4s both,gl 1.4s 2 .4s}
+#m.open .mod{animation:mp .22s}@keyframes mp{from{transform:scale(.95);opacity:0}}.toast{animation:fi .25s}
+.mod{position:relative}.sp{position:absolute;bottom:40%;width:6px;height:6px;animation:rise 1.2s ease-out both;pointer-events:none}@keyframes rise{to{opacity:0;transform:translateY(calc(var(--y)*-1))}}
+:root{--pxc:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+.gp{background:var(--ln2);padding:2px;clip-path:var(--pxc);filter:drop-shadow(0 3px 0 rgba(122,90,67,.2))}.gp-in{background:var(--s);clip-path:var(--pxc);height:100%}.gp.blue{background:#4f83b8}.gp.gold{background:var(--g)}
+.chip{font-family:var(--p);font-size:.58rem;text-transform:uppercase;white-space:nowrap;line-height:1;padding:.45rem .55rem}.chip.bl{background:var(--b2);border-color:#4f83b8;color:var(--bk)}
+.eyebrow{display:inline-block;font:.6rem var(--p);color:var(--br);background:var(--s);border:2px solid var(--ln2);border-radius:7px;padding:.5rem .7rem;margin-bottom:.8rem}[data-theme=dark] .eyebrow{color:var(--g2)}
+.herowin{position:relative}.win-bar{display:flex;align-items:center;gap:.4rem;padding:.55rem .8rem;border-bottom:2px solid var(--ln);background:var(--s2)}
+.wd{width:10px;height:10px;border-radius:3px;background:var(--ln2)}.wd.r{background:#c4644e}.wd.y{background:var(--g)}.wd.g{background:#7fa65a}.win-t{margin-left:.6rem;font:.55rem var(--p);color:var(--ink2)}
+.win-body{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1rem}.win-body>div{display:grid;gap:.7rem;align-content:start}
+.wq{display:flex;align-items:center;gap:.55rem;border:2px solid var(--ln);border-radius:9px;background:var(--s2);padding:.5rem .6rem;font-size:.82rem;font-weight:700}.wq .chip{margin-left:auto}
+.fchip{position:absolute;font:.6rem var(--p);padding:.55rem .6rem;border-radius:8px;border:2px solid var(--br);background:var(--g2);color:var(--gk);box-shadow:0 3px 0 var(--br);animation:fb2 3.4s ease-in-out infinite;z-index:3}.fchip.b{background:var(--b);color:var(--bk);animation-delay:1.4s}.f1{top:-16px;right:8%}.f2{bottom:-14px;left:5%}@keyframes fb2{50%{transform:translateY(-6px)}}
+.ring{width:40px;height:40px;border-radius:10px;border:2px solid var(--br);display:grid;place-items:center;background:var(--g2);color:var(--gk);box-shadow:0 3px 0 var(--br)}.ring.b{background:var(--b)}.ring.p{background:#b39ac9}.ring.gr{background:#9dc07c}
+.gp .cta{border:0;border-radius:0}.gp-in.card{border:0;border-radius:0}
+.btl{position:relative;height:100%;overflow:hidden;background:#9ad}#try-b>.gp{height:330px}
+.btl .eb,.btl .pb{position:absolute;font:.55rem var(--p);color:#3d3226;z-index:4;background:#7a5a43}.btl b{display:block;margin-bottom:.4rem}
+.eb{top:12px;left:12px;width:150px}.pb{right:12px;bottom:106px;min-width:110px}
+.pf{position:absolute;line-height:0}
+.spr{position:absolute;z-index:2;line-height:0;transform-origin:bottom}
+.dlg{position:absolute;left:8px;right:8px;bottom:8px;min-height:56px;background:#2b2a30;color:#fff;border:3px solid #c9e8c1;border-radius:10px;padding:.7rem .8rem;font:.58rem/1.8 var(--p);z-index:4}
+.pj{position:absolute;width:14px;height:14px;background:#f6d96b;border:2px solid #5c4413;left:100px;top:150px;opacity:0;z-index:3}.pj.go{animation:shot .45s linear}
+@keyframes shot{0%{opacity:1;left:100px;top:150px}100%{opacity:1;left:calc(100% - 92px);top:70px}}
+.spr.atk{animation:lunge .5s}@keyframes lunge{50%{transform:translate(28px,-14px)}}#es.atk{animation:elunge .5s}@keyframes elunge{50%{transform:translate(-46px,40px)}}
+.spr.hit{animation:hit .6s steps(6)}@keyframes hit{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
+.spr.die{animation:die .9s steps(7) forwards}@keyframes die{to{opacity:0;transform:translateY(30px) scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.spr.die{opacity:0}}
+.gp.gold{color:var(--ink)}[data-theme=dark] .cta{background:repeating-linear-gradient(-45deg,#2b2515 0 10px,var(--s) 10px 20px)}[data-theme=dark] .gp .btn:not(.pri):not(.gold){color:var(--ink)}
+.dlg{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}.dlg.pick{min-height:96px}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;flex:1;min-width:200px;max-width:260px}
+.mb{display:flex;align-items:center;gap:.4rem;background:#fbf6e9;color:#3d3226;border:2px solid #7a5a43;border-radius:6px;padding:.4rem .5rem;font:.55rem var(--p);min-height:36px}.mb:hover{background:#f6d96b}.mb kbd{color:#3d3226;border-color:#b7a488}
+.fx{position:absolute;width:96px;height:64px;z-index:3;pointer-events:none}.fx i{position:absolute;height:5px;width:0;background:#fff;box-shadow:0 0 0 2px #5c4413;transform:rotate(-38deg);transform-origin:left;opacity:0}
+.fx i:nth-child(1){left:10px;top:6px}.fx i:nth-child(2){left:24px;top:22px}.fx i:nth-child(3){left:38px;top:38px}
+.k-scratch i{animation:slash .35s steps(5) both}.k-scratch i:nth-child(2){animation-delay:.08s}.k-scratch i:nth-child(3){animation-delay:.16s}
+@keyframes slash{0%{opacity:1;width:0}80%{opacity:1;width:60px}100%{opacity:0;width:60px}}
+.fx b{position:absolute;opacity:0;margin:0}.f-bst{width:26px;height:26px;left:35px;top:19px;background:#f6d96b;border:3px solid #5c4413}.k-punch .f-bst{animation:bst .45s steps(4) both}
+@keyframes bst{0%{opacity:1;transform:scale(.3) rotate(45deg)}100%{opacity:0;transform:scale(2.4) rotate(45deg)}}
+.f-fire{width:14px;height:14px;left:41px;top:30px;background:#e8803a;box-shadow:-16px 8px 0 #d65a3a,16px 8px 0 #f6d96b,0 -16px 0 #d65a3a}.k-fire .f-fire{animation:flame .9s steps(6) both}
+@keyframes flame{0%{opacity:0;transform:translateY(14px) scale(.6)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1.5)}}
+.f-zap{width:18px;height:90px;left:39px;top:-14px;background:#f6d96b;clip-path:polygon(45% 0,100% 0,65% 38%,100% 38%,20% 100%,40% 55%,0 55%)}.k-zap .f-zap{animation:zp .5s steps(1) both}
+@keyframes zp{0%{opacity:1}20%{opacity:0}40%{opacity:1}60%{opacity:0}80%{opacity:1}100%{opacity:0}}.pj.fire{background:#e8803a;border-color:#8a2f1d}
+.btl>.bg{position:absolute;inset:0;width:100%;height:100%}.btl::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.05) 2px 3px);pointer-events:none;z-index:6}
+.spr svg{display:block}#es svg{animation:idle 1.6s steps(2) infinite}#ps svg{animation:idle 1.8s steps(2) .4s infinite}@keyframes idle{50%{transform:translateY(-3px)}}
+.hpr{display:flex;align-items:center;gap:.4rem}.hpl{color:#c9602f}.lv{float:right;color:#6b5b48}.btl .eb .bar i{background:#5fb34f}.ib{padding:.45rem .6rem;background:#fbf6e9}.dlg{clip-path:var(--pxc)}
+@media(max-width:800px){.win-body{grid-template-columns:1fr}.nv{display:none}.three{grid-template-columns:1fr}.al{grid-template-columns:1fr}.art{min-height:130px;border:0;border-bottom:2px solid var(--ln)}.art .qt{display:none}.two{grid-template-columns:1fr}.hero,.grid2{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}nav.tabs{display:none}.bn{display:flex}.node:nth-child(even){margin-left:1rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="t" aria-live="polite"></div>
+<div id="m" role="dialog" aria-modal="true"></div>
+<div id="v"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),V=$("#v");
+let S={role:null,name:"",exp:0,done:0,att:{},eq:{hat:1,gl:0,cape:0},theme:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem("sciq")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("sciq",JSON.stringify(S))}catch(e){}};
+const G={podium:["...11...","...11...","...11...","...11.11",".1111.11",".1111.11",".1111.11","11111111"],heart:["........",".11..11.","11111111","11111111","11111111",".111111.","..1111..","...11..."],
+star:["...11...","...11...","11111111",".111111.","..1111..","..1111..",".11..11.",".1....1."],
+lock:["..1111..",".11..11.",".11..11.","11111111","11111111","111..111","111..111","11111111"],
+check:[".......1","......11",".....11.","1...11..","11.11...",".111....","..1.....","........"],
+bolt:["....111.","...111..","..1111..",".1111111","...111..","..111...",".11.....","11......"],
+skull:[".111111.","11111111","11.11.11","11111111",".111111.",".1.11.1.",".1.11.1.","........"],
+shield:["11111111","11111111","11111111","11111111",".111111.","..1111..","...11...","........"],
+flask:["...11...","...11...","..1111..",".111111.","11111111","11111111","11111111",".111111."]};
+const ic=(n,z=16)=>{let d="";G[n].forEach((r,y)=>[...r].forEach((c,x)=>{if(c=="1")d+="M"+x+" "+y+"h1v1h-1z"}));return`<svg viewBox="0 0 8 8" width="${z}" height="${z}" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`};
+const av=(z,q)=>{const e=q||S.eq,r=[e.hat?"..TTTTTT..":"...HHHH...",e.hat?".TTTTTTTT.":"..HHHHHH..",".HHHHHHHH.",".FFFFFFFF.",e.gl?".GGFFFFGG.":".FEFFFFEF.",".FFFFFFFF.","..BBBBBB..",e.cape?"KBBBBBBBBK":".BBBBBBBB.","BBBBBBBBBB"];
+ const P={H:"#5f4632",T:"#bf5b45",F:"#f2d8b0",E:"#3d3226",G:"#3d3226",B:"#4f83b8",K:"#e0af3c"};let o="";
+ r.forEach((l,y)=>[...l].forEach((c,x)=>{if(P[c])o+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`}));
+ return`<svg viewBox="0 0 10 9" width="${z}" height="${z*.9}" shape-rendering="crispEdges" role="img" aria-label="Your avatar">${o}</svg>`};
+const fmt=n=>Number.isInteger(n)?n:n.toFixed(1),lv=()=>1+Math.floor(S.exp/20),pct=()=>S.exp%20*5;
+const ACC=[["hat","Red cap",1],["gl","Lab goggles",2],["cape","Gold cape",3]];
+const QT=["Meet the Matter","States of Matter","Physical Properties","Chemical Properties","Mixtures","Solutions","Separating Mixtures","Density","Elements","Compounds","The Matter Master"];
+const QB=[{t:"mc",q:"Which state of matter has a definite volume but no definite shape?",o:["Solid","Liquid","Gas","Plasma"],a:1,f:"Liquids take the shape of their container but keep their volume."},
+{t:"tf",q:"Water boiling is a chemical change.",o:["True","False"],a:1,f:"Boiling is a physical change. The molecules stay H2O."},
+{t:"sa",q:"What is it called when a gas turns into a liquid?",a:"condensation",f:"Gas particles lose energy and clump together."},
+{t:"mc",q:"Which of these is a mixture?",o:["Salt","Saltwater","Oxygen","Gold"],a:1,f:"Saltwater is salt dissolved in water."},
+{t:"tf",q:"Density equals mass divided by volume.",o:["True","False"],a:0,f:"d = m / V"},
+{t:"sa",q:"What do we call a substance made of only one kind of atom?",a:"element",f:"Elements cannot be broken down by chemical means."}];
+const TN={mc:"Multiple choice",tf:"True or false",sa:"Short answer"};
+const PU={shield:["Shield","Your next wrong answer costs no heart."],heal:["Heal","Restore one heart."],hint:["Hint","Removes two wrong options, or shows the first letter."]};
+function toast(m,k){const e=document.createElement("div");e.className="toast "+(k||"");e.textContent=m;$("#t").append(e);setTimeout(()=>e.remove(),4000)}
+function modal(h){const m=$("#m");m.innerHTML=`<div class="gp gold" style="width:min(430px,100%)"><div class="gp-in mod" style="border:0;width:100%">${h}</div></div>`;m.classList.add("open");const b=m.querySelector("button");if(b)b.focus()}
+const close=()=>{$("#m").classList.remove("open");$("#m").innerHTML=""};
+const sndBtn=()=>`<button class="btn ghost sm" data-a="snd" aria-pressed="${!S.mute}" aria-label="Sound effects">${S.mute?"Sound off":"Sound on"}</button>`;
+const themeBtn=()=>sndBtn()+`<button class="btn ghost sm" data-a="theme" aria-label="Switch light or dark theme">${S.theme=="dark"?"Light":"Dark"}</button>`;
+const brand=`<a class="brand" href="#/">${ic("flask",24)}Sci-Q</a>`;
+/* ---------- landing ---------- */
+const scene=()=>{let o="";const W=48,H=27,r=(x,y,w,h,c)=>o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+for(let y=0;y<16;y++)r(0,y,W,1,Math.floor(y/3)%2?"#a9cbe3":"#bcd7ea");
+r(38,3,3,3,"#f6d96b");[[5,4],[25,7]].forEach(c=>{r(c[0],c[1],7,2,"#fff");r(c[0]+1,c[1]-1,5,1,"#fff")});
+for(let x=0;x<W;x++){const t=15+Math.round(2*Math.abs(Math.sin(x/6)));r(x,t,1,H-t,"#7fa65a");r(x,t,1,1,"#9dc07b")}
+for(let y=19;y<H;y++){const c=24+Math.round(3*Math.sin(y/2.5)),w=(y-17)*2;r(c-(w>>1),y,w,1,"#e9ddc0")}
+r(8,12,1,5,"#7a5a43");r(6,9,5,4,"#4f7f3a");r(40,13,1,4,"#7a5a43");r(38,10,5,4,"#4f7f3a");
+return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true" style="width:100%;height:100%">${o}</svg><i class="cl"></i><i class="cl" style="top:34%;animation-delay:-22s;opacity:.7"></i>`};
+let DW=[],DS=null,DH=2;
+const dh=n=>[0,1].map(i=>`<span style="color:${i<n?"var(--bad)":"#b7a488"}">${ic("heart",16)}</span>`).join("");
+const rast=(W,H,fn,sc,lab)=>{let o="";for(let y=0;y<H;y++){let x=0;while(x<W){const c=fn(x,y);let e=x+1;if(c)while(e<W&&fn(e,y)===c)e++;if(c)o+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${c}"/>`;x=e}}
+ return`<svg viewBox="0 0 ${W} ${H}" width="${W*sc}" height="${H*sc}" shape-rendering="crispEdges" ${lab?`role="img" aria-label="${lab}"`:'aria-hidden="true"'}>${o}</svg>`};
+const slime=()=>{const cx=11.5,ins=(x,y)=>y>=0&&y<=16&&((x-cx)/11.5)**2+((y-16)/15)**2<=1,eye=(x,y,e)=>x>=e&&x<e+3&&y>=8&&y<=11;
+ return rast(24,18,(x,y)=>{if(!ins(x,y))return null;if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y-1)||y==16)return"#2f4a22";
+  if(y==4&&x>=6&&x<=9||y==5&&x<=8&&x>=7||y==6&&x==6)return"#fff";
+  if(x>=5&&x<=11&&y>=3&&y<=6&&((x-8)/3.6)**2+((y-4.5)/2)**2<=1)return"#b9dc92";
+  for(const e of[7,14])if(eye(x,y,e))return x<=e+1&&y>=9?"#2f2218":"#fff";
+  if(y==13&&x>=10&&x<=13||y==12&&(x==9||x==14))return"#2f4a22";
+  if(y>=15)return"#4d7239";if(y>=13||x>=16&&y>=9)return"#5f8748";return"#7fa65a"},5,"Slime enemy")};
+const plat=W=>{const cx=(W-1)/2,ins=(x,y)=>x>=0&&x<W&&y>=0&&y<9&&((x-cx)/(W/2))**2+((y-4)/4.5)**2<=1;
+ return rast(W,9,(x,y)=>{if(!ins(x,y))return null;if(!ins(x-1,y)||!ins(x+1,y)||!ins(x,y+1))return"#6d5238";if(!ins(x,y-1))return"#fff4d0";return y<=5?((x+y)%2?"#ead9a6":"#e0cd96"):"#b99d68"},5)};
+const HERO=["....OOOOOOOO....", "...ORRRRRRRRO...", "..ORRRRRRRRRRO..", "..ORRRRRRRRRRO..", "..ORrrrrrrrrRO..", "..OHHHHHHHHHHO..", "..OHhHHHHHHhHO..", "..OHHHHHHHHHHO..", "..OsSSSSSSSSsO..", "...OSSSSSSSSO...", "....OOSSSSOO....", "..OOBBBBBBBBOO..", ".OBBBBBBBBBBBBO.", ".OBBLBBBBBBLBBO.", ".OBBBGGGGGGBBBO.", ".OSSBGgggGBBSSO.", ".OsSOBGGGGBOSsO.", "..OOPPPPPPPPOO..", "...OPPPppPPPO...", "...OPPOOOOPPO...", "..OKKKO..OKKKO..", "..OOOOO..OOOOO.."],HPAL={O:"#2f2218",R:"#c8604a",r:"#96412f",H:"#5f4632",h:"#7a5a43",S:"#f2d8b0",s:"#d8b28a",B:"#4f83b8",L:"#86b0de",G:"#e0af3c",g:"#b98f2e",P:"#4a5878",p:"#36405a",K:"#2f2218"};
+const hero=()=>{const m=HERO.map(r=>S.eq.hat?r:r.replace(/R/g,"H").replace(/r/g,"h"));return rast(16,22,(x,y)=>HPAL[m[y][x]]||null,5,"Your avatar")};
+const bgs=()=>{const T=["#69b0e6","#7fbdea","#95caee","#abd7f2","#c3e4f6","#d9eff9"],hy=x=>Math.round(18+2*Math.sin(x/9)+1.5*Math.sin(x/4.3)),my=x=>Math.round(21+1.5*Math.sin(x/7+2)),CL=[[7,4],[48,9],[70,3],[27,12]];
+ const cl=(x,y)=>{for(const c of CL){const dx=x-c[0],dy=y-c[1],r=[[3,8],[1,10],[0,11],[1,10]][dy];if(r&&dx>=r[0]&&dx<=r[1])return dy==3?"#d4e4f2":dy?"#f4f9fd":"#fff"}};
+ return rast(90,66,(x,y)=>{if(y>=23){const a=(y>>2)%2,d=y%4==3&&(x+y)%2;if((x*13+y*7)%29==0)return"#5b9142";if((x*11+y*5)%31==1)return"#9ed06c";return(a^d)?"#7db85a":"#74ad52"}
+  if(y>=my(x))return y==my(x)?"#86b87a":"#6c9f62";if(y>=hy(x))return y==hy(x)?"#a3cc9a":"#8bb682";
+  const c=cl(x,y);if(c)return c;const i=Math.min(5,y>>2);return y%4==3&&(x+y)%2&&i<5?T[i+1]:T[i]},1).replace(/ width="\d+" height="\d+"/,"").replace("<svg ",'<svg class="bg" preserveAspectRatio="xMidYMax slice" ')};
+const MV=["Punch","Scratch","Ignite","Zap"];
+const dlgH=()=>DS=="pick"?`<span>Correct! Choose your attack.</span><div class="mv">${MV.map((m,i)=>`<button class="mb" data-a="atk" data-v="${i}"><kbd>${i+1}</kbd>${m}</button>`).join("")}</div>`:DS=="win"?"The wild Slime was defeated!":DS=="lose"?"You fainted... Try again!":"A wild Slime appeared! Answer to attack.";
+const btl=()=>`<div class="gp blue"><div class="gp-in btl">${bgs()}<div class="eb gp"><div class="gp-in ib"><b>WILD SLIME <span class="lv">Lv1</span></b><div class="hpr"><span class="hpl">HP</span><div class="bar grow" style="height:10px"><i id="ehp" style="width:${DS=="win"?0:100}%"></i></div></div></div></div>
+<div class="pf" style="top:100px;right:10px">${plat(30)}</div><div class="spr ${DS=="win"?"die":""}" id="es" style="top:32px;right:25px">${slime()}</div><div class="fx" id="fx" style="top:45px;right:37px"><i></i><i></i><i></i><b class="f-bst"></b><b class="f-fire"></b><b class="f-zap"></b></div>
+<div class="pf" style="bottom:100px;left:6px">${plat(36)}</div><div class="spr ${DS=="lose"?"die":""}" id="ps" style="bottom:122px;left:56px">${hero()}</div>
+<i class="pj" id="pj"></i><div class="pb gp"><div class="gp-in ib"><b>YOU</b><div id="hr">${dh(DH)}</div></div></div>
+<div class="dlg ${DS=="pick"?"pick":""}" id="dlg">${dlgH()}</div></div></div>`;
+const demo=()=>`<h2 style="font-size:1.1rem">Battle question</h2><p style="margin:.4rem 0 .7rem;font-weight:700">Which state of matter keeps its volume but takes the shape of its container?</p>`+["Solid","Liquid","Gas"].map((x,i)=>`<button class="opt ${(DS=="win"||DS=="pick")&&i==1?"right":""} ${DW.includes(i)?"wrong":""}" data-a="demo" data-v="${i}" ${DS||DW.includes(i)?"disabled":""}><kbd>${i+1}</kbd>${x}</button>`).join("")+(!DS?`<div class="muted">Pick an answer. A wrong answer costs a heart. Nothing is saved.</div>`:DS=="pick"?`<div class="fb ok pop" role="status"><b>Correct!</b> Now choose an attack in the battle box. You can also press 1 to 4.</div>`:`<div class="fb ${DS=="win"?"ok":"bad"} pop" role="status"><b>${DS=="win"?"Correct! +7.5 EXP":"Out of hearts."}</b> Liquids keep their volume but flow into the shape of their container.</div><div class="row">${DS=="win"?`<a class="btn gold" href="#/auth?student&up">Start your real quests</a>`:""}<button class="btn ghost sm" data-a="demo" data-v="reset">Try again</button></div>`);
+function atk(k){if(DS!="pick")return;DS="win";const q=$("#es"),p=$("#ps"),pj=$("#pj"),f=$("#fx"),d=$("#dlg"),kd=["punch","scratch","fire","zap"][k],near=k<2;
+ d.classList.remove("pick");d.textContent="You used "+MV[k]+"!";snd(["tap","tap","pu","up"][k]);
+ if(near){p.classList.remove("hit");void p.offsetWidth;p.classList.add("atk");setTimeout(()=>p.classList.remove("atk"),500)}
+ else{pj.className="pj"+(k==2?" fire":"");void pj.offsetWidth;pj.classList.add("go")}
+ setTimeout(()=>{f.className="fx k-"+kd},[300,300,420,100][k]);
+ const t=[520,520,650,380][k];
+ setTimeout(()=>{q.classList.add("hit");$("#ehp").style.width="0"},t);
+ setTimeout(()=>{q.classList.remove("hit");q.classList.add("die");d.textContent="The wild Slime was defeated! +7.5 EXP";snd("win")},t+700);
+ $("#demo").innerHTML=demo()}
+function demoGo(v){if(v=="reset"){DW=[];DS=null;DH=2;$("#try-b").innerHTML=btl();$("#demo").innerHTML=demo();return}
+ const i=+v;if(DS||DW.includes(i))return;const q=$("#es"),p=$("#ps"),pj=$("#pj"),say=m=>$("#dlg").textContent=m;
+ const fx=(el,c,ms)=>{el.classList.remove("atk","hit");void el.offsetWidth;el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)};
+ if(i==1){DS="pick";snd("ok");const d=$("#dlg");d.classList.add("pick");d.innerHTML=dlgH()}
+ else{DW.push(i);DH--;snd("bad");say("Wrong answer! The Slime attacks!");fx(q,"atk",500);setTimeout(()=>{fx(p,"hit",600);$("#hr").innerHTML=dh(DH)},300);
+  if(DH<=0){DS="lose";setTimeout(()=>{p.classList.remove("hit");p.classList.add("die");say("You fainted... Try again!")},1000)}else setTimeout(()=>say("Pick another answer."),1300)}
+ $("#demo").innerHTML=demo()}
+const win=()=>{const R=(c,i)=>`<span class="ring ${c}">${ic(i,18)}</span>`;
+return`<div class="herowin"><span class="fchip f1">+7.5 EXP</span><span class="fchip b f2">LEVEL UP!</span><div class="gp blue"><div class="gp-in"><div class="win-bar"><i class="wd r"></i><i class="wd y"></i><i class="wd g"></i><span class="win-t">SCI-Q · ADVENTURE LOG</span></div><div class="win-body"><div>
+<div class="row" style="flex-wrap:nowrap">${av(44,{hat:1,gl:0,cape:0})}<div class="grow"><b>Aria Vale</b><div class="muted" style="font-size:.8rem">Grade 7 · Level 3</div></div><span class="chip g">${ic("star",10)} LV 3</span></div>
+<div><div class="bar" style="height:18px"><i style="width:38%"></i></div><div class="muted" style="display:flex;justify-content:space-between;font-size:.8rem;margin-top:.2rem"><span>47.5 EXP</span><span>12.5 EXP to Lv 4</span></div></div>
+<div class="row"><span class="chip g">${ic("heart",10)} 3 hearts</span><span class="chip bl">${ic("podium",10)} Chapter 1</span></div>
+<div class="wq">${ic("flask",16)} Quest 4<div class="bar b" style="flex:1;height:12px"><i style="width:30%"></i></div></div></div>
+<div><div class="wq">${ic("check",16)} Clear Quest 4<span class="chip g">+7.5</span></div><div class="wq">${ic("skull",16)} Defeat the Boss<span class="chip g">+25</span></div><div class="row">${R("b","star")+R("","bolt")+R("p","shield")+R("gr","heart")}</div><div class="muted" style="font-size:.8rem">Badges you unlock along the way.</div></div></div></div></div></div>`};
+function landing(){const L=t=>`<li style="margin-bottom:.4rem">${t}</li>`,EB={"Why Sci-Q exists":"THE PROBLEM","Everything a chapter needs":"FEATURES","See the quest map":"THE TRAIL","Five ways to answer":"QUEST TYPES","Make it yours":"REWARDS","For Quest Masters":"FOR TEACHERS","Questions":"FAQ"},H=(t,l)=>`<span class="eyebrow">${EB[t]}</span><h2>${t}</h2>${l?`<p class="lead">${l}</p>`:""}`;
+const mt=[["done","Meet the Matter"],["done","States of Matter"],["now","Physical Properties"],["lock","Chemical Properties"],["boss","The Matter Master"]];
+const FT=[["star","Quests and a map","Each chapter is a trail of 10 quests. You always see what is done, what is next, and what is locked."],["heart","Hearts and attempts","Three hearts per quest and a limited number of attempts keep every answer meaningful."],["bolt","Power-Ups","Answer two in a row correctly, then choose one of three Power-Ups to use when you need it."],["check","EXP and levels","Every chapter is worth 100 EXP. Regular quests give 75 and the Boss gives 25."],["shield","Avatar accessories","Level up to unlock caps, goggles and capes. They are cosmetic and never change your score."],["skull","Boss fights","The last quest of each chapter is a Boss, created automatically for you."]];
+return`<header class="top"><div class="wrap">${brand}<nav class="nv" aria-label="Page sections">${[["why","Why Sci-Q"],["feat","Features"],["tea","For teachers"],["faq","FAQ"]].map(x=>`<button data-a="go" data-v="${x[0]}">${x[1]}</button>`).join("")}</nav><span class="grow"></span>${themeBtn()}<a class="btn sm" href="#/auth">Log in</a><a class="btn pri sm" href="#/auth?student&up">Sign up</a></div></header>
+<main id="main"><div class="wrap"><section class="hero"><div><h1>Learn Science by clearing quests.</h1>
+<p>Sci-Q turns Junior High Science lessons into a trail of quests. Answer questions, protect your hearts, unlock the next quest, and beat the Boss at the end of every chapter.</p>
+<div class="row"><a class="btn pri" href="#/auth?student&up">Start as a student</a><a class="btn" href="#/auth?master">I'm a Quest Master</a></div>
+<p class="muted" style="margin-top:1rem;margin-bottom:0">Made for Grades 7 to 10 at AUP High School Academy.</p></div>
+${win()}</section></div>
+<div class="wrap"><section class="sec" id="try"><div class="two" style="align-items:center"><div id="try-b">${btl()}</div><div class="gp"><div class="gp-in card" id="demo">${demo()}</div></div></div></section></div>
+<section class="band sec" id="why"><div class="wrap" style="max-width:1040px;margin:0 auto;padding:0 20px"><div class="two" style="align-items:center"><div>${H("Why Sci-Q exists")}<p class="muted">Many students find Science hard to stay interested in. Games can help, but most gamified tools give every student the same path, whether they have mastered a topic or not. Sci-Q lets students move forward only after they show they are ready.</p></div>
+<div class="card gap"><div><div class="big">356 vs 485</div><div class="muted">Average science score of Filipino 15-year-olds compared with the OECD average in PISA 2022 (OECD, 2023).</div></div><div><div class="big">373</div><div class="muted">Philippine science score in PISA 2025, an improvement that is still below the OECD average of 482 (OECD, 2026).</div></div></div></div></div></section>
+<div class="wrap"><section class="sec" id="feat">${H("Everything a chapter needs","Six systems work together so progress feels like play and still reflects real understanding.")}<div class="three">${FT.map(x=>`<div class="card"><span class="chip g" style="padding:.4rem">${ic(x[0],20)}</span><h3 style="font-size:1.15rem;margin:.6rem 0 .3rem">${x[1]}</h3><p class="muted">${x[2]}</p></div>`).join("")}</div></section>
+<section class="sec">${H("See the quest map","Quests unlock in order. Finish one and the next opens.")}<div class="two" style="align-items:center"><div class="trail">${mt.map((m,i)=>`<div class="node ${m[0]=="boss"?"boss lock":m[0]}"><span class="dot">${m[0]=="done"?ic("check",24):m[0]=="now"?i+1:m[0]=="boss"?ic("skull",26):ic("lock",22)}</span><span class="grow"><b>${m[1]}</b><div class="muted">${m[0]=="done"?"Cleared":m[0]=="now"?"Ready to play":"Locked"}</div></span></div>`).join("")}</div>
+<div class="card"><h3 style="font-size:1.2rem;margin-bottom:.6rem">Progress that has rules</h3><ul style="padding-left:1.1rem">${L("<b>Prerequisites:</b> a quest stays locked until the one before it is cleared.")}${L("<b>Attempts:</b> each quest can only be tried a set number of times.")}${L("<b>Hearts:</b> three wrong answers end the attempt, so students review before retrying.")}${L("<b>Boss:</b> unlocks only after all ten regular quests are done.")}</ul></div></div></section>
+<section class="sec">${H("Five ways to answer","Students show what they know in more than one way, not only with multiple choice.")}<div class="row">${["Multiple choice","True or false","Short answer","Image identification","Drawing activity"].map(t=>`<span class="chip g" style="font-size:.66rem;padding:.55rem .7rem">${t}</span>`).join("")}</div></section>
+<section class="sec">${H("Make it yours","Level up to unlock accessories for your avatar.")}<div class="three">${[["Red cap",{hat:1,gl:0,cape:0}],["Lab goggles",{hat:1,gl:1,cape:0}],["Gold cape",{hat:1,gl:1,cape:1}]].map((x,i)=>`<div class="card" style="text-align:center">${av(96,x[1])}<h3 style="font-size:1.05rem;margin-top:.4rem">${x[0]}</h3><div class="muted">Unlocks at Level ${i+1}</div></div>`).join("")}</div></section></div>
+<section class="band sec" id="tea"><div class="wrap" style="max-width:1040px;margin:0 auto;padding:0 20px"><div class="two" style="align-items:center"><div>${H("For Quest Masters","Teachers organize lessons into campaigns, chapters and quests, then watch progress in one place.")}<ul style="padding-left:1.1rem;margin-bottom:1rem">${L("Create quests with five activity types")}${L("Set difficulty, attempts, time limits and feedback")}${L("Choose an NPC sprite for each quest")}${L("The chapter Boss is added for you")}</ul><a class="btn pri" href="#/auth?master&up">Create teacher account</a></div>
+<div class="card tw"><table style="min-width:340px"><thead><tr><th>Student</th><th>Cleared</th><th>Status</th></tr></thead><tbody>${[["Maya K.",10,"ok","On track"],["Noor S.",6,"ok","On track"],["Ken T.",4,"bad","Needs support"]].map(r=>`<tr><td><b>${r[0]}</b></td><td style="min-width:110px"><div class="bar b"><i style="width:${r[1]/11*100}%"></i></div></td><td><span class="chip ${r[2]}">${r[3]}</span></td></tr>`).join("")}</tbody></table><p class="muted" style="margin-top:.6rem;font-size:.8rem">Sample data for illustration.</p></div></div></div></section>
+<div class="wrap"><section class="sec" id="faq">${H("Questions")}<details><summary>How do I join my class?</summary><p>Create a student account and enter the chapter enrollment code from your Quest Master.</p></details>
+<details><summary>What happens if I run out of hearts?</summary><p>The attempt ends. Review the lesson and try again while you still have attempts left. If none are left, your Quest Master can set a remedial quest.</p></details>
+<details><summary>Do accessories change my score?</summary><p>No. Accessories are cosmetic only and never affect your EXP or leaderboard standing.</p></details>
+<details><summary>Does Sci-Q replace our school LMS?</summary><p>No. It supplements the official LMS and does not connect to grades, attendance or enrollment records.</p></details>
+<details><summary>What do I need to use it?</summary><p>A stable internet connection and a recent version of Chrome, Firefox, Edge or Safari. It works on phones, tablets and computers.</p></details></section>
+<section class="sec"><div class="gp gold"><div class="gp-in"><div class="cta gap"><h2 style="font-size:1.8rem">Your first quest is ready.</h2><p class="muted" style="margin:0 auto;max-width:30rem">Create a free account, join your chapter, and clear Quest 1 today.</p><div class="row" style="justify-content:center"><a class="btn pri" href="#/auth?student&up">Start as a student</a><a class="btn" href="#/auth">Log in</a></div></div></div></div></section>
+<footer class="foot"><div class="two"><div>${brand}<p class="muted" style="margin-top:.5rem">A capstone project for the AUP High School Academy Science department in Silang, Cavite.</p></div><div class="muted"><a href="#/auth">Log in</a> · <a href="#/auth?student&up">Student sign up</a> · <a href="#/auth?master&up">Teacher sign up</a><p style="margin-top:.5rem">Sci-Q supplements the school's official LMS and does not replace it.</p></div></div></footer></div></main>`}
+/* ---------- auth ---------- */
+let A={mode:"in",role:"student",show:false};
+function auth(){const su=A.mode=="up",st=A.role=="student";
+return`<div class="al"><aside class="art">${scene()}<a class="brand" href="#/">${ic("flask",22)}Sci-Q</a><div class="qt"><b class="display" style="font-family:var(--d);font-size:1.15rem">${st?"Your next quest is waiting.":"Your students are waiting."}</b><div class="muted">${st?"Pick up where you left off, keep your hearts, and take on the Boss.":"Review progress, publish quests, and see who needs support."}</div></div></aside>
+<main id="main" class="fs"><div class="in-w"><div class="row" style="margin-bottom:.8rem"><a class="btn ghost sm" href="#/">Back to home</a><span class="grow"></span>${themeBtn()}</div>
+<h1 style="font-size:1.7rem;margin-bottom:.3rem">${su?"Create your account":"Welcome back"}</h1>
+<p class="muted" style="margin-bottom:1rem">${su?"It takes about a minute.":"Log in to continue."}</p>
+<div class="seg" role="group" aria-label="I am a" style="margin-bottom:1rem"><button data-a="role" data-v="student" aria-pressed="${st}" class="${st?"on":""}">Student</button><button data-a="role" data-v="master" aria-pressed="${!st}" class="${!st?"on":""}">Quest Master</button></div>
+<form id="af" novalidate>
+${su?`<div style="margin-bottom:.9rem"><label for="n">Full name</label><input class="in" id="n" name="n" autocomplete="name"><div class="er" data-e="n"></div></div>`:""}
+<div style="margin-bottom:.9rem"><label for="e">Email</label><input class="in" id="e" name="e" type="email" autocomplete="email" placeholder="name@school.edu"><div class="er" data-e="e"></div></div>
+<div style="margin-bottom:.9rem"><div class="row" style="justify-content:space-between"><label for="p" style="margin:0">Password</label>${su?"":`<button type="button" class="btn ghost sm" data-a="forgot">Forgot password?</button>`}</div><div class="row" style="flex-wrap:nowrap"><input class="in" id="p" name="p" type="${A.show?"text":"password"}" autocomplete="${su?"new-password":"current-password"}"><button type="button" class="btn sm" data-a="show" aria-pressed="${A.show}">${A.show?"Hide":"Show"}</button></div>
+${su?`<div class="bar" style="height:8px;margin:.4rem 0 .2rem"><i id="pw" style="width:0"></i></div><div class="muted" id="pwl" style="font-size:.8rem">At least 8 characters with one number.</div>`:""}<div class="er" data-e="p"></div><div class="er" id="cl" role="status" style="color:var(--ink2)"></div></div>
+${su&&st?`<div style="margin-bottom:.9rem"><label for="c">Chapter enrollment code</label><input class="in" id="c" name="c" placeholder="Example: SCI-7A" autocapitalize="characters"><div class="muted" style="font-size:.8rem">Your Quest Master gives you this code.</div><div class="er" data-e="c"></div></div>`:""}
+<button class="btn gold" style="width:100%" type="submit" id="sub">${su?"Create account":"Log in"}</button></form>
+<p class="muted" style="text-align:center;margin-top:1rem">${su?"Have an account?":"New here?"} <button class="btn ghost sm" data-a="mode">${su?"Log in":"Create account"}</button></p>
+${su?"":`<p style="text-align:center"><button class="btn sm" data-a="fill">Fill demo account</button></p>`}
+<p class="muted" style="text-align:center;font-size:.8rem">Demo: any valid email and password works.</p></div></main></div>`}
+function submitAuth(f){const su=A.mode=="up",st=A.role=="student",v=n=>f.elements[n]?f.elements[n].value.trim():"",er={};
+ if(su&&v("n").length<2)er.n="Enter your full name.";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("e")))er.e="Enter a valid email, like name@school.edu.";
+ if(su?!(v("p").length>=8&&/\d/.test(v("p"))):v("p").length<1)er.p=su?"Use 8+ characters and at least one number.":"Enter your password.";
+ if(su&&st&&v("c").length<4)er.c="Enter the code from your Quest Master.";
+ f.querySelectorAll("[data-e]").forEach(x=>x.textContent="");f.querySelectorAll(".in").forEach(x=>x.classList.remove("err"));
+ const k=Object.keys(er);
+ if(k.length){k.forEach(n=>{f.querySelector(`[data-e=${n}]`).textContent=er[n];f.elements[n].classList.add("err")});f.elements[k[0]].focus();return}
+ const b=$("#sub");b.disabled=true;b.textContent="Please wait...";
+ setTimeout(()=>{S.role=A.role;S.name=v("n")||v("e").split("@")[0];save();toast("Welcome, "+S.name+"!","ok");location.hash=st?"#/s":"#/q"},600)}
+/* ---------- shells ---------- */
+function shell(tabs,cur,body){const t=tabs.map(x=>`<a href="#/${x[0]}" class="${cur==x[0]?"on":""}" ${cur==x[0]?'aria-current="page"':""}>${x[1]}</a>`).join("");
+return`<header class="top"><div class="wrap">${brand}<nav class="tabs" aria-label="Main">${t}</nav><span class="grow"></span>
+${S.role=="student"?`<span class="chip g">${ic("star",12)} Lv ${lv()}</span>`:""}${themeBtn()}<button class="btn sm" data-a="logout">Log out</button></div></header>
+<main id="main" class="main">${body}</main><nav class="bn" aria-label="Main">${t}</nav>`}
+const STAB=[["s","Quests"],["s/board","Leaderboard"],["s/me","Avatar"]],MTAB=[["q","Students"],["q/new","Create quest"]];
+/* ---------- student ---------- */
+function hearts(n,h){return Array.from({length:3},(_,i)=>`<span class="${h&&i==n?"hit":""}" style="color:${i<n?"var(--bad)":"var(--ln2)"}">${ic("heart",20)}</span>`).join("")}
+function map(){const next=S.done+1,left=100-Math.round(S.exp);
+return`<div class="grid2"><section aria-labelledby="h"><h1 id="h" style="font-size:1.6rem;margin-bottom:.2rem">Chapter 1: Matter</h1>
+<p class="muted" style="margin-bottom:.8rem">${S.done>=11?"Chapter cleared. Great work.":S.done==10?"The Boss is ready. Finish it to clear the chapter.":"Quest "+next+" is next. Clear quests in order to unlock the Boss."}</p>
+<div class="trail">${QT.map((t,i)=>{const n=i+1,st=n<=S.done?"done":n==next?"now":"lock",bo=n==11;
+return`<button style="animation-delay:${i*45}ms" class="node ${st} ${bo?"boss":""} ${n==NEW?"glow":""}" data-a="q" data-n="${n}" aria-label="${bo?"Boss":"Quest "+n}: ${t}, ${st=="done"?"cleared":st=="now"?"ready":"locked"}"><span class="dot">${st=="done"?ic("check",24):st=="lock"?ic("lock",22):bo?ic("skull",26):n}</span>
+<span class="grow"><b>${t}</b><div class="muted">${bo?"Boss · 25 EXP":"Quest "+n+" · 7.5 EXP"}</div></span>${st=="now"?'<span class="chip g">Play</span>':st=="done"?'<span class="chip ok">Cleared</span>':""}</button>`}).join("")}</div></section>
+<aside class="gap"><div class="card" style="text-align:center">${av(84)}<h2 style="margin-top:.5rem">${S.name}</h2><div class="muted">Level ${lv()} · ${fmt(S.exp)} EXP</div>
+<div class="bar" style="margin-top:.6rem"><i style="width:0" data-w="${pct()}"></i></div><div class="muted" style="font-size:.8rem">${20-S.exp%20} EXP to Level ${lv()+1}</div></div>
+<div class="card"><h2>Chapter progress</h2><div class="bar b"><i style="width:0" data-w="${S.exp}"></i></div><div class="muted" style="margin-top:.4rem">${fmt(S.exp)} of 100 EXP · ${left} left</div></div></aside></div>`}
+function openQuest(n){if(n>S.done+1)return toast(n==11?"Clear all 10 quests to unlock the Boss.":"Clear Quest "+(n-1)+" first to unlock this quest.","bad");
+ const bo=n==11,used=S.att[n]||0,left=3-used,re=n<=S.done;
+ modal(`<h2>${QT[n-1]}</h2><div class="row"><span class="chip">${bo?"Boss":"Quest "+n}</span><span class="chip">${bo?5:3} questions</span><span class="chip g">${re?"Replay: no EXP":(bo?"25":"7.5")+" EXP"}</span></div>
+<p class="muted">You get 3 hearts. A wrong answer costs one. Answer 2 in a row to earn a Power-Up.</p><div>${hearts(3)}</div><div class="muted">Attempts left: <b>${left}</b> of 3</div>
+${left?"":`<div class="fb bad">No attempts left. Ask your Quest Master for a remedial quest.</div>`}
+<div class="row"><button class="btn" data-a="close">Not now</button><button class="btn gold" data-a="start" data-n="${n}" ${left?"":"disabled"}>Start quest</button></div>`)}
+let P=null;
+function start(n){close();const bo=n==11;S.att[n]=(S.att[n]||0)+1;save();P={n,qs:Array.from({length:bo?5:3},(_,i)=>QB[(n*2+i)%6]),i:0,h:3,st:0,pu:null,sh:false,ans:null,ok:null,hint:false,pick:false,end:null};location.hash="#/play"}
+function play(){if(!P)return"";const q=P.qs[P.i],a=P.ans!==null,pu=P.pu;
+let body="";
+if(q.t=="sa")body=`<form id="sf"><label for="sa">Your answer</label><div class="row" style="flex-wrap:nowrap"><input class="in" id="sa" autocomplete="off" ${a?"disabled":""} value="${a?String(P.ans).replace(/"/g,""):""}"><button class="btn pri" ${a?"disabled":""}>Check</button></div>${P.hint&&!a?`<div class="muted">Starts with "${q.a[0].toUpperCase()}"</div>`:""}</form>`;
+else{const wrong=q.o.map((_,i)=>i).filter(i=>i!=q.a).slice(0,2);
+ body=q.o.map((o,i)=>`<button class="opt ${a&&i==q.a?"right":""} ${a&&i==P.ans&&!P.ok?"wrong":""} ${P.hint&&!a&&q.o.length>2&&wrong.includes(i)?"gone":""}" data-a="ans" data-v="${i}" ${a||(P.hint&&q.o.length>2&&wrong.includes(i))?"disabled":""}><kbd>${i+1}</kbd>${o}</button>`).join("")}
+let fb="";
+if(a)fb=`<div class="fb fi ${P.ok?"ok":"bad"}" role="status"><b>${P.ok?"Correct!":"Not quite."}</b> ${P.ok?"":q.t=="sa"?"The answer is "+q.a+". ":""}${q.f}</div>
+${P.pick?`<div class="card"><h2>Choose a Power-Up</h2><p class="muted" style="margin-bottom:.6rem">Two correct in a row. Pick one to save for later.</p><div class="row">${Object.keys(PU).map(k=>`<button class="btn sm" data-a="pick" data-v="${k}"><b>${PU[k][0]}</b></button>`).join("")}</div><div class="muted" style="margin-top:.5rem">${Object.keys(PU).map(k=>PU[k][0]+": "+PU[k][1]).join(" · ")}</div></div>`
+ :`<button class="btn gold" data-a="next" id="nx">${P.h<=0||P.i+1>=P.qs.length?"See results":"Next question"} <kbd>Enter</kbd></button>`}`;
+return`<header class="top"><div class="wrap"><button class="btn sm" data-a="leave">Leave quest</button><span class="grow"><b>${QT[P.n-1]}</b></span>${sndBtn()}<span aria-label="${P.h} hearts left">${hearts(P.h,P.hit)}</span></div></header>
+<main id="main" class="auth" style="max-width:640px"><div class="bar b" role="progressbar" aria-valuenow="${P.i}" aria-valuemax="${P.qs.length}" aria-label="Quest progress"><i style="width:${P.i/P.qs.length*100}%"></i></div>
+<div class="row" style="margin:.8rem 0"><span class="muted grow">Question ${P.i+1} of ${P.qs.length} · ${TN[q.t]}</span>${P.sh?'<span class="chip ok">'+ic("shield",12)+" Shield on</span>":""}
+${pu?`<button class="btn sm gold" data-a="use" ${a?"disabled":""}>Use ${PU[pu][0]}</button>`:`<span class="chip" aria-label="${P.st} of 2 correct in a row">Power-Up: ${"●".repeat(P.st)}${"○".repeat(2-P.st)}</span>`}</div>
+<div class="card ${P.ans===null?"fi":""}" style="margin-bottom:1rem"><h1 style="font-size:1.35rem;font-family:var(--f);font-weight:800">${q.q}</h1></div>${body}${fb}</main>`}
+function answer(v){if(P.ans!==null)return;const q=P.qs[P.i],ok=q.t=="sa"?String(v).trim().toLowerCase()==q.a:v==q.a;
+ if(q.t=="sa"&&!String(v).trim())return toast("Type an answer first.","bad");
+ P.ans=v;P.ok=ok;
+ if(ok){snd("ok");P.st++;if(P.st>=2&&!P.pu){P.pick=true;P.st=0}}else{snd("bad");P.st=0;if(P.sh){P.sh=false;toast("Shield absorbed the hit.","ok")}else{P.h--;P.hit=1}}
+ render();const n=$("#nx");if(n)n.focus()}
+function next(){if(P.h<=0)return finish(false);if(P.i+1>=P.qs.length)return finish(true);P.i++;P.hit=0;P.ans=null;P.ok=null;P.hint=false;render();const i=$("#sa");if(i)i.focus()}
+function finish(win){const n=P.n,first=win&&n==S.done+1,bo=n==11,gain=first?(bo?25:7.5):0,b=lv();
+ if(first){S.done=n;S.exp+=gain}save();const up=lv()>b;P.end=1;NEW=first&&n<11?n+1:0;snd(up?"up":win?"win":"lose");
+ modal(`<h2>${win?(bo?"Boss defeated!":"Quest cleared!"):"Out of hearts"}</h2>
+${win?`<span class="chip g">+<span id="xg">${fmt(gain)}</span> EXP</span><p class="muted">${first?(n<10?"Quest "+(n+1)+" is now unlocked.":n==10?"The Boss is now unlocked.":"You cleared Chapter 1."):"You already cleared this quest, so no EXP this time."}</p>`
+:`<p class="muted">Review the lesson and try again. Attempts left: <b>${3-(S.att[n]||0)}</b> of 3.</p>`}
+${up?`<div class="fb ok">Level up! You are Level ${lv()}. ${ACC.filter(a=>a[2]==lv()).map(a=>"New accessory: "+a[1]+".").join("")}</div>`:""}
+<div class="row"><button class="btn gold" data-a="done">Back to quest map</button></div>`);if(win&&first)count($("#xg"),gain);if(up)spark()}
+function board(){const tab=B.tab,peers=tab=="c"?[["Maya K.",88],["Leo P.",74],["Noor S.",61],["Ken T.",52],["Ivy R.",40]]:[["Maya K.",310],["Leo P.",285],["Noor S.",250],["Ken T.",190],["Ivy R.",160]];
+ const all=peers.concat([[S.name+" (you)",tab=="c"?S.exp:S.exp+120]]).sort((a,b)=>b[1]-a[1]);
+return`<div class="row" style="margin-bottom:1rem"><h1 style="font-size:1.6rem" class="grow">Leaderboard</h1><div class="seg" style="min-width:240px"><button data-a="lb" data-v="c" class="${tab=="c"?"on":""}">This chapter</button><button data-a="lb" data-v="o" class="${tab=="o"?"on":""}">Overall</button></div></div>
+<div class="card">${all.map((u,i)=>`<div style="animation-delay:${i*50}ms" class="lb fi ${u[0].includes("(you)")?"me":""}"><b style="width:28px">${i+1}</b><span class="grow"><b>${u[0]}</b></span><span class="chip g">${fmt(u[1])} EXP</span></div>`).join("")}</div>`}
+let B={tab:"c"};
+function me(){return`<div class="grid2"><div class="card" style="text-align:center"><div class="pop">${av(150)}</div><h2 style="margin-top:.6rem">${S.name}</h2><div class="muted">Level ${lv()}</div></div>
+<div class="card"><h2>Accessories</h2><p class="muted" style="margin-bottom:.8rem">Reach new levels to unlock more. They are cosmetic only and never change your score.</p>
+${ACC.map(a=>{const ok=lv()>=a[2];return`<div class="lb"><span class="grow"><b>${a[1]}</b><div class="muted" style="font-size:.8rem">${ok?"Unlocked":"Unlocks at Level "+a[2]}</div></span>${ok?`<button class="btn sm ${S.eq[a[0]]?"gold":""}" data-a="eq" data-v="${a[0]}" aria-pressed="${!!S.eq[a[0]]}">${S.eq[a[0]]?"Equipped":"Equip"}</button>`:`<span class="chip">${ic("lock",12)} Locked</span>`}</div>`}).join("")}</div></div>`}
+/* ---------- quest master ---------- */
+const ST=[["Maya K.",10,92,0],["Leo P.",8,81,0],["Noor S.",6,64,0],["Ken T.",4,38,1],["Ivy R.",3,35,1],["Omar D.",1,0,0]];
+function roster(){const need=ST.filter(s=>s[3]).length;
+return`<h1 style="font-size:1.6rem;margin-bottom:.2rem">Chapter 1 students</h1><p class="muted" style="margin-bottom:1rem">${need?need+" students may need support. Their average score is below 40%.":"Everyone is on track."}</p>
+<div class="card tw"><table><caption class="sr" style="position:absolute;left:-999px">Student progress</caption><thead><tr><th>Student</th><th>Quests cleared</th><th>Average score</th><th>Status</th></tr></thead><tbody>
+${ST.map(s=>`<tr><td><b>${s[0]}</b></td><td style="min-width:150px"><div class="bar b"><i style="width:${s[1]/11*100}%"></i></div><span class="muted" style="font-size:.8rem">${s[1]} of 11</span></td><td>${s[1]?s[2]+"%":"Not started"}</td><td>${s[3]?'<span class="chip bad">Needs support</span>':s[1]?'<span class="chip ok">On track</span>':'<span class="chip">Not started</span>'}</td></tr>`).join("")}</tbody></table></div>`}
+let MQ=[["Meet the Matter","Multiple choice","Easy"],["States of Matter","True or false","Easy"]],NQ={type:"Multiple choice",diff:"Easy",att:3,time:"5 minutes",fb:true,npc:"Slime"};
+function create(){const ty=["Multiple choice","True or false","Short answer","Image identification","Drawing activity"];
+return`<div class="grid2"><form id="qf" novalidate class="card gap"><h1 style="font-size:1.4rem">Create a quest</h1>
+<div><label for="qt">Quest title</label><input class="in" id="qt" name="qt" placeholder="Example: Physical Properties"><div class="er" data-e="qt"></div></div>
+<div><label for="ty">Quest type</label><select class="in" id="ty" name="ty">${ty.map(t=>`<option ${t==NQ.type?"selected":""}>${t}</option>`).join("")}</select></div>
+<div><span class="lab">Difficulty</span><div class="seg" role="group" aria-label="Difficulty">${["Easy","Medium","Hard"].map(d=>`<button type="button" data-a="diff" data-v="${d}" aria-pressed="${NQ.diff==d}" class="${NQ.diff==d?"on":""}">${d}</button>`).join("")}</div></div>
+<div class="row"><div class="grow"><label for="at">Attempts</label><input class="in" id="at" name="at" type="number" min="1" max="5" value="${NQ.att}"></div><div class="grow"><label for="tm">Time limit</label><select class="in" id="tm" name="tm">${["No limit","5 minutes","10 minutes","15 minutes"].map(t=>`<option ${t==NQ.time?"selected":""}>${t}</option>`).join("")}</select></div></div>
+<div><span class="lab">NPC sprite</span><div class="seg" role="group" aria-label="NPC sprite">${["Slime","Golem","Wisp"].map(n=>`<button type="button" data-a="npc" data-v="${n}" aria-pressed="${NQ.npc==n}" class="${NQ.npc==n?"on":""}">${n}</button>`).join("")}</div></div>
+<label class="row" style="font-weight:600"><input type="checkbox" name="fb" ${NQ.fb?"checked":""} style="width:20px;height:20px"> Show feedback after each answer</label>
+<button class="btn gold" type="submit">Add quest</button></form>
+<aside class="gap"><div class="card"><h2>Chapter 1 quests</h2>${MQ.map((q,i)=>`<div class="lb"><b>${i+1}</b><span class="grow"><b>${q[0]}</b><div class="muted" style="font-size:.8rem">${q[1]} · ${q[2]}</div></span></div>`).join("")}
+<div class="lb" style="border-style:dashed"><span style="color:var(--bad)">${ic("skull",18)}</span><span class="grow"><b>Boss</b><div class="muted" style="font-size:.8rem">Added automatically as the final quest.</div></span></div>
+<p class="muted">${MQ.length} of 10 regular quests created.</p></div></aside></div>`}
+/* ---------- router + events ---------- */
+let NEW=0,AC;const rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const snd=k=>{if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const N={tap:[[520,.05]],ok:[[660,.08],[880,.12]],bad:[[220,.16]],pu:[[523,.07],[659,.07],[784,.12]],up:[[523,.09],[659,.09],[784,.09],[1047,.2]],win:[[523,.09],[784,.15]],lose:[[330,.12],[247,.2]]}[k];let t=AC.currentTime;N.forEach(n=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=n[0];g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+n[1]);t+=n[1]*.9})}catch(e){}};
+function grow(){document.querySelectorAll("[data-w]").forEach(e=>requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.width=e.dataset.w+"%")))}
+function reveal(){if(rm||!window.IntersectionObserver)return;const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12});
+ document.querySelectorAll(".sec>h2,.sec>p.lead,.sec .card,.sec .node,.sec details,.cta").forEach((e,i)=>{e.classList.add("rv");e.style.transitionDelay=i%3*70+"ms";io.observe(e)})}
+function count(el,to){if(!el||rm)return;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=fmt(Math.round(to*k*10)/10);if(k<1)requestAnimationFrame(f)})(t0)}
+function spark(){const m=document.querySelector(".mod");if(!m||rm)return;for(let i=0;i<14;i++){const e=document.createElement("i");e.className="sp";e.style.cssText=`left:${10+Math.random()*80}%;--y:${60+Math.random()*80}px;animation-delay:${Math.random()*.4}s;background:${i%2?"var(--g2)":"var(--b)"}`;m.append(e)}}
+document.addEventListener("input",e=>{const i=e.target;if(i.id=="c")i.value=i.value.toUpperCase();
+ if(i.id=="p"&&A.mode=="up"){const v=i.value,c=(v.length>=8)+/\d/.test(v)+/[A-Z]/.test(v)+/[^A-Za-z0-9]/.test(v);$("#pw").style.width=c*25+"%";$("#pwl").textContent=v?["Too weak","Weak","Okay","Strong","Very strong"][c]:"At least 8 characters with one number."}});
+document.addEventListener("keydown",e=>{if((location.hash==""||location.hash=="#/")&&DS===null&&/^[1-3]$/.test(e.key)&&!e.target.matches("input,select")&&$("#demo")){demoGo(String(+e.key-1))}});
+
+function render(){const h=location.hash.replace(/^#\/?/,"").split("?"),p=h[0];let o="";
+ if(!(S.theme))S.theme=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+ document.documentElement.dataset.theme=S.theme;close&&(P&&P.end?0:0);
+ const need=r=>S.role!=r&&(location.hash="#/auth",1);
+ if(p==""){o=landing()}
+ else if(p=="auth"){if(h[1]&&!render.seen){const q=h[1].split("&");A.role=q[0];A.mode=q[1]=="up"?"up":"in";render.seen=1}o=auth()}
+ else if(p=="play"){if(need("student")||!P)return location.hash="#/s";o=play()}
+ else if(p[0]=="s"){if(need("student"))return;o=shell(STAB,p,p=="s"?map():p=="s/board"?board():me())}
+ else if(p[0]=="q"){if(need("master"))return;o=shell(MTAB,p,p=="q"?roster():create())}
+ else o=landing();
+ V.innerHTML=o;if(render.nav){render.nav=0;window.scrollTo(0,0);V.classList.remove("fi");void V.offsetWidth;V.classList.add("fi")}
+ if(p=="s")NEW=0;grow();if(p=="")reveal()}
+window.addEventListener("hashchange",()=>{render.seen=0;render.nav=1;render()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v,n=+t.dataset.n;
+ if(!["ans","demo","pick","use","snd","atk"].includes(a))snd("tap");
+ switch(a){
+ case"theme":S.theme=S.theme=="dark"?"light":"dark";save();render();break;
+ case"role":A.role=v;render();break;case"mode":A.mode=A.mode=="in"?"up":"in";render();break;case"show":A.show=!A.show;{const f=$("#af"),x={n:f.n&&f.n.value,e:f.e.value,p:f.p.value,c:f.c&&f.c.value};render();const g=$("#af");for(const k in x)if(g.elements[k]&&x[k])g.elements[k].value=x[k]}break;
+ case"atk":atk(+v);break;case"demo":demoGo(v);break;
+ case"forgot":modal(`<h2>Reset your password</h2><p class="muted">Ask your Quest Master or school administrator to reset it for you. Self-service reset is not part of this version.</p><button class="btn pri" data-a="close">Got it</button>`);break;
+ case"fill":{const f=$("#af");f.e.value="demo@sciq.edu";f.p.value="Demo1234";$("#sub").focus();break}
+ case"snd":S.mute=!S.mute;save();render();if(!S.mute)snd("tap");break;
+ case"go":{const x=document.getElementById(v);if(x)x.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});break}
+ case"logout":S.role=null;save();P=null;location.hash="#/";toast("You are logged out.");break;
+ case"q":openQuest(n);break;case"close":close();break;case"start":start(n);break;
+ case"ans":answer(+v);break;case"next":next();break;
+ case"pick":snd("pu");P.pu=v;P.pick=false;toast(PU[v][0]+" saved. Use it any time.","ok");render();break;
+ case"use":{const k=P.pu;if(k=="hint"&&P.qs[P.i].t=="tf")return toast("Hints do not work on true or false questions.","bad");
+  if(k=="heal"){if(P.h>=3)return toast("Your hearts are already full.","bad");P.h++;P.hit=0;snd("pu")}
+  if(k=="shield")P.sh=true;if(k=="hint")P.hint=true;snd("pu");P.pu=null;render();break}
+ case"leave":modal(`<h2>Leave this quest?</h2><p class="muted">Your attempt is already used. Leaving now counts as a failed attempt.</p><div class="row"><button class="btn" data-a="close">Keep playing</button><button class="btn pri" data-a="done">Leave quest</button></div>`);break;
+ case"done":close();P=null;location.hash="#/s";render();break;
+ case"lb":B.tab=v;render();break;case"eq":S.eq[v]=S.eq[v]?0:1;save();render();break;
+ case"diff":case"npc":{keepForm();NQ[a=="diff"?"diff":"npc"]=v;render();break}}});
+function keepForm(){const f=$("#qf");if(!f)return;NQ.type=f.ty.value;NQ.att=f.at.value;NQ.time=f.tm.value;NQ.fb=f.fb.checked}
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+ if(f.id=="af")submitAuth(f);
+ if(f.id=="sf"){answer($("#sa").value)}
+ if(f.id=="qf"){const t=f.qt.value.trim(),er=f.querySelector("[data-e=qt]");f.qt.classList.remove("err");er.textContent="";
+  if(t.length<3){er.textContent="Give the quest a title of at least 3 characters.";f.qt.classList.add("err");f.qt.focus();return}
+  if(MQ.length>=10)return toast("Chapter 1 already has 10 quests.","bad");
+  keepForm();MQ.push([t,NQ.type,NQ.diff]);toast("Quest added: "+t,"ok");render()}});
+document.addEventListener("keydown",e=>{
+ if(e.key=="Escape"&&$("#m").classList.contains("open")&&!(P&&P.end))close();
+ if(location.hash!="#/play"||!P||$("#m").classList.contains("open")||e.target.matches("input"))return;
+ const q=P.qs[P.i];
+ if(P.ans===null&&q.t!="sa"&&/^[1-4]$/.test(e.key)&&+e.key<=q.o.length)answer(+e.key-1);
+ else if(P.ans!==null&&!P.pick&&e.key=="Enter"&&!e.target.closest("button")){e.preventDefault();next()}});
+document.addEventListener("focusout",e=>{const i=e.target,f=i.form;if(!f||f.id!="af"||!i.value.trim())return;const er=f.querySelector(`[data-e=${i.name}]`);if(!er)return;let m="";
+ if(i.name=="e"&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.value.trim()))m="Enter a valid email, like name@school.edu.";
+ if(i.name=="p"&&A.mode=="up"&&!(i.value.length>=8&&/\d/.test(i.value)))m="Use 8+ characters and at least one number.";
+ er.textContent=m;i.classList.toggle("err",!!m)});
+document.addEventListener("keydown",e=>{if(e.target.id=="p"&&e.getModifierState){const c=$("#cl");if(c)c.textContent=e.getModifierState("CapsLock")?"Caps Lock is on.":""}});
+document.addEventListener("keydown",e=>{if((location.hash==""||location.hash=="#/")&&DS=="pick"&&/^[1-4]$/.test(e.key)&&!e.target.matches("input,select"))atk(+e.key-1)});
+render();
+</script>
+</body>
+</html>
