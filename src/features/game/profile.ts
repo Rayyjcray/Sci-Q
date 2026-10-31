@@ -3,6 +3,7 @@ import type { Eq, Role } from './content'
 export interface Profile {
   role: Role | null
   name: string
+  email: string
   exp: number
   done: number
   att: Record<string, number>
@@ -17,6 +18,7 @@ export function emptyProfile(): Profile {
   return {
     role: null,
     name: '',
+    email: '',
     exp: 0,
     done: 0,
     att: {},
@@ -35,6 +37,7 @@ export function loadProfile(): Profile {
     return {
       role,
       name: typeof raw.name === 'string' ? raw.name : '',
+      email: typeof raw.email === 'string' ? raw.email : '',
       exp: typeof raw.exp === 'number' ? raw.exp : 0,
       done: typeof raw.done === 'number' ? raw.done : 0,
       mute: Boolean(raw.mute),

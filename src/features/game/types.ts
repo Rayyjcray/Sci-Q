@@ -62,8 +62,8 @@ export interface GameContextValue {
   toast: (message: string, kind?: 'ok' | 'bad') => void
   toggleTheme: () => void
   toggleMute: () => void
-  remember: (role: Role, name: string) => void
-  enter: (role: Role, name: string) => void
+  remember: (role: Role, name: string, email?: string) => void
+  enter: (role: Role, name: string, email?: string) => void
   logout: () => Promise<void>
   openQuest: (n: number) => void
   startQuest: (n: number) => void

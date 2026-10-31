@@ -122,12 +122,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  function remember(role: Role, name: string) {
-    setProfile((current) => ({ ...current, role, name }))
+  function remember(role: Role, name: string, email = '') {
+    setProfile((current) => ({ ...current, role, name, email }))
   }
 
-  function enter(role: Role, name: string) {
-    remember(role, name)
+  function enter(role: Role, name: string, email = '') {
+    remember(role, name, email)
     toast(`Welcome, ${name}!`, 'ok')
   }
 
