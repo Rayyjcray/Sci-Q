@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase'
+import { requireSchoolEmail, SCHOOL_DOMAIN } from '../emailPolicy'
 
 function getSupabase() {
   if (!supabase) throw new Error('Supabase is not configured.')
@@ -15,7 +16,7 @@ export interface SignUpInput {
 
 export function signUpWithPassword({ displayName, email, password, role, enrollmentCode }: SignUpInput) {
   return getSupabase().auth.signUp({
-    email,
+    email: requireSchoolEmail(email),
     password,
     options: {
       data: { display_name: displayName, role, enrollment_code: enrollmentCode },
@@ -25,12 +26,15 @@ export function signUpWithPassword({ displayName, email, password, role, enrollm
 }
 
 export function signInWithPassword(email: string, password: string) {
-  return getSupabase().auth.signInWithPassword({ email, password })
+  return getSupabase().auth.signInWithPassword({ email: requireSchoolEmail(email), password })
 }
 
 export function signInWithGoogle() {
   return getSupabase().auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}/auth/callback` },
+    options: {
+      redirectTo: `${window.location.origin}/auth/callback`,
+      queryParams: { hd: SCHOOL_DOMAIN, prompt: 'select_account' },
+    },
   })
 }

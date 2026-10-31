@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthScenery } from '../features/auth/AuthScenery'
+import { emailError, isSchoolEmail } from '../features/auth/emailPolicy'
 import { ThemeControls } from '../components/ui/ThemeControls'
 import { signInWithGoogle, signInWithPassword, signUpWithPassword } from '../features/auth/services/auth.service'
 import { useAuth } from '../features/auth/hooks/useAuth'
@@ -10,7 +11,6 @@ import { isSupabaseConfigured } from '../lib/env'
 import { cx } from '../lib/cx'
 import './LoginPage.css'
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const STRENGTH = ['Too weak', 'Weak', 'Okay', 'Strong', 'Very strong']
 
 function strength(value: string) {
@@ -18,7 +18,7 @@ function strength(value: string) {
 }
 
 export function LoginPage() {
-  const { session, loading } = useAuth()
+  const { session, loading, authError } = useAuth()
   const { profile, fx, remember, enter, openForgot } = useGame()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -40,7 +40,7 @@ export function LoginPage() {
   if (isSupabaseConfigured() && loading) {
     return <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">Loading...</main>
   }
-  if ((isSupabaseConfigured() ? Boolean(session) : Boolean(profile.role)) && !notice) {
+  if ((isSupabaseConfigured() ? Boolean(session) : Boolean(profile.role) && isSchoolEmail(profile.email)) && !notice) {
     return <Navigate to={params.get('next') || homeFor(profile.role)} replace />
   }
 
@@ -54,7 +54,8 @@ export function LoginPage() {
   function validate() {
     const next: Record<string, string> = {}
     if (signup && name.trim().length < 2) next.n = 'Enter your full name.'
-    if (!EMAIL.test(email.trim())) next.e = 'Enter a valid email, like name@school.edu.'
+    const emailMessage = emailError(email)
+    if (emailMessage) next.e = emailMessage
     if (signup ? !(password.length >= 8 && /\d/.test(password)) : password.length < 1) {
       next.p = signup ? 'Use 8+ characters and at least one number.' : 'Enter your password.'
     }
@@ -68,7 +69,7 @@ export function LoginPage() {
   function blurField(field: 'e' | 'p', value: string) {
     if (!value.trim()) return
     let message = ''
-    if (field === 'e' && !EMAIL.test(value.trim())) message = 'Enter a valid email, like name@school.edu.'
+    if (field === 'e') message = emailError(value)
     if (field === 'p' && signup && !(value.length >= 8 && /\d/.test(value))) message = 'Use 8+ characters and at least one number.'
     setErrors((current) => ({ ...current, [field]: message }))
   }
@@ -106,7 +107,7 @@ export function LoginPage() {
     setBusy(true)
     try {
       if (!isSupabaseConfigured()) {
-        enter(role, learner)
+        enter(role, learner, email.trim())
         navigate(params.get('next') || homeFor(role), { replace: true })
         return
       }
@@ -121,11 +122,11 @@ export function LoginPage() {
         : await signInWithPassword(email.trim(), password)
       if (result.error) throw result.error
       if (signup && !result.data.session) {
-        remember(role, learner)
+        remember(role, learner, email.trim())
         setNotice('Account created. Check your email to confirm it.')
         return
       }
-      enter(role, learner)
+      enter(role, learner, email.trim())
       navigate(params.get('next') || homeFor(role), { replace: true })
     } catch (error) {
       setErrors({ form: error instanceof Error ? error.message : 'Authentication failed.' })
@@ -180,9 +181,10 @@ export function LoginPage() {
               </div>
             )}
             <div style={{ marginBottom: '.9rem' }}>
-              <label htmlFor="e">Email</label>
-              <input className={cx('in', errors.e && 'err')} id="e" name="e" type="email" autoComplete="email" placeholder="name@school.edu" value={email} onChange={(event) => setField('e', event.target.value)} onBlur={(event) => blurField('e', event.target.value)} />
-              <div className="er">{errors.e}</div>
+              <label htmlFor="e">School email</label>
+              <input className={cx('in', errors.e && 'err')} id="e" name="e" type="email" autoComplete="email" placeholder="name@aup.edu.ph" aria-describedby="school-email-hint school-email-error" aria-invalid={Boolean(errors.e)} value={email} onChange={(event) => setField('e', event.target.value)} onBlur={(event) => blurField('e', event.target.value)} />
+              <div className="muted" id="school-email-hint" style={{ fontSize: '.8rem' }}>Use your @aup.edu.ph school account.</div>
+              <div className="er" id="school-email-error" role="alert">{errors.e}</div>
             </div>
             <div style={{ marginBottom: '.9rem' }}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -237,7 +239,7 @@ export function LoginPage() {
                 <div className="er">{errors.c}</div>
               </div>
             )}
-            {errors.form && <p className="er">{errors.form}</p>}
+            {(errors.form || authError) && <p className="er" role="alert">{errors.form || authError}</p>}
             {notice && <p className="muted" role="status">{notice}</p>}
             <button className="btn gold" style={{ width: '100%' }} type="submit" id="sub" disabled={busy}>
               {busy ? 'Please wait...' : signup ? 'Create account' : 'Log in'}
@@ -256,7 +258,7 @@ export function LoginPage() {
                 type="button"
                 onClick={() => {
                   fx('tap')
-                  setEmail('demo@sciq.edu')
+                  setEmail('demo@aup.edu.ph')
                   setPassword('Demo1234')
                   document.getElementById('sub')?.focus()
                 }}
@@ -267,7 +269,7 @@ export function LoginPage() {
           )}
           {!isSupabaseConfigured() && (
             <p className="muted" style={{ textAlign: 'center', fontSize: '.8rem' }}>
-              Demo: any valid email and password works.
+              Demo: use an @aup.edu.ph email and password.
             </p>
           )}
         </div>
