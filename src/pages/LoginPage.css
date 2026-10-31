@@ -1,0 +1,319 @@
+/* Reference login design, scoped so other application pages retain their styles. */
+.login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--bg);
+  font: 16px/1.55 var(--f);
+}
+
+.login-page .art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  border-right: 2px solid var(--ln);
+}
+
+.login-page .art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.login-page .fs {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 1.5rem 20px;
+  background: var(--bg);
+}
+
+.login-page .in-w {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+.login-page .auth-eyebrow {
+  font-weight: 800;
+}
+.login-page .auth-home {
+  margin: 0 0 0.8rem -0.65rem;
+}
+.login-page h1 {
+  font: 700 1.7rem/1.2 var(--d);
+}
+.login-page .muted {
+  color: var(--ink2);
+  font-size: inherit;
+}
+.login-page .row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.login-page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 42px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 800;
+  background: var(--s);
+  color: var(--ink);
+  border: 2px solid var(--br);
+  border-radius: 9px;
+  box-shadow: 0 3px 0 var(--br);
+  text-decoration: none;
+}
+
+.login-page .btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--br);
+}
+.login-page .btn.sm {
+  min-height: 34px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.86rem;
+}
+.login-page .btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ink2);
+}
+.login-page .btn.gold {
+  background: var(--g2);
+  color: var(--gk);
+}
+
+.login-page .seg {
+  display: flex;
+  border: 2px solid var(--ln2);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+
+.login-page .seg button {
+  flex: 1;
+  min-height: 42px;
+  font-weight: 800;
+  color: var(--ink2);
+  background: transparent;
+  border: 0;
+  padding: 0.35rem;
+}
+
+.login-page .seg button.on {
+  background: var(--b);
+  color: var(--bk);
+}
+.login-page label {
+  display: block;
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+.login-page .in {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  background: var(--s);
+  color: var(--ink);
+  border: 2px solid var(--ln2);
+  border-radius: 9px;
+  outline: none;
+}
+
+.login-page .row > .in {
+  flex: 1;
+  min-width: 0;
+}
+.login-page .in:focus {
+  border-color: var(--b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--b) 35%, transparent);
+}
+.login-page .in.err {
+  border-color: var(--bad);
+}
+.login-page .er {
+  color: var(--bad);
+  font-size: 0.82rem;
+  font-weight: 800;
+  min-height: 1.1em;
+  margin-top: 2px;
+}
+
+.login-page .bar {
+  height: 8px;
+  margin: 0.4rem 0 0.2rem;
+  background: var(--s2);
+  border: 2px solid var(--ln2);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.login-page .bar i {
+  display: block;
+  height: 100%;
+  background: var(--g2);
+  transition: width 0.2s;
+}
+
+.login-page .fxl {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.login-page .fxl .lf {
+  position: absolute;
+  opacity: 0;
+  animation: sci-leaf-fall 14s linear infinite;
+}
+.login-page .fxl .lf span {
+  display: block;
+  animation: sci-leaf-wobble 3.2s ease-in-out infinite alternate;
+}
+.login-page .fxl .gu {
+  position: absolute;
+  left: -120px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+  opacity: 0;
+  animation: sci-gust 6s linear infinite;
+}
+.login-page .fxl .bd {
+  position: absolute;
+  left: -50px;
+  animation: sci-bird-fly 20s linear infinite;
+}
+.login-page .fxl .bd svg {
+  display: block;
+}
+.login-page .fxl .bd svg + svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.login-page .fxl .bd svg:first-child {
+  animation: sci-wing-a 0.6s steps(1) infinite;
+}
+.login-page .fxl .bd svg + svg {
+  animation: sci-wing-b 0.6s steps(1) infinite;
+}
+
+@keyframes sci-leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(130px, 72vh);
+  }
+}
+@keyframes sci-leaf-wobble {
+  from {
+    transform: translateX(-13px) rotate(-38deg);
+  }
+  to {
+    transform: translateX(13px) rotate(48deg);
+  }
+}
+@keyframes sci-gust {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(1100px, -20px);
+    opacity: 0;
+  }
+}
+@keyframes sci-bird-fly {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translate(260px, -14px);
+  }
+  50% {
+    transform: translate(520px, 7px);
+  }
+  75% {
+    transform: translate(780px, -10px);
+  }
+  100% {
+    transform: translate(1100px, 0);
+  }
+}
+@keyframes sci-wing-a {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes sci-wing-b {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 800px) {
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-page .art {
+    min-height: 150px;
+    border: 0;
+    border-bottom: 2px solid var(--ln);
+  }
+  .login-page .fs {
+    padding: 1.4rem 18px 2rem;
+  }
+}
+@media (max-width: 420px) {
+  .login-page .seg button {
+    font-size: 0.82rem;
+    padding: 0.25rem;
+  }
+  .login-page .fs {
+    padding-inline: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-page .fxl {
+    display: none;
+  }
+  .login-page .bar i {
+    transition: none;
+  }
+}
