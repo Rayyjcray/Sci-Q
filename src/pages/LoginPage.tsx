@@ -139,7 +139,7 @@ export function LoginPage() {
     <div className="al login-page">
       <AuthScenery />
       <main id="main" className="fs">
-        <div className="in-w">
+        <div className="in-w" data-auth-mode={mode}>
           <div className="row" style={{ marginBottom: '.8rem' }}>
             <span className="muted auth-eyebrow">SCIENCE QUESTS</span>
             <span className="grow" />

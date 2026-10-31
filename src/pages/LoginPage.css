@@ -52,6 +52,24 @@
 .login-page .auth-eyebrow {
   font-weight: 800;
 }
+
+/* Distinct animation names replay the entrance on each mode switch without
+   remounting inputs or resetting their values and focus. */
+.login-page .in-w[data-auth-mode] {
+  animation: auth-login-rise 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.login-page .in-w[data-auth-mode='up'] {
+  animation-name: auth-signup-rise;
+}
+
+@keyframes auth-login-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes auth-signup-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .login-page .auth-home {
   margin: 0 0 0.8rem -0.65rem;
 }
@@ -334,6 +352,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .login-page .in-w[data-auth-mode] {
+    animation: none;
+  }
   .login-page .fxl {
     display: none;
   }
