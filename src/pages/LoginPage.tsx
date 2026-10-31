@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { PixelScene } from '../components/pixel/sprites'
-import { Brand } from '../components/ui/Brand'
+import { AuthScenery } from '../features/auth/AuthScenery'
 import { ThemeControls } from '../components/ui/ThemeControls'
 import { signInWithGoogle, signInWithPassword, signUpWithPassword } from '../features/auth/services/auth.service'
 import { useAuth } from '../features/auth/hooks/useAuth'
@@ -9,6 +8,7 @@ import { homeFor, type Role } from '../features/game/content'
 import { useGame } from '../features/game/useGame'
 import { isSupabaseConfigured } from '../lib/env'
 import { cx } from '../lib/cx'
+import './LoginPage.css'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const STRENGTH = ['Too weak', 'Weak', 'Okay', 'Strong', 'Very strong']
@@ -135,23 +135,19 @@ export function LoginPage() {
   }
 
   return (
-    <div className="al">
-      <aside className="art">
-        <PixelScene />
-        <Brand icon={22} />
-        <div className="qt">
-          <b style={{ fontFamily: 'var(--d)', fontSize: '1.15rem' }}>{student ? 'Your next quest is waiting.' : 'Your students are waiting.'}</b>
-          <div className="muted">{student ? 'Pick up where you left off, keep your hearts, and take on the Boss.' : 'Review progress, publish quests, and see who needs support.'}</div>
-        </div>
-      </aside>
+    <div className="al login-page">
+      <AuthScenery />
       <main id="main" className="fs">
         <div className="in-w">
           <div className="row" style={{ marginBottom: '.8rem' }}>
+            <span className="muted auth-eyebrow">SCIENCE QUESTS</span>
+            <span className="grow" />
+            <ThemeControls />
+          </div>
+          <div className="auth-home">
             <Link className="btn ghost sm" to="/">
               Back to home
             </Link>
-            <span className="grow" />
-            <ThemeControls />
           </div>
           <h1 style={{ fontSize: '1.7rem', marginBottom: '.3rem' }}>{signup ? 'Create your account' : 'Welcome back'}</h1>
           <p className="muted" style={{ marginBottom: '1rem' }}>
@@ -165,16 +161,6 @@ export function LoginPage() {
               Quest Master
             </button>
           </div>
-          {signup && student && (
-            <div style={{ marginBottom: '1rem' }}>
-              <label htmlFor="c">Chapter enrollment code</label>
-              <input className={cx('in', errors.c && 'err')} id="c" name="c" placeholder="Example: SCI-7A" autoCapitalize="characters" value={code} onChange={(event) => setField('c', event.target.value)} />
-              <div className="muted" style={{ fontSize: '.8rem' }}>
-                Your Quest Master gives you this code.
-              </div>
-              <div className="er">{errors.c}</div>
-            </div>
-          )}
           {isSupabaseConfigured() && (
             <>
               <button className="btn" style={{ width: '100%' }} type="button" disabled={busy} onClick={() => void continueWithGoogle()}>
@@ -241,6 +227,16 @@ export function LoginPage() {
                 {caps ? 'Caps Lock is on.' : ''}
               </div>
             </div>
+            {signup && student && (
+              <div style={{ marginBottom: '.9rem' }}>
+                <label htmlFor="c">Chapter enrollment code</label>
+                <input className={cx('in', errors.c && 'err')} id="c" name="c" placeholder="Example: SCI-7A" autoCapitalize="characters" value={code} onChange={(event) => setField('c', event.target.value)} />
+                <div className="muted" style={{ fontSize: '.8rem' }}>
+                  Your Quest Master gives you this code.
+                </div>
+                <div className="er">{errors.c}</div>
+              </div>
+            )}
             {errors.form && <p className="er">{errors.form}</p>}
             {notice && <p className="muted" role="status">{notice}</p>}
             <button className="btn gold" style={{ width: '100%' }} type="submit" id="sub" disabled={busy}>
