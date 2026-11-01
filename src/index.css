@@ -108,7 +108,11 @@
 @keyframes rise-up {
   from {
     opacity: 0;
-    transform: translateY(32px);
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 @keyframes dr {
@@ -821,10 +825,13 @@
   .fi {
     animation: fi 0.3s both;
   }
-  .page-rise > :not(.top) {
-    animation: rise-up 0.55s ease-out both;
+  /* Keep the long landing page and battle artwork out of the entrance layer. */
+  .page-rise > :not(.top):not(.landing-main),
+  .page-rise > .landing-main > .wrap:first-child > .hero {
+    animation: rise-up 0.55s ease-out backwards;
   }
-  .page-fade > :not(.top) {
+  .page-fade > :not(.top):not(.landing-main),
+  .page-fade > .landing-main > .wrap:first-child > .hero {
     animation: fi 0.3s both;
   }
   .rv {
@@ -1073,6 +1080,12 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+  .btl img {
+    display: block;
+    image-rendering: pixelated;
   }
   .btl::after {
     content: '';
@@ -1136,13 +1149,10 @@
     line-height: 0;
     transform-origin: bottom;
   }
-  .spr svg {
-    display: block;
-  }
-  #es svg {
+  #es img {
     animation: idle 1.6s steps(2) infinite;
   }
-  #ps svg {
+  #ps img {
     animation: idle 1.8s steps(2) 0.4s infinite;
   }
   .dlg {
