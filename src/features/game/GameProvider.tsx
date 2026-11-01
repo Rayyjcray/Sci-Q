@@ -75,7 +75,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     saveProfile(profile)
   }, [profile])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
@@ -87,13 +87,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     draftRef.current = draft
   })
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (entrancePath.current !== location.pathname) {
       entranceChoice.delete(entrancePath.current)
       entrancePath.current = location.pathname
     }
     risenPaths.add(location.pathname)
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [location.pathname])
 
   function fx(kind: SoundName) {

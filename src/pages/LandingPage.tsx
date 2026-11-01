@@ -143,7 +143,7 @@ export function LandingPage() {
           </Link>
         </div>
       </header>
-      <main id="main" ref={mainRef}>
+      <main id="main" className="landing-main" ref={mainRef}>
         <div className="wrap">
           <section className="hero">
             <div>
