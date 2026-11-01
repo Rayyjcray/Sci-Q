@@ -821,6 +821,10 @@
   .fi {
     animation: fi 0.3s both;
   }
+  .landing-main {
+    /* Animated content must not pull the viewport along as a scroll anchor. */
+    overflow-anchor: none;
+  }
   .page-rise > :not(.top) {
     animation: rise-up 0.55s ease-out both;
   }
