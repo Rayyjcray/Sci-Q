@@ -825,6 +825,10 @@
   .fi {
     animation: fi 0.3s both;
   }
+  .landing-main {
+    /* Animated content must not pull the viewport along as a scroll anchor. */
+    overflow-anchor: none;
+  }
   /* Keep the long landing page and battle artwork out of the entrance layer. */
   .page-rise > :not(.top):not(.landing-main),
   .page-rise > .landing-main > .wrap:first-child > .hero {

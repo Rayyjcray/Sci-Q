@@ -6,7 +6,11 @@ import { PixelIcon, Avatar } from '../components/pixel/sprites'
 import { AdventureLog } from '../features/landing/AdventureLog'
 import { BattleDemo } from '../features/landing/BattleDemo'
 import type { Eq, GlyphName } from '../features/game/content'
+import { homeFor } from '../features/game/content'
 import { useGame } from '../features/game/useGame'
+import { useAuth } from '../features/auth/hooks/useAuth'
+import { isSchoolEmail } from '../features/auth/emailPolicy'
+import { isSupabaseConfigured } from '../lib/env'
 
 const EYEBROW: Record<string, string> = {
   'Why Sci-Q exists': 'THE PROBLEM',
@@ -106,8 +110,21 @@ function useReveal() {
 }
 
 export function LandingPage() {
-  const { fx } = useGame()
+  const { fx, profile, logout } = useGame()
+  const { session, loading } = useAuth()
   const mainRef = useReveal()
+  const configured = isSupabaseConfigured()
+  const authPending = configured && loading
+  const authenticated = configured ? Boolean(session) : Boolean(profile.role) && isSchoolEmail(profile.email)
+  const dashboardPath = homeFor(profile.role)
+  const dashboardLink = <Link className="btn pri" to={dashboardPath}>Go to dashboard</Link>
+
+  const guestActions = (
+    <>
+      <Link className="btn pri" to="/login?role=student&mode=signup">Start as a student</Link>
+      <Link className="btn" to="/login?role=master">I'm a Quest Master</Link>
+    </>
+  )
 
   function jump(id: string) {
     fx('tap')
@@ -135,12 +152,17 @@ export function LandingPage() {
           </nav>
           <span className="grow" />
           <ThemeControls />
-          <Link className="btn sm" to="/login">
-            Log in
-          </Link>
-          <Link className="btn pri sm" to="/login?role=student&mode=signup">
-            Sign up
-          </Link>
+          {authenticated ? (
+            <>
+              <button className="btn sm" type="button" onClick={() => void logout()}>Log out</button>
+              <Link className="btn pri sm" to={dashboardPath}>Dashboard</Link>
+            </>
+          ) : !authPending && (
+            <>
+              <Link className="btn sm" to="/login">Log in</Link>
+              <Link className="btn pri sm" to="/login?role=student&mode=signup">Sign up</Link>
+            </>
+          )}
         </div>
       </header>
       <main id="main" className="landing-main" ref={mainRef}>
@@ -150,12 +172,7 @@ export function LandingPage() {
               <h1>Learn Science by clearing quests.</h1>
               <p>Sci-Q turns Junior High Science lessons into a trail of quests. Answer questions, protect your hearts, unlock the next quest, and beat the Boss at the end of every chapter.</p>
               <div className="row">
-                <Link className="btn pri" to="/login?role=student&mode=signup">
-                  Start as a student
-                </Link>
-                <Link className="btn" to="/login?role=master">
-                  I'm a Quest Master
-                </Link>
+                {authenticated ? dashboardLink : !authPending && guestActions}
               </div>
               <p className="muted" style={{ marginTop: '1rem', marginBottom: 0 }}>
                 Made for Grades 7 to 10 at AUP High School Academy.
@@ -167,7 +184,7 @@ export function LandingPage() {
         <div className="wrap">
           <section className="sec" id="try">
             <div className="two" style={{ alignItems: 'center' }}>
-              <BattleDemo />
+              <BattleDemo dashboardPath={authenticated ? dashboardPath : undefined} authPending={authPending} />
             </div>
           </section>
         </div>
@@ -269,9 +286,9 @@ export function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <Link className="btn pri" to="/login?role=master&mode=signup">
-                  Create teacher account
-                </Link>
+                {authenticated ? dashboardLink : !authPending && (
+                  <Link className="btn pri" to="/login?role=master&mode=signup">Create teacher account</Link>
+                )}
               </div>
               <div className="card tw">
                 <table style={{ minWidth: 340 }}>
@@ -321,17 +338,17 @@ export function LandingPage() {
             <div className="gp gold">
               <div className="gp-in">
                 <div className="cta gap">
-                  <h2 style={{ fontSize: '1.8rem' }}>Your first quest is ready.</h2>
+                  <h2 style={{ fontSize: '1.8rem' }}>{authenticated ? 'Your dashboard is ready.' : 'Your first quest is ready.'}</h2>
                   <p className="muted" style={{ margin: '0 auto', maxWidth: '30rem' }}>
-                    Create a free account, join your chapter, and clear Quest 1 today.
+                    {authenticated ? 'Return to your dashboard to continue where you left off.' : 'Create a free account, join your chapter, and clear Quest 1 today.'}
                   </p>
                   <div className="row" style={{ justifyContent: 'center' }}>
-                    <Link className="btn pri" to="/login?role=student&mode=signup">
-                      Start as a student
-                    </Link>
-                    <Link className="btn" to="/login">
-                      Log in
-                    </Link>
+                    {authenticated ? dashboardLink : !authPending && (
+                      <>
+                        <Link className="btn pri" to="/login?role=student&mode=signup">Start as a student</Link>
+                        <Link className="btn" to="/login">Log in</Link>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -346,7 +363,9 @@ export function LandingPage() {
                 </p>
               </div>
               <div className="muted">
-                <Link to="/login">Log in</Link> · <Link to="/login?role=student&mode=signup">Student sign up</Link> · <Link to="/login?role=master&mode=signup">Teacher sign up</Link>
+                {authenticated ? <Link to={dashboardPath}>Dashboard</Link> : !authPending && (
+                  <><Link to="/login">Log in</Link> · <Link to="/login?role=student&mode=signup">Student sign up</Link> · <Link to="/login?role=master&mode=signup">Teacher sign up</Link></>
+                )}
                 <p style={{ marginTop: '.5rem' }}>Sci-Q supplements the school's official LMS and does not replace it.</p>
               </div>
             </div>
