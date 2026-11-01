@@ -75,7 +75,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     saveProfile(profile)
   }, [profile])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
