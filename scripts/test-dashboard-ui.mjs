@@ -235,6 +235,7 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto('http://127.0.0.1:4174/dashboard')
+    await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     await expect(
       page.getByRole('heading', { name: 'Alice', exact: true }),
     ).toBeVisible()
@@ -445,6 +446,40 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
     await expect(
       page.getByText('0 of 0 quests cleared', { exact: true }),
     ).toBeVisible()
+    // Student home stays distinct from the quest map, including after refresh.
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { name: 'Bob', exact: true }),
+    ).toBeVisible()
+    await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
+    for (const next of [
+      '',
+      '?role=master',
+      '?next=/quest',
+      '?next=/login',
+      '?next=/class',
+      '?next=//example.com',
+    ]) {
+      await page.goto('http://127.0.0.1:4174/login' + next)
+      await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
+    }
+    await page.goto('http://127.0.0.1:4174/login?next=/quests')
+    await expect(page).toHaveURL('http://127.0.0.1:4174/quests')
+    await page.goto('http://127.0.0.1:4174/dashboard')
+    await page
+      .getByRole('navigation', { name: 'Main', exact: true })
+      .getByRole('link', { name: 'Quests', exact: true })
+      .click()
+    await expect(page).toHaveURL('http://127.0.0.1:4174/quests')
+    await page
+      .getByRole('navigation', { name: 'Main', exact: true })
+      .filter({ visible: true })
+      .getByRole('link', { name: 'Home', exact: true })
+      .click()
+    await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
+    accounts[bob].role = 'master'
+    await page.goto('http://127.0.0.1:4174/login?role=student&next=/quests')
+    await expect(page).toHaveURL('http://127.0.0.1:4174/class')
     assert.equal(errors.length, 0, errors.join('\n'))
     console.log(
       'Verified dashboard enrollment, play, refresh, rewards, inventory, settings, mobile layout and account switch.',
