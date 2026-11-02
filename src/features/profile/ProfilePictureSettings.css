@@ -1,0 +1,56 @@
+.picture-settings-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.picture-settings-row > svg,
+.picture-settings-row > img {
+  flex-shrink: 0;
+}
+.picture-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.picture-crop-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 24px;
+  border: 2px solid var(--br);
+  border-radius: 14px;
+  background: var(--s);
+  color: var(--ink);
+}
+.picture-crop-dialog::backdrop {
+  background: #071326b3;
+}
+.picture-crop-dialog fieldset {
+  border: 0;
+  padding: 0;
+}
+.picture-crop-dialog label {
+  display: block;
+}
+.picture-crop-dialog input[type='range'] {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--b);
+}
+.picture-crop-preview {
+  display: block;
+  width: min(256px, 100%);
+  aspect-ratio: 1;
+  height: auto;
+  margin-inline: auto;
+  border: 2px solid var(--ln2);
+  background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 / 16px 16px;
+  cursor: grab;
+  touch-action: none;
+}
+.picture-crop-preview:active {
+  cursor: grabbing;
+}

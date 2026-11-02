@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Avatar, PixelIcon } from '../../components/pixel/sprites'
+import { PixelIcon } from '../../components/pixel/sprites'
+import { ProfilePicture } from '../../features/profile/ProfilePicture'
 import { Meter } from '../../components/ui/Meter'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { ArmoryBackground } from '../../features/game/ArmoryBackground'
@@ -44,7 +45,9 @@ export function StudentDashboardPage() {
       <ArmoryBackground />
       <div className="lobby-hud">
         <div className="lobby-profile">
-          <Avatar size={60} eq={profile.eq} />
+          <Link to="/settings" aria-label="Profile picture settings">
+            <ProfilePicture size={60} />
+          </Link>
           <div className="grow">
             <h1>{profile.name || 'Explorer'}</h1>
             <span className="lobby-level">LV {levelOf(profile.exp)}</span>

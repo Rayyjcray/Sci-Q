@@ -109,6 +109,10 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
         await route.fulfill({ status: 204 })
         return
       }
+      if (request.url().includes('/rest/v1/profiles')) {
+        await route.fulfill({ json: { avatar_url: null } })
+        return
+      }
       if (request.url().includes('/auth/v1/logout')) {
         await route.fulfill({ json: {} })
         return

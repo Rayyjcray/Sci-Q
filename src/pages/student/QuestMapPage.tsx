@@ -7,7 +7,8 @@ import {
 } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { cx } from '../../lib/cx'
-import { Avatar, PixelIcon } from '../../components/pixel/sprites'
+import { PixelIcon } from '../../components/pixel/sprites'
+import { ProfilePicture } from '../../features/profile/ProfilePicture'
 import { Meter } from '../../components/ui/Meter'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { Link } from 'react-router-dom'
@@ -170,7 +171,7 @@ export function QuestMapPage() {
       </section>
       <aside className="gap">
         <div className="card" style={{ textAlign: 'center' }}>
-          <Avatar size={84} eq={profile.eq} />
+          <ProfilePicture size={84} />
           <h2 style={{ marginTop: '.5rem' }}>{profile.name}</h2>
           <div className="muted">
             Level {level} · {fmt(profile.exp)} EXP

@@ -4,6 +4,7 @@ import { useGame } from '../../features/game/useGame'
 import { PixelIcon } from '../pixel/sprites'
 import { Brand } from '../ui/Brand'
 import { ThemeControls } from '../ui/ThemeControls'
+import { ProfilePicture } from '../../features/profile/ProfilePicture'
 
 const STUDENT_TABS = [
   { to: '/dashboard', label: 'Home' },
@@ -16,6 +17,7 @@ const MASTER_TABS = [
   { to: '/class', label: 'Students' },
   { to: '/class/chapters', label: 'Chapter access' },
   { to: '/class/new', label: 'Create quest' },
+  { to: '/class/settings', label: 'Settings' },
 ]
 
 export function AppShell() {
@@ -53,6 +55,12 @@ export function AppShell() {
             </span>
           )}
           <ThemeControls />
+          <NavLink
+            to={profile.role === 'master' ? '/class/settings' : '/settings'}
+            aria-label="Profile picture settings"
+          >
+            <ProfilePicture size={36} />
+          </NavLink>
           <button
             className="btn sm"
             type="button"
