@@ -870,7 +870,7 @@
     padding: 8px 12px;
   }
   .lobby-bottom .lobby-next {
-    width: 100%;
+    width: calc(100% - 80px);
     max-width: 390px;
   }
 }

@@ -1,0 +1,33 @@
+.app-version {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--ln2);
+  border-radius: 5px;
+  background: var(--s);
+  color: var(--ink2);
+  font:
+    600 11px/1.4 ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.app-version--floating {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 40;
+}
+.app-version--dashboard {
+  align-self: end;
+  margin-left: auto;
+  border-color: #75beff66;
+  background: #07172dd9;
+  color: #c5d9f0;
+}
+@media (max-width: 800px) {
+  .bn ~ .app-version--floating {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
