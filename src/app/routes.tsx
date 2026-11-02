@@ -51,6 +51,7 @@ export const router = createBrowserRouter([
               { path: '/class', element: <RosterPage /> },
               { path: '/class/chapters', element: <ChapterAccessPage /> },
               { path: '/class/new', element: <CreateQuestPage /> },
+              { path: '/class/settings', element: <SettingsPage /> },
             ],
           },
         ],

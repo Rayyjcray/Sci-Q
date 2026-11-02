@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "test:profile": "node --test scripts/test-profile-pictures.mjs",
     "test:backend": "node --test scripts/test-game-backend.mjs",
     "test:ui": "node --test scripts/test-dashboard-ui.mjs",
     "dev": "vite",

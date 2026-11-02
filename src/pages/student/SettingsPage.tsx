@@ -1,11 +1,13 @@
 import { ThemeControls } from '../../components/ui/ThemeControls'
 import { useGame } from '../../features/game/useGame'
+import { ProfilePictureSettings } from '../../features/profile/ProfilePictureSettings'
 
 export function SettingsPage() {
   const { profile, dashboard, busy, logout } = useGame()
   return (
     <div className="gap" style={{ maxWidth: 640 }}>
       <h1>Settings</h1>
+      <ProfilePictureSettings />
       <section className="card gap">
         <h2>Sound & appearance</h2>
         <p className="muted">
