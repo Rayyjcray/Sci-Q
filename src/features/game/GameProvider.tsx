@@ -1,13 +1,36 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/hooks/useAuth'
 import { GameModal } from '../../components/ui/GameModal'
 import { cx } from '../../lib/cx'
-import { ACCESSORIES, QUESTIONS, levelOf, type EqKey, type PowerName, type Role } from './content'
+import {
+  ACCESSORIES,
+  QUESTIONS,
+  levelOf,
+  type EqKey,
+  type PowerName,
+  type Role,
+} from './content'
 import { loadProfile, saveProfile, type Profile } from './profile'
 import { playSound, type SoundName } from './sound'
-import type { GameContextValue, MadeQuest, ModalState, PlayState, QuestDraft } from './types'
+import type {
+  GameContextValue,
+  MadeQuest,
+  ModalState,
+  PlayState,
+  QuestDraft,
+} from './types'
 import { GameContext } from './useGame'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchDashboard, gameRpc, type Dashboard } from './backend'
+import { emptyProfile } from './profile'
+import { isSupabaseConfigured } from '../../lib/env'
 
 interface ToastItem {
   id: number
@@ -16,7 +39,9 @@ interface ToastItem {
 }
 
 function preferredTheme(): 'light' | 'dark' {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
 }
 
 const risenPaths = new Set<string>()
@@ -37,7 +62,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const entrancePath = useRef(location.pathname)
   const entrance = pageEntrance(location.pathname)
   const [profile, setProfile] = useState(loadProfile)
-  const [play, setPlay] = useState<PlayState | null>(null)
+  const configured = isSupabaseConfigured()
+  const queryClient = useQueryClient()
+  const userId = session?.user.id
+  const serverQuery = useQuery({
+    queryKey: ['game', userId],
+    queryFn: () => fetchDashboard(),
+    enabled: configured && Boolean(userId),
+    staleTime: 15_000,
+    retry: 1,
+  })
+  const dashboard = configured && userId ? (serverQuery.data ?? null) : null
+  const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
+  const accountRef = useRef(userId)
+  const [localPlay, setPlay] = useState<PlayState | null>(null)
+  const [loadedAccount, setLoadedAccount] = useState(userId)
+  const savedPlay = dashboard?.play
+  const play =
+    savedPlay &&
+    (!localPlay ||
+      (localPlay.sessionId === savedPlay.sessionId &&
+        (localPlay.version ?? 0) < (savedPlay.version ?? 0)))
+      ? savedPlay
+      : localPlay
   const [modal, setModal] = useState<ModalState>(null)
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [glow, setGlow] = useState(0)
@@ -63,17 +111,74 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const answerRef = useRef<(value: number | string) => void>(() => {})
   const nextRef = useRef<() => void>(() => {})
 
-  const meta = (session?.user.user_metadata ?? {}) as { role?: string; display_name?: string; full_name?: string; name?: string }
-  const activeProfile: Profile = {
-    ...profile,
-    role: profile.role ?? (session ? (meta.role === 'master' ? 'master' : 'student') : null),
-    name: profile.name || (session ? meta.display_name || meta.full_name || meta.name || session.user.email?.split('@')[0] || 'Explorer' : ''),
+  const meta = (session?.user.user_metadata ?? {}) as {
+    role?: string
+    display_name?: string
+    full_name?: string
+    name?: string
   }
+  const localProfile: Profile = {
+    ...profile,
+    role:
+      profile.role ??
+      (session ? (meta.role === 'master' ? 'master' : 'student') : null),
+    name:
+      profile.name ||
+      (session
+        ? meta.display_name ||
+          meta.full_name ||
+          meta.name ||
+          session.user.email?.split('@')[0] ||
+          'Explorer'
+        : ''),
+  }
+  const activeProfile: Profile =
+    configured && session
+      ? {
+          ...emptyProfile(),
+          role: dashboard?.role ?? null,
+          name: dashboard?.name ?? '',
+          email: session.user.email ?? '',
+          exp: dashboard?.exp ?? 0,
+          done:
+            dashboard?.quests.filter((q) => q.status === 'done').length ?? 0,
+          att: Object.fromEntries(
+            dashboard?.quests.map((q, i) => [i + 1, q.attempts]) ?? [],
+          ),
+          eq: Object.fromEntries(
+            ['hat', 'gl', 'cape'].map((key) => [
+              key,
+              dashboard?.inventory.some(
+                (item) => item.key === key && item.owned && item.equipped,
+              )
+                ? 1
+                : 0,
+            ]),
+          ) as Profile['eq'],
+          theme: dashboard?.theme ?? profile.theme,
+          mute: dashboard?.mute ?? profile.mute,
+        }
+      : localProfile
   const theme = activeProfile.theme ?? preferredTheme()
 
+  if (loadedAccount !== userId) {
+    setLoadedAccount(userId)
+    setPlay(null)
+    setModal(null)
+    setGlow(0)
+  }
+
   useEffect(() => {
-    saveProfile(profile)
-  }, [profile])
+    saveProfile(
+      configured
+        ? { ...emptyProfile(), theme: profile.theme, mute: profile.mute }
+        : profile,
+    )
+  }, [profile, configured])
+
+  useLayoutEffect(() => {
+    accountRef.current = userId
+  }, [userId])
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -103,11 +208,101 @@ export function GameProvider({ children }: { children: ReactNode }) {
   function toast(message: string, kind?: 'ok' | 'bad') {
     const id = ++toastId.current
     setToasts((current) => [...current, { id, message, kind }])
-    window.setTimeout(() => setToasts((current) => current.filter((item) => item.id !== id)), 4000)
+    window.setTimeout(
+      () => setToasts((current) => current.filter((item) => item.id !== id)),
+      4000,
+    )
+  }
+
+  async function backendTask(task: () => Promise<void>) {
+    if (busyRef.current) return
+    busyRef.current = true
+    setBusy(true)
+    try {
+      await task()
+    } catch (error) {
+      toast(
+        error instanceof Error
+          ? error.message
+          : 'Unable to save your game. Please try again.',
+        'bad',
+      )
+      throw error
+    } finally {
+      busyRef.current = false
+      setBusy(false)
+    }
+  }
+
+  async function updateDashboard(operation: () => Promise<Dashboard>) {
+    const account = userId
+    await queryClient.cancelQueries({ queryKey: ['game', account] })
+    const next = await operation()
+    if (accountRef.current !== account) return
+    queryClient.setQueryData(['game', account], next)
+  }
+
+  async function joinChapter(code: string) {
+    await backendTask(async () => {
+      await updateDashboard(() =>
+        gameRpc<Dashboard>('game_join_chapter', { p_code: code }),
+      )
+      toast('Chapter joined.', 'ok')
+    })
+  }
+
+  async function selectChapter(id: string) {
+    await backendTask(() => updateDashboard(() => fetchDashboard(id)))
+  }
+
+  async function remoteAction(
+    action: string,
+    value: number | string | null = null,
+  ) {
+    const current = playRef.current
+    if (!current?.sessionId || busyRef.current) return
+    const account = userId
+    await backendTask(async () => {
+      const next = await gameRpc<PlayState>('game_action', {
+        p_run: current.sessionId,
+        p_version: current.version,
+        p_action: action,
+        p_value: value,
+      })
+      if (accountRef.current !== account) return
+      setPlay(next)
+      playRef.current = next
+      if (action === 'answer' && next.ans !== null) fx(next.ok ? 'ok' : 'bad')
+      if (next.result) {
+        if (action !== 'leave') {
+          setModal(next.result)
+          fx(next.result.win ? 'win' : 'lose')
+        }
+        await updateDashboard(() => fetchDashboard())
+      }
+    })
+  }
+
+  function saveSettings(theme: Profile['theme'], mute: boolean) {
+    if (!dashboard || busyRef.current) return
+    const account = userId
+    void backendTask(async () => {
+      await gameRpc('game_settings', { p_theme: theme, p_mute: mute })
+      if (accountRef.current === account)
+        queryClient.setQueryData(
+          ['game', account],
+          (current: Dashboard | undefined) =>
+            current ? { ...current, theme, mute } : current,
+        )
+    }).catch(() => {})
   }
 
   function toggleTheme() {
     fx('tap')
+    if (configured && session) {
+      saveSettings(theme === 'dark' ? 'light' : 'dark', profileRef.current.mute)
+      return
+    }
     setProfile((current) => {
       const active = current.theme ?? preferredTheme()
       return { ...current, theme: active === 'dark' ? 'light' : 'dark' }
@@ -115,6 +310,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   function toggleMute() {
+    if (configured && session) {
+      saveSettings(profileRef.current.theme, !profileRef.current.mute)
+      return
+    }
     setProfile((current) => {
       const mute = !current.mute
       if (!mute) playSound('tap', false)
@@ -133,19 +332,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   async function logout() {
     fx('tap')
+    // Leave protected routes before the auth event removes the session.
+    await navigate('/', { replace: true })
     try {
       await signOut()
     } finally {
+      await queryClient.cancelQueries({ queryKey: ['game', userId] })
+      queryClient.removeQueries({ queryKey: ['game', userId] })
       setPlay(null)
       setModal(null)
       setProfile((current) => ({ ...current, role: null }))
       toast('You are logged out.')
-      navigate('/')
     }
   }
 
   function closeModal() {
-    if (playRef.current?.end) return
+    if (playRef.current?.end || busyRef.current) return
     fx('tap')
     setModal(null)
   }
@@ -157,23 +359,67 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   function openQuest(n: number) {
     fx('tap')
+    if (configured) {
+      const quest = dashboard?.quests[n - 1]
+      if (!quest || quest.status === 'lock') {
+        toast('Clear the prerequisite quests first.', 'bad')
+        return
+      }
+      if (!quest.supported) {
+        toast(
+          'This activity requires teacher review and is not available in the lobby yet.',
+          'bad',
+        )
+        return
+      }
+      setModal({ kind: 'quest', n, replay: quest.status === 'done' })
+      return
+    }
     const done = profileRef.current.done
     if (n > done + 1) {
-      toast(n === 11 ? 'Clear all 10 quests to unlock the Boss.' : `Clear Quest ${n - 1} first to unlock this quest.`, 'bad')
+      toast(
+        n === 11
+          ? 'Clear all 10 quests to unlock the Boss.'
+          : `Clear Quest ${n - 1} first to unlock this quest.`,
+        'bad',
+      )
       return
     }
     setModal({ kind: 'quest', n, replay: n <= done })
   }
 
   function startQuest(n: number) {
+    if (configured) {
+      const quest = dashboard?.quests[n - 1]
+      if (!quest || busyRef.current) return
+      const account = userId
+      void backendTask(async () => {
+        const next = await gameRpc<PlayState>('game_start_quest', {
+          p_quest: quest.id,
+        })
+        if (accountRef.current !== account) return
+        setPlay(next)
+        playRef.current = next
+        setModal(null)
+        navigate('/play', { state: { started: true } })
+        await updateDashboard(() => fetchDashboard())
+      }).catch(() => {})
+      return
+    }
     const current = profileRef.current
     if ((current.att[n] ?? 0) >= 3) return
     fx('tap')
     const boss = n === 11
-    setProfile((prev) => ({ ...prev, att: { ...prev.att, [n]: (prev.att[n] ?? 0) + 1 } }))
+    setProfile((prev) => ({
+      ...prev,
+      att: { ...prev.att, [n]: (prev.att[n] ?? 0) + 1 },
+    }))
     setPlay({
       n,
-      qs: Array.from({ length: boss ? 5 : 3 }, (_, index) => QUESTIONS[(n * 2 + index) % QUESTIONS.length]),
+      qs: Array.from(
+        { length: boss ? 5 : 3 },
+        (_, index) => QUESTIONS[(n * 2 + index) % QUESTIONS.length],
+      ),
       i: 0,
       h: 3,
       st: 0,
@@ -198,11 +444,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const before = levelOf(currentProfile.exp)
     const first = win && n === currentProfile.done + 1
     const gain = first ? (n === 11 ? 25 : 7.5) : 0
-    const exp = first ? Math.round((currentProfile.exp + gain) * 10) / 10 : currentProfile.exp
+    const exp = first
+      ? Math.round((currentProfile.exp + gain) * 10) / 10
+      : currentProfile.exp
     const done = first ? n : currentProfile.done
     const level = levelOf(exp)
     const leveled = level > before
-    const accessory = ACCESSORIES.find((item) => item.level === level)?.name ?? ''
+    const accessory =
+      ACCESSORIES.find((item) => item.level === level)?.name ?? ''
     setProfile({ ...currentProfile, exp, done })
     setPlay({ ...currentPlay, end: true })
     setGlow(first && n < 11 ? n + 1 : 0)
@@ -221,6 +470,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   function answer(value: number | string) {
+    if (configured) {
+      void remoteAction('answer', value).catch(() => {})
+      return
+    }
     const current = playRef.current
     if (!current || current.ans !== null) return
     const question = current.qs[current.i]
@@ -228,8 +481,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
       toast('Type an answer first.', 'bad')
       return
     }
-    const ok = question.t === 'sa' ? String(value).trim().toLowerCase() === question.a : value === question.a
-    const next: PlayState = { ...current, ans: value, ok, pick: false, hit: false }
+    const ok =
+      question.t === 'sa'
+        ? String(value).trim().toLowerCase() === question.a
+        : value === question.a
+    const next: PlayState = {
+      ...current,
+      ans: value,
+      ok,
+      pick: false,
+      hit: false,
+    }
     if (ok) {
       fx('ok')
       next.st = current.st + 1
@@ -252,20 +514,44 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   function nextQuestion() {
+    if (configured) {
+      void remoteAction('next').catch(() => {})
+      return
+    }
     const current = playRef.current
     if (!current) return
     if (current.h <= 0) return finish(false)
     if (current.i + 1 >= current.qs.length) return finish(true)
-    setPlay({ ...current, i: current.i + 1, hit: false, ans: null, ok: null, hint: false })
+    setPlay({
+      ...current,
+      i: current.i + 1,
+      hit: false,
+      ans: null,
+      ok: null,
+      hint: false,
+    })
   }
 
   function pickPower(key: PowerName) {
+    if (configured) {
+      void remoteAction('pick', key).catch(() => {})
+      return
+    }
     fx('pu')
-    setPlay((current) => (current ? { ...current, pu: key, pick: false } : current))
-    toast(`${key === 'shield' ? 'Shield' : key === 'heal' ? 'Heal' : 'Hint'} saved. Use it any time.`, 'ok')
+    setPlay((current) =>
+      current ? { ...current, pu: key, pick: false } : current,
+    )
+    toast(
+      `${key === 'shield' ? 'Shield' : key === 'heal' ? 'Heal' : 'Hint'} saved. Use it any time.`,
+      'ok',
+    )
   }
 
   function usePower() {
+    if (configured) {
+      void remoteAction('use').catch(() => {})
+      return
+    }
     const current = playRef.current
     if (!current?.pu || current.ans !== null) return
     const key = current.pu
@@ -290,11 +576,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   function requestLeave() {
+    if (busyRef.current) return
     fx('tap')
     setModal({ kind: 'leave' })
   }
 
   function finishToMap() {
+    if (configured && playRef.current?.sessionId && !playRef.current.end) {
+      void remoteAction('leave')
+        .then(() => {
+          if (playRef.current?.end) {
+            setPlay(null)
+            setModal(null)
+            navigate('/quests')
+          }
+        })
+        .catch(() => {})
+      return
+    }
     fx('tap')
     setModal(null)
     setPlay(null)
@@ -303,7 +602,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   function toggleEquip(key: EqKey) {
     fx('tap')
-    setProfile((current) => ({ ...current, eq: { ...current.eq, [key]: current.eq[key] ? 0 : 1 } }))
+    if (configured) {
+      void backendTask(() =>
+        updateDashboard(() => gameRpc<Dashboard>('game_equip', { p_key: key })),
+      ).catch(() => {})
+      return
+    }
+    setProfile((current) => ({
+      ...current,
+      eq: { ...current.eq, [key]: current.eq[key] ? 0 : 1 },
+    }))
   }
 
   function updateDraft(patch: Partial<QuestDraft>) {
@@ -311,12 +619,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   function addQuest(title: string) {
+    if (configured) {
+      toast(
+        'Publish chapter quests through your school content administrator. Local demo quests are not saved to your class.',
+        'bad',
+      )
+      return false
+    }
     if (madeRef.current.length >= 10) {
       toast('Chapter 1 already has 10 quests.', 'bad')
       return false
     }
     const current = draftRef.current
-    setMade((list) => [...list, { title, type: current.type, difficulty: current.diff }])
+    setMade((list) => [
+      ...list,
+      { title, type: current.type, difficulty: current.diff },
+    ])
     toast(`Quest added: ${title}`, 'ok')
     return true
   }
@@ -335,11 +653,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
         return
       }
       if (location.pathname !== '/play' || !currentPlay || currentModal) return
-      if (event.target instanceof Element && event.target.matches('input, textarea, select')) return
+      if (
+        event.target instanceof Element &&
+        event.target.matches('input, textarea, select')
+      )
+        return
       const question = currentPlay.qs[currentPlay.i]
-      if (currentPlay.ans === null && question.t !== 'sa' && /^[1-4]$/.test(event.key) && Number(event.key) <= question.o.length) {
+      if (
+        currentPlay.ans === null &&
+        question.t !== 'sa' &&
+        /^[1-4]$/.test(event.key) &&
+        Number(event.key) <= question.o.length
+      ) {
         answerRef.current(Number(event.key) - 1)
-      } else if (currentPlay.ans !== null && !currentPlay.pick && event.key === 'Enter' && !(event.target instanceof Element && event.target.closest('button'))) {
+      } else if (
+        currentPlay.ans !== null &&
+        !currentPlay.pick &&
+        event.key === 'Enter' &&
+        !(event.target instanceof Element && event.target.closest('button'))
+      ) {
         event.preventDefault()
         nextRef.current()
       }
@@ -349,6 +681,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [location.pathname])
 
   const value: GameContextValue = {
+    dashboard,
+    backendLoading: configured && Boolean(userId) && serverQuery.isPending,
+    backendError:
+      configured && userId && serverQuery.error
+        ? serverQuery.error.message
+        : null,
+    busy,
+    retryBackend: () => {
+      void serverQuery.refetch()
+    },
+    joinChapter,
+    selectChapter,
     profile: activeProfile,
     theme,
     play,
@@ -394,8 +738,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
-      <GameModal modal={modal} attempts={profile.att} onClose={closeModal} onStart={startQuest} onDone={finishToMap} />
+      <GameModal
+        modal={modal}
+        attempts={activeProfile.att}
+        quests={dashboard?.quests}
+        resultBoss={play?.boss}
+        busy={busy}
+        onClose={closeModal}
+        onStart={startQuest}
+        onDone={finishToMap}
+      />
     </GameContext.Provider>
   )
 }
-

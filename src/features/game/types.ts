@@ -1,6 +1,7 @@
 import type { EqKey, PowerName, Question, Role } from './content'
 import type { Profile } from './profile'
 import type { SoundName } from './sound'
+import type { Dashboard } from './backend'
 
 export type ModalState =
   | { kind: 'forgot' }
@@ -20,6 +21,14 @@ export type ModalState =
   | null
 
 export interface PlayState {
+  deadline?: string | null
+  sessionId?: string
+  version?: number
+  title?: string
+  boss?: boolean
+  hintLetter?: string
+  hiddenOptions?: number[]
+  result?: Extract<ModalState, { kind: 'result' }>
   n: number
   qs: Question[]
   i: number
@@ -51,6 +60,13 @@ export interface QuestDraft {
 }
 
 export interface GameContextValue {
+  dashboard: Dashboard | null
+  backendLoading: boolean
+  backendError: string | null
+  busy: boolean
+  retryBackend: () => void
+  joinChapter: (code: string) => Promise<void>
+  selectChapter: (id: string) => Promise<void>
   profile: Profile
   theme: 'light' | 'dark'
   play: PlayState | null

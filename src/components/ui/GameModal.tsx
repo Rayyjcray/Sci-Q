@@ -2,9 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { QUEST_TITLES, fmt } from '../../features/game/content'
 import type { ModalState } from '../../features/game/types'
 import { Hearts } from '../pixel/sprites'
+import type { Quest } from '../../features/game/backend'
 
 function ExpCount({ to }: { to: number }) {
-  const [value, setValue] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0))
+  const [value, setValue] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0,
+  )
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const start = performance.now()
@@ -34,7 +37,12 @@ function Sparks() {
     <i
       key={bit.id}
       className="sp"
-      style={{ left: `${bit.left}%`, ['--y' as string]: `${bit.y}px`, animationDelay: `${bit.delay}s`, background: bit.color }}
+      style={{
+        left: `${bit.left}%`,
+        ['--y' as string]: `${bit.y}px`,
+        animationDelay: `${bit.delay}s`,
+        background: bit.color,
+      }}
     />
   ))
 }
@@ -45,17 +53,25 @@ export function GameModal({
   onClose,
   onStart,
   onDone,
+  quests,
+  busy = false,
+  resultBoss,
 }: {
   modal: ModalState
   attempts: Record<string, number>
   onClose: () => void
   onStart: (n: number) => void
   onDone: () => void
+  quests?: Quest[]
+  busy?: boolean
+  resultBoss?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!modal) return
-    const frame = requestAnimationFrame(() => ref.current?.querySelector('button')?.focus())
+    const frame = requestAnimationFrame(() =>
+      ref.current?.querySelector('button')?.focus(),
+    )
     return () => cancelAnimationFrame(frame)
   }, [modal])
 
@@ -66,7 +82,10 @@ export function GameModal({
     body = (
       <>
         <h2>Reset your password</h2>
-        <p className="muted">Ask your Quest Master or school administrator to reset it for you. Self-service reset is not part of this version.</p>
+        <p className="muted">
+          Ask your Quest Master or school administrator to reset it for you.
+          Self-service reset is not part of this version.
+        </p>
         <button className="btn pri" type="button" onClick={onClose}>
           Got it
         </button>
@@ -76,80 +95,125 @@ export function GameModal({
     body = (
       <>
         <h2>Leave this quest?</h2>
-        <p className="muted">Your attempt is already used. Leaving now counts as a failed attempt.</p>
+        <p className="muted">
+          Your attempt is already used. Leaving now counts as a failed attempt.
+        </p>
         <div className="row">
           <button className="btn" type="button" onClick={onClose}>
             Keep playing
           </button>
-          <button className="btn pri" type="button" onClick={onDone}>
+          <button
+            className="btn pri"
+            type="button"
+            disabled={busy}
+            onClick={onDone}
+          >
             Leave quest
           </button>
         </div>
       </>
     )
   } else if (modal.kind === 'quest') {
-    const boss = modal.n === 11
-    const left = 3 - (attempts[modal.n] ?? 0)
+    const quest = quests?.[modal.n - 1]
+    const boss = quest?.boss ?? modal.n === 11
+    const maximum = quest?.maxAttempts ?? 3
+    const left = Math.max(0, maximum - (attempts[modal.n] ?? 0))
     const replay = modal.replay
     body = (
       <>
-        <h2>{QUEST_TITLES[modal.n - 1]}</h2>
+        <h2>{quest?.title ?? QUEST_TITLES[modal.n - 1]}</h2>
         <div className="row">
           <span className="chip">{boss ? 'Boss' : `Quest ${modal.n}`}</span>
-          <span className="chip">{boss ? 5 : 3} questions</span>
-          <span className="chip g">{replay ? 'Replay: no EXP' : `${boss ? '25' : '7.5'} EXP`}</span>
+          <span className="chip">
+            {quest?.questionCount ?? (boss ? 5 : 3)} questions
+          </span>
+          <span className="chip g">
+            {replay
+              ? 'Replay: no EXP'
+              : `${quest?.xp ?? (boss ? 25 : 7.5)} EXP`}
+          </span>
         </div>
-        <p className="muted">You get 3 hearts. A wrong answer costs one. Answer 2 in a row to earn a Power-Up.</p>
+        <p className="muted">
+          You get 3 hearts. A wrong answer costs one. Answer 2 in a row to earn
+          a Power-Up.
+        </p>
         <div>
           <Hearts filled={3} />
         </div>
         <div className="muted">
-          Attempts left: <b>{left}</b> of 3
+          Attempts left: <b>{left}</b> of {maximum}
         </div>
-        {left <= 0 && <div className="fb bad">No attempts left. Ask your Quest Master for a remedial quest.</div>}
+        {left <= 0 && (
+          <div className="fb bad">
+            No attempts left. Ask your Quest Master for a remedial quest.
+          </div>
+        )}
         <div className="row">
           <button className="btn" type="button" onClick={onClose}>
             Not now
           </button>
-          <button className="btn gold" type="button" disabled={left <= 0} onClick={() => onStart(modal.n)}>
-            Start quest
+          <button
+            className="btn gold"
+            type="button"
+            disabled={busy || left <= 0}
+            onClick={() => onStart(modal.n)}
+          >
+            {busy ? 'Starting...' : 'Start quest'}
           </button>
         </div>
       </>
     )
   } else {
-    const { win, n, gain, first, leveled, level, accessory, attemptsLeft } = modal
-    const boss = n === 11
+    const { win, n, gain, first, leveled, level, accessory, attemptsLeft } =
+      modal
+    const boss = resultBoss ?? quests?.[n - 1]?.boss ?? n === 11
     body = (
       <>
-        <h2>{win ? (boss ? 'Boss defeated!' : 'Quest cleared!') : 'Out of hearts'}</h2>
+        <h2>
+          {win
+            ? boss
+              ? 'Boss defeated!'
+              : 'Quest cleared!'
+            : 'Quest not cleared'}
+        </h2>
         {win ? (
           <>
             <span className="chip g">
               +<ExpCount to={gain} /> EXP
             </span>
             <p className="muted">
-              {first
-                ? n < 10
-                  ? `Quest ${n + 1} is now unlocked.`
-                  : n === 10
-                    ? 'The Boss is now unlocked.'
-                    : 'You cleared Chapter 1.'
-                : 'You already cleared this quest, so no EXP this time.'}
+              {quests
+                ? first
+                  ? 'Your progress is saved. Return to the quest map to continue.'
+                  : 'You already cleared this quest, so no EXP this time.'
+                : first
+                  ? n < 10
+                    ? `Quest ${n + 1} is now unlocked.`
+                    : n === 10
+                      ? 'The Boss is now unlocked.'
+                      : 'You cleared Chapter 1.'
+                  : 'You already cleared this quest, so no EXP this time.'}
             </p>
           </>
         ) : (
           <p className="muted">
-            Review the lesson and try again. Attempts left: <b>{attemptsLeft}</b> of 3.
+            Review the lesson and try again. Attempts left:{' '}
+            <b>{attemptsLeft}</b>.
           </p>
         )}
         {leveled && (
           <div className="fb ok">
-            Level up! You are Level {level}. {accessory ? `New accessory: ${accessory}.` : ''}
+            Level up! You are Level {level}.{' '}
+            {accessory ? `New accessory: ${accessory}.` : ''}
           </div>
         )}
         <div className="row">
-          <button className="btn gold" type="button" onClick={onDone}>
+          <button
+            className="btn gold"
+            type="button"
+            disabled={busy}
+            onClick={onDone}
+          >
             Back to quest map
           </button>
         </div>
@@ -161,7 +225,11 @@ export function GameModal({
   return (
     <div id="m" className="open" role="dialog" aria-modal="true">
       <div className="gp gold" style={{ width: 'min(430px, 100%)' }}>
-        <div className="gp-in mod" ref={ref} style={{ border: 0, width: '100%' }}>
+        <div
+          className="gp-in mod"
+          ref={ref}
+          style={{ border: 0, width: '100%' }}
+        >
           {body}
         </div>
       </div>
