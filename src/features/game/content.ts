@@ -125,5 +125,5 @@ export function expToNext(exp: number) {
 }
 
 export function homeFor(role: Role | null) {
-  return role === 'master' ? '/class' : '/quests'
+  return role === 'master' ? '/class' : '/dashboard'
 }

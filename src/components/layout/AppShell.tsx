@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { levelOf } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { PixelIcon } from '../pixel/sprites'
@@ -6,18 +6,29 @@ import { Brand } from '../ui/Brand'
 import { ThemeControls } from '../ui/ThemeControls'
 
 const STUDENT_TABS = [
+  { to: '/dashboard', label: 'Home' },
   { to: '/quests', label: 'Quests' },
   { to: '/leaderboard', label: 'Leaderboard' },
-  { to: '/avatar', label: 'Avatar' },
+  { to: '/inventory', label: 'Inventory' },
+  { to: '/settings', label: 'Settings' },
 ]
 const MASTER_TABS = [
   { to: '/class', label: 'Students' },
+  { to: '/class/chapters', label: 'Chapter access' },
   { to: '/class/new', label: 'Create quest' },
 ]
 
 export function AppShell() {
   const { profile, logout } = useGame()
+  const location = useLocation()
   const tabs = profile.role === 'master' ? MASTER_TABS : STUDENT_TABS
+  if (profile.role === 'student' && location.pathname === '/dashboard') {
+    return (
+      <main id="main">
+        <Outlet />
+      </main>
+    )
+  }
   return (
     <>
       <header className="top">
@@ -25,7 +36,12 @@ export function AppShell() {
           <Brand />
           <nav className="tabs" aria-label="Main">
             {tabs.map((tab) => (
-              <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => (isActive ? 'on' : undefined)}>
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end
+                className={({ isActive }) => (isActive ? 'on' : undefined)}
+              >
                 {tab.label}
               </NavLink>
             ))}
@@ -37,7 +53,11 @@ export function AppShell() {
             </span>
           )}
           <ThemeControls />
-          <button className="btn sm" type="button" onClick={() => void logout()}>
+          <button
+            className="btn sm"
+            type="button"
+            onClick={() => void logout()}
+          >
             Log out
           </button>
         </div>
@@ -47,7 +67,12 @@ export function AppShell() {
       </main>
       <nav className="bn" aria-label="Main">
         {tabs.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => (isActive ? 'on' : undefined)}>
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end
+            className={({ isActive }) => (isActive ? 'on' : undefined)}
+          >
             {tab.label}
           </NavLink>
         ))}

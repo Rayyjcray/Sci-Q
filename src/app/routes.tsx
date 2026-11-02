@@ -1,4 +1,4 @@
-import { Navigate, createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell'
 import { RequireRole } from '../components/layout/RequireRole'
 import { RootLayout } from '../components/layout/RootLayout'
@@ -13,6 +13,9 @@ import { PlayPage } from '../pages/student/PlayPage'
 import { QuestMapPage } from '../pages/student/QuestMapPage'
 import { CreateQuestPage } from '../pages/teacher/CreateQuestPage'
 import { RosterPage } from '../pages/teacher/RosterPage'
+import { StudentDashboardPage } from '../pages/student/StudentDashboardPage'
+import { SettingsPage } from '../pages/student/SettingsPage'
+import { ChapterAccessPage } from '../pages/teacher/ChapterAccessPage'
 
 export const router = createBrowserRouter([
   {
@@ -29,9 +32,12 @@ export const router = createBrowserRouter([
           {
             element: <AppShell />,
             children: [
+              { path: '/dashboard', element: <StudentDashboardPage /> },
               { path: '/quests', element: <QuestMapPage /> },
               { path: '/leaderboard', element: <LeaderboardPage /> },
               { path: '/avatar', element: <AvatarPage /> },
+              { path: '/inventory', element: <AvatarPage /> },
+              { path: '/settings', element: <SettingsPage /> },
             ],
           },
         ],
@@ -43,12 +49,12 @@ export const router = createBrowserRouter([
             element: <AppShell />,
             children: [
               { path: '/class', element: <RosterPage /> },
+              { path: '/class/chapters', element: <ChapterAccessPage /> },
               { path: '/class/new', element: <CreateQuestPage /> },
             ],
           },
         ],
       },
-      { path: '/dashboard', element: <Navigate to="/quests" replace /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
