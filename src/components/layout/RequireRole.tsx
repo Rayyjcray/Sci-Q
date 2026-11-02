@@ -6,21 +6,45 @@ import { isSupabaseConfigured } from '../../lib/env'
 import { isSchoolEmail } from '../../features/auth/emailPolicy'
 
 function Loading() {
-  return <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">Loading your quest...</main>
+  return (
+    <main className="grid min-h-screen place-items-center bg-paper p-6 text-ink">
+      Loading your quest...
+    </main>
+  )
 }
 
 export function RequireRole({ role }: { role: Role }) {
   const { session, loading } = useAuth()
-  const { profile } = useGame()
+  const { profile, backendLoading, backendError, retryBackend, logout } =
+    useGame()
   const location = useLocation()
 
   if (isSupabaseConfigured() && loading) return <Loading />
-  const authed = isSupabaseConfigured() ? Boolean(session) : Boolean(profile.role) && isSchoolEmail(profile.email)
+  const authed = isSupabaseConfigured()
+    ? Boolean(session)
+    : Boolean(profile.role) && isSchoolEmail(profile.email)
   if (!authed) {
     const next = encodeURIComponent(location.pathname)
     return <Navigate to={`/login?role=${role}&next=${next}`} replace />
   }
+  if (backendLoading) return <Loading />
+  if (backendError)
+    return (
+      <main className="auth gap" id="main">
+        <h1>Unable to load your game</h1>
+        <p role="alert">{backendError}</p>
+        <div className="row">
+          <button className="btn pri" type="button" onClick={retryBackend}>
+            Try again
+          </button>
+          <button className="btn" type="button" onClick={() => void logout()}>
+            Log out
+          </button>
+        </div>
+      </main>
+    )
   if (!profile.role) return <Loading />
-  if (profile.role !== role) return <Navigate to={homeFor(profile.role)} replace />
+  if (profile.role !== role)
+    return <Navigate to={homeFor(profile.role)} replace />
   return <Outlet />
 }

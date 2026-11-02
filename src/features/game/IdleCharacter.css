@@ -1,0 +1,49 @@
+.idle-character {
+  position: relative;
+  z-index: 1;
+  width: min(85%, 330px);
+  filter: drop-shadow(0 15px 14px #030a18aa);
+}
+.idle-character img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  opacity: 0;
+  pointer-events: none;
+}
+.idle-character img:first-child {
+  position: relative;
+  display: block;
+  opacity: 1;
+}
+.idle-character.ready img {
+  animation: character-idle-frame 1.6s steps(1, end) infinite;
+  animation-delay: var(--frame-delay);
+}
+.idle-character.ready img:first-child {
+  opacity: 0;
+}
+@keyframes character-idle-frame {
+  0% {
+    opacity: 1;
+  }
+  6.25%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (max-width: 650px) {
+  .idle-character {
+    width: 220px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .idle-character.ready img {
+    animation: none;
+  }
+  .idle-character.ready img:first-child {
+    opacity: 1;
+  }
+}

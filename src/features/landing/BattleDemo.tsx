@@ -13,7 +13,7 @@ const MOVE_FX = ['punch', 'scratch', 'fire', 'zap']
 
 type Phase = 'pick' | 'win' | 'lose' | null
 
-export function BattleDemo() {
+export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPath?: string; authPending?: boolean }) {
   const { fx } = useGame()
   const [wrong, setWrong] = useState<number[]>([])
   const [phase, setPhase] = useState<Phase>(null)
@@ -242,9 +242,9 @@ export function BattleDemo() {
                 <b>{phase === 'win' ? 'Correct! +7.5 EXP' : 'Out of hearts.'}</b> Liquids keep their volume but flow into the shape of their container.
               </div>
               <div className="row">
-                {phase === 'win' && (
-                  <Link className="btn gold" to="/login?role=student&mode=signup">
-                    Start your real quests
+                {phase === 'win' && !authPending && (
+                  <Link className="btn gold" to={dashboardPath ?? '/login?role=student&mode=signup'}>
+                    {dashboardPath ? 'Go to dashboard' : 'Start your real quests'}
                   </Link>
                 )}
                 <button className="btn ghost sm" type="button" onClick={() => choose('reset')}>
