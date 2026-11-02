@@ -1,10 +1,13 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { GameProvider } from '../../features/game/GameProvider'
+import { AppVersion } from '../ui/AppVersion'
 
 export function RootLayout() {
+  const { pathname } = useLocation()
   return (
     <GameProvider>
       <Outlet />
+      {pathname !== '/dashboard' && <AppVersion />}
     </GameProvider>
   )
 }

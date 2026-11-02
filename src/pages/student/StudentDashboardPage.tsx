@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { PixelIcon } from '../../components/pixel/sprites'
 import { ProfilePicture } from '../../features/profile/ProfilePicture'
 import { Meter } from '../../components/ui/Meter'
+import { AppVersion } from '../../components/ui/AppVersion'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { ArmoryBackground } from '../../features/game/ArmoryBackground'
 import { IdleCharacter } from '../../features/game/IdleCharacter'
@@ -185,6 +186,7 @@ export function StudentDashboardPage() {
             </p>
           )}
         </div>
+        <AppVersion placement="dashboard" />
       </div>
       <footer className="lobby-footer">
         <nav className="lobby-nav" aria-label="Main">
