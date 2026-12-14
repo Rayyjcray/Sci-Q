@@ -19,6 +19,10 @@ import { ChapterAccessPage } from '../pages/teacher/ChapterAccessPage'
 
 export const router = createBrowserRouter([
   {
+    path: '/village-map-test',
+    lazy: () => import('../pages/VillageMapTestPage'),
+  },
+  {
     element: <RootLayout />,
     children: [
       { path: '/', element: <LandingPage /> },
