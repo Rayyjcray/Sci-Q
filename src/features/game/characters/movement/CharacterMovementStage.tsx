@@ -7,7 +7,7 @@ const FRAME_SIZE = 64
 const SPRITE_SIZE = 38
 const JUMP_MS = 560
 const JUMP_HEIGHT = 16
-const WALK_SPEED = 82
+const WALK_SPEED = 139.4
 const RUN_SPEED = 144
 
 // The atlas has one row per direction, grouped in idle, walk, run, jump order.
