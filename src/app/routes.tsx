@@ -19,6 +19,10 @@ import { ChapterAccessPage } from '../pages/teacher/ChapterAccessPage'
 
 export const router = createBrowserRouter([
   {
+    path: '/character-animation-test',
+    lazy: () => import('../pages/CharacterAnimationTestPage'),
+  },
+  {
     element: <RootLayout />,
     children: [
       { path: '/', element: <LandingPage /> },
