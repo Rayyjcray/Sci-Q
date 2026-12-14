@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { chromium, expect } from '@playwright/test'
 import { createServer } from 'vite'
 
-test('student lobby: enrollment, play, refresh recovery, inventory, settings and mobile layout', async () => {
+test('student lobby: character setup, enrollment, play, refresh recovery, inventory and settings', async () => {
   process.env.VITE_SUPABASE_URL = 'http://127.0.0.1:54399'
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'test-public-key'
   const server = await createServer({
@@ -73,6 +73,8 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
       [alice]: makeDashboard(alice, 'Alice'),
       [bob]: makeDashboard(bob, 'Bob'),
     }
+    const characters = {}
+    let rejectCharacterSave = true
     const session = (id, name) => {
       const exp = Math.floor(Date.now() / 1000) + 3600
       const encode = (value) =>
@@ -89,7 +91,7 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
           role: 'authenticated',
           email: name.toLowerCase() + '@aup.edu.ph',
           app_metadata: { provider: 'email' },
-          user_metadata: { display_name: name },
+          user_metadata: { display_name: name, character: characters[id] },
           created_at: new Date().toISOString(),
         },
       }
@@ -117,6 +119,11 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
         await route.fulfill({ json: {} })
         return
       }
+      if (request.url().endsWith('/auth/v1/token?grant_type=password')) {
+        assert.equal(request.postDataJSON().email, 'bob@aup.edu.ph')
+        await route.fulfill({ json: session(bob, 'Bob') })
+        return
+      }
       const token = request.headers().authorization?.replace('Bearer ', '')
       const id =
         token?.split('.').length === 3
@@ -125,6 +132,23 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
           : alice
       const state = accounts[id]
       const args = request.postDataJSON() ?? {}
+      if (
+        request.method() === 'PUT' &&
+        request.url().endsWith('/auth/v1/user')
+      ) {
+        if (rejectCharacterSave) {
+          rejectCharacterSave = false
+          await route.fulfill({
+            status: 400,
+            json: { message: 'Could not save character' },
+          })
+          return
+        }
+        assert.equal(args.data.character, id === alice ? 'girl' : 'boy')
+        characters[id] = args.data.character
+        await route.fulfill({ json: session(id, state.name).user })
+        return
+      }
       const rpc = request.url().split('/').at(-1)
       let response = state
       if (rpc === 'game_join_chapter') {
@@ -237,8 +261,27 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
     await page.goto('http://127.0.0.1:4174/dashboard')
     await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     await expect(
+      page.getByRole('heading', { name: 'Choose your character' }),
+    ).toBeVisible()
+    const continueButton = page.getByRole('button', {
+      name: 'Continue',
+      exact: true,
+    })
+    await expect(continueButton).toBeDisabled()
+    await page.getByText('Girl', { exact: true }).click()
+    await continueButton.click()
+    await expect(page.getByRole('alert')).toHaveText(
+      'Could not save your character. Please try again.',
+    )
+    await expect(page.getByRole('radio', { name: 'Girl' })).toBeChecked()
+    await continueButton.click()
+    await expect(
       page.getByRole('heading', { name: 'Alice', exact: true }),
     ).toBeVisible()
+    await expect(
+      page.getByRole('img', { name: 'Girl character' }),
+    ).toBeVisible()
+    assert.equal(characters[alice], 'girl')
     await expect(
       page.getByRole('button', { name: 'Play', exact: true }),
     ).toBeDisabled()
@@ -349,20 +392,13 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
         .nth(1)
         .evaluate((canvas) => canvas.toDataURL())
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await expect(page.locator('.idle-character')).toHaveClass(/ready/)
-    const visibleCharacterFrame = () =>
-      page
-        .locator('.idle-character img')
-        .evaluateAll((frames) =>
-          frames.findIndex((frame) => getComputedStyle(frame).opacity === '1'),
-        )
-    await expect.poll(visibleCharacterFrame).toBeGreaterThanOrEqual(0)
-    const firstCharacterFrame = await visibleCharacterFrame()
-    await expect.poll(visibleCharacterFrame).not.toBe(firstCharacterFrame)
+    const characterSprite = page.getByRole('img', { name: 'Girl character' })
+    await expect(characterSprite).toHaveJSProperty('naturalWidth', 64)
+    await expect(characterSprite).toHaveCSS('animation-name', 'none')
     const initialFrame = await backgroundFrame()
     await expect.poll(backgroundFrame).not.toBe(initialFrame)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect.poll(visibleCharacterFrame).toBe(0)
+    await expect(characterSprite).toHaveCSS('animation-name', 'none')
     await expect
       .poll(() =>
         page
@@ -431,12 +467,15 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
     )
     await page.getByRole('button', { name: 'Log out', exact: true }).click()
     await expect(page).toHaveURL('http://127.0.0.1:4174/')
-    await page.evaluate(
-      (value) =>
-        localStorage.setItem('sb-127-auth-token', JSON.stringify(value)),
-      session(bob, 'Bob'),
-    )
-    await page.goto('http://127.0.0.1:4174/dashboard')
+    await page.goto('http://127.0.0.1:4174/login')
+    await page.getByLabel('School email').fill('bob@aup.edu.ph')
+    await page.getByLabel('Password', { exact: true }).fill('test-password')
+    await page.getByRole('button', { name: 'Log in', exact: true }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Choose your character' }),
+    ).toBeVisible()
+    await page.getByText('Boy', { exact: true }).click()
+    await continueButton.click()
     await expect(
       page.getByRole('heading', { name: 'Bob', exact: true }),
     ).toBeVisible()
@@ -451,6 +490,8 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
     await expect(
       page.getByRole('heading', { name: 'Bob', exact: true }),
     ).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Boy character' })).toBeVisible()
+    assert.equal(characters[bob], 'boy')
     await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     for (const next of [
       '',
@@ -478,11 +519,20 @@ test('student lobby: enrollment, play, refresh recovery, inventory, settings and
       .click()
     await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     accounts[bob].role = 'master'
+    delete characters[bob]
+    await page.evaluate(
+      (value) =>
+        localStorage.setItem('sb-127-auth-token', JSON.stringify(value)),
+      session(bob, 'Bob'),
+    )
     await page.goto('http://127.0.0.1:4174/login?role=student&next=/quests')
     await expect(page).toHaveURL('http://127.0.0.1:4174/class')
+    await expect(
+      page.getByRole('heading', { name: 'Chapter 1 students' }),
+    ).toBeVisible()
     assert.equal(errors.length, 0, errors.join('\n'))
     console.log(
-      'Verified dashboard enrollment, play, refresh, rewards, inventory, settings, mobile layout and account switch.',
+      'Verified character setup, dashboard enrollment, play, refresh, rewards, inventory, settings, mobile layout and account switch.',
     )
     await context.close()
   } finally {
