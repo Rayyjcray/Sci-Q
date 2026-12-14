@@ -1,6 +1,11 @@
 export const MAP_WIDTH = 640
 export const MAP_HEIGHT = 368
 
+export const CROSSINGS = [
+  { x: 183, y: 44, length: 55, width: 18, horizontal: true },
+  { x: 444, y: 267, length: 63, width: 25, horizontal: false },
+] as const
+
 export const WATERWAYS = [
   {
     current: true,

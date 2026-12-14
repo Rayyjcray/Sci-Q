@@ -4,6 +4,7 @@ import natureUrl from './assets/nature.png'
 import waterUrl from './assets/water-animation.png'
 import {
   CLIFF_EDGES,
+  CROSSINGS,
   FOREST,
   GARDENS,
   MAP_HEIGHT,
@@ -190,11 +191,11 @@ function paintScenery(
   waterways: readonly Path2D[],
 ) {
   const sources = { nature, buildings }
-  function sprite([id, x, y, scale = 1]: Placement) {
+  function sprite([id, x, y, scale = 1]: Placement, target = context) {
     const [sheet, sx, sy, sw, sh] = SPRITES[id]
     const width = Math.round(sw * scale)
     const height = Math.round(sh * scale)
-    context.drawImage(
+    target.drawImage(
       sources[sheet],
       sx,
       sy,
@@ -225,8 +226,8 @@ function paintScenery(
   }
 
   // Crossings and planting beds sit under the height-sorted scenery.
-  deck(context, 183, 44, 55, 18, true)
-  deck(context, 444, 267, 63, 25)
+  for (const { x, y, length, width, horizontal } of CROSSINGS)
+    deck(context, x, y, length, width, horizontal)
   steps(context, 307, 111)
   steps(context, 394, 214)
   steps(context, 171, 113)
@@ -277,7 +278,7 @@ function paintScenery(
     [612, 266],
   ]
   reeds.forEach(([x, y]) => objects.push(['sprigs', x, y, 1.17]))
-  objects.sort((a, b) => a[2] - b[2]).forEach(sprite)
+  objects.sort((a, b) => a[2] - b[2]).forEach((object) => sprite(object))
 
   // Fruit accents and lily pads connect the orchard and the water's edge to the palette.
   for (const [x, y] of ORCHARD) {
@@ -319,6 +320,65 @@ function paintScenery(
   context.fillRect(-6, -4, 12, 2)
   context.fillRect(-6, 4, 12, 2)
   context.restore()
+
+  const solidDepths: Partial<Record<keyof typeof SPRITES, number>> = {
+    timberHouse: 24,
+    yellowHouse: 24,
+    peachHouse: 24,
+    redHouse: 22,
+    redShop: 20,
+    blueShop: 20,
+    greenShop: 20,
+    fountain: 18,
+    cave: 15,
+    roundTree: 7,
+    pine: 7,
+    autumnRound: 7,
+    pinkTree: 7,
+  }
+  const footprints = objects.flatMap(([id, x, y, scale = 1]) => {
+    const depth = solidDepths[id]
+    if (!depth) return []
+    const halfWidth = depth <= 7 ? 6 * scale : SPRITES[id][3] * scale * 0.36
+    return [
+      {
+        left: x - halfWidth,
+        right: x + halfWidth,
+        top: y - depth * scale,
+        bottom: y,
+      },
+    ]
+  })
+
+  return {
+    blocksFootstep: (x: number, y: number) =>
+      footprints.some(
+        ({ left, right, top, bottom }) =>
+          x >= left && x <= right && y >= top && y <= bottom,
+      ),
+    maskCharacter(
+      actor: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      spriteSize: number,
+      lift: number,
+    ) {
+      const top = y - spriteSize - lift
+      actor.save()
+      actor.globalCompositeOperation = 'destination-out'
+      for (const object of objects) {
+        const [id, objectX, baseline, scale = 1] = object
+        const [, , , width, height] = SPRITES[id]
+        if (
+          baseline > y &&
+          baseline - height * scale < top + spriteSize &&
+          Math.abs(objectX - x) < (width * scale + spriteSize) / 2
+        )
+          sprite(object, actor)
+      }
+      actor.restore()
+    },
+  }
 }
 
 function paintWater(
@@ -381,16 +441,37 @@ export async function createVillageRenderer(canvas: HTMLCanvasElement) {
   const scenery = layer()
   const waterways = WATERWAYS.map(({ outline }) => new Path2D(outline))
   paintTerrain(ground, terrain, waterways)
-  paintScenery(scenery, nature, buildings, waterways)
+  const { blocksFootstep, maskCharacter } = paintScenery(
+    scenery,
+    nature,
+    buildings,
+    waterways,
+  )
   const frames = Array.from({ length: WATER_FRAMES }, (_, index) => {
     const waterLayer = layer()
     paintWater(waterLayer, water, waterways, index)
     return waterLayer.canvas
   })
 
-  return (frame: number) => {
-    context.drawImage(ground.canvas, 0, 0)
-    context.drawImage(frames[frame], 0, 0)
-    context.drawImage(scenery.canvas, 0, 0)
+  return {
+    draw(frame: number) {
+      context.drawImage(ground.canvas, 0, 0)
+      context.drawImage(frames[frame], 0, 0)
+      context.drawImage(scenery.canvas, 0, 0)
+    },
+    canWalk(x: number, y: number) {
+      if (blocksFootstep(x, y)) return false
+      const crossing = CROSSINGS.some(
+        ({ x: left, y: top, horizontal, length, width }) =>
+          x >= left &&
+          x < left + (horizontal ? length : width) &&
+          y >= top &&
+          y < top + (horizontal ? width : length),
+      )
+      return (
+        crossing || !waterways.some((path) => context.isPointInPath(path, x, y))
+      )
+    },
+    maskCharacter,
   }
 }
