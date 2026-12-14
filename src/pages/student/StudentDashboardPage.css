@@ -777,6 +777,15 @@
   width: auto;
   aspect-ratio: 1;
 }
+.lobby-avatar .lobby-character-sprite {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 20rem);
+  max-height: 92%;
+  filter: drop-shadow(0 15px 14px #030a18aa);
+}
 .lobby-hud,
 .lobby-chapter,
 .lobby-shortcuts,

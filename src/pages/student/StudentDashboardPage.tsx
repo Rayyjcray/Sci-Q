@@ -6,6 +6,9 @@ import { AppVersion } from '../../components/ui/AppVersion'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { ArmoryBackground } from '../../features/game/ArmoryBackground'
 import { IdleCharacter } from '../../features/game/IdleCharacter'
+import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
+import { getCharacter } from '../../features/game/characters/character'
+import { useAuth } from '../../features/auth/hooks/useAuth'
 import {
   expToNext,
   fmt,
@@ -18,6 +21,8 @@ import { isSupabaseConfigured } from '../../lib/env'
 import './StudentDashboardPage.css'
 
 export function StudentDashboardPage() {
+  const { session } = useAuth()
+  const character = getCharacter(session?.user.user_metadata.character)
   const { profile, dashboard, play, openQuest, busy, toggleMute, logout } =
     useGame()
   const online = isSupabaseConfigured()
@@ -125,7 +130,15 @@ export function StudentDashboardPage() {
         </section>
 
         <section className="lobby-avatar" aria-label="Your character">
-          <IdleCharacter label={`${profile.name || 'Your'} character`} />
+          {character ? (
+            <CharacterIdleSprite
+              character={character}
+              className="lobby-character-sprite"
+              label={`${character.label} character`}
+            />
+          ) : (
+            <IdleCharacter label={`${profile.name || 'Your'} character`} />
+          )}
         </section>
 
         <nav className="lobby-shortcuts" aria-label="Game features">

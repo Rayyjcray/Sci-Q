@@ -4,6 +4,8 @@ import { homeFor, type Role } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { isSupabaseConfigured } from '../../lib/env'
 import { isSchoolEmail } from '../../features/auth/emailPolicy'
+import { getCharacter } from '../../features/game/characters/character'
+import { CharacterSetupPage } from '../../pages/student/CharacterSetupPage'
 
 function Loading() {
   return (
@@ -46,5 +48,11 @@ export function RequireRole({ role }: { role: Role }) {
   if (!profile.role) return <Loading />
   if (profile.role !== role)
     return <Navigate to={homeFor(profile.role)} replace />
+  if (
+    role === 'student' &&
+    session &&
+    !getCharacter(session.user.user_metadata.character)
+  )
+    return <CharacterSetupPage key={session.user.id} />
   return <Outlet />
 }

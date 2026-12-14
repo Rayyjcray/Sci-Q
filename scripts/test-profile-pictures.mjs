@@ -123,7 +123,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
       user: {
         id,
         email: 'alice@aup.edu.ph',
-        user_metadata: { display_name: 'Alice' },
+        user_metadata: { display_name: 'Alice', character: 'girl' },
         app_metadata: { provider: 'email' },
       },
     }
