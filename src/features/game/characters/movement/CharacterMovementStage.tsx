@@ -8,7 +8,7 @@ const SPRITE_SIZE = 38
 const JUMP_MS = 560
 const JUMP_HEIGHT = 16
 const WALK_SPEED = 24.6
-const RUN_SPEED = 144
+const RUN_SPEED = WALK_SPEED * 1.2
 
 // The atlas has one row per direction, grouped in idle, walk, run, jump order.
 const DIRECTIONS = ['front', 'back', 'left', 'right'] as const
