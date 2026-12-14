@@ -104,21 +104,40 @@ for (const email of ['personal@gmail.com', 'student@aup.edu.ph']) {
     const effects = []
     const redirects = []
     const storage = new Map([['sciq-enrollment', 'SCI-7A']])
-    const calls = { exchange: 0, signOut: 0, update: 0 }
+    const user = { id: 'test-user', email }
+    const dashboard = { role: 'student', chapterId: 'chapter-1' }
+    const calls = { exchange: 0, signOut: 0, update: [], enrollment: [], dashboard: 0, canceled: [], cached: [] }
     const auth = {
       exchangeCodeForSession: async () => {
         calls.exchange++
-        return { data: { session: { user: { email } } }, error: null }
+        return { data: { session: { user }, user }, error: null }
       },
       signOut: async () => { calls.signOut++; return { error: null } },
-      updateUser: async () => { calls.update++; return { error: null } },
+      updateUser: async ({ data }) => {
+        calls.update.push(data.enrollment_code)
+        return { error: null }
+      },
+    }
+    const queryClient = {
+      cancelQueries: async ({ queryKey }) => { calls.canceled.push(Array.from(queryKey)) },
+      setQueryData: (queryKey, data) => { calls.cached.push([Array.from(queryKey), data]) },
     }
     const { AuthCallbackPage } = loadModule('../src/pages/AuthCallbackPage.tsx', {
       react: { useEffect: effect => effects.push(effect), useRef: () => ({ current: null }) },
       'react/jsx-runtime': { jsx: () => null },
       'react-router-dom': { useNavigate: () => url => redirects.push(url), useSearchParams: () => [new URLSearchParams('code=test-code')] },
+      '@tanstack/react-query': { useQueryClient: () => queryClient },
       '../features/game/content': { homeFor: () => '/quests' },
-      '../features/game/profile': { loadProfile: () => ({ role: 'student' }) },
+      '../features/game/backend': {
+        fetchDashboard: async () => {
+          calls.dashboard++
+          return { role: 'student', chapterId: null }
+        },
+        gameRpc: async (name, { p_code }) => {
+          calls.enrollment.push([name, p_code])
+          return dashboard
+        },
+      },
       '../lib/supabase': { supabase: { auth } },
       '../features/auth/emailPolicy': emailPolicy,
     }, {
@@ -135,11 +154,20 @@ for (const email of ['personal@gmail.com', 'student@aup.edu.ph']) {
     assert.equal(storage.has('sciq-enrollment'), false)
     if (isSchoolEmail(email)) {
       assert.equal(calls.signOut, 0)
-      assert.equal(calls.update, 1)
-      assert.equal(redirects[0], '/quests')
+      assert.equal(calls.dashboard, 1)
+      assert.deepEqual(calls.enrollment, [['game_join_chapter', 'SCI-7A']])
+      assert.deepEqual(calls.update, [null])
+      assert.deepEqual(calls.canceled, [['game', user.id]])
+      assert.deepEqual(calls.cached, [[['game', user.id], dashboard]])
+      assert.deepEqual(redirects, ['/quests'])
     } else {
       assert.equal(calls.signOut, 1)
-      assert.equal(calls.update, 0)
+      assert.equal(calls.dashboard, 0)
+      assert.deepEqual(calls.enrollment, [])
+      assert.deepEqual(calls.update, [])
+      assert.deepEqual(calls.canceled, [])
+      assert.deepEqual(calls.cached, [])
+      assert.equal(redirects.length, 1)
       assert.match(decodeURIComponent(redirects[0]), /Only AUP school accounts/)
     }
     finalCleanup()
