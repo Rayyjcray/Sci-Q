@@ -67,10 +67,8 @@
   border-radius: 0.45rem;
 }
 
-.character-option-backdrop img {
+.character-option-sprite {
   width: min(100%, 10rem);
-  height: auto;
-  image-rendering: pixelated;
 }
 
 .character-setup-panel > .btn {

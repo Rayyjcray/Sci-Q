@@ -6,6 +6,7 @@ import { AppVersion } from '../../components/ui/AppVersion'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { ArmoryBackground } from '../../features/game/ArmoryBackground'
 import { IdleCharacter } from '../../features/game/IdleCharacter'
+import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
 import { getCharacter } from '../../features/game/characters/character'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import {
@@ -130,13 +131,10 @@ export function StudentDashboardPage() {
 
         <section className="lobby-avatar" aria-label="Your character">
           {character ? (
-            <img
+            <CharacterIdleSprite
+              character={character}
               className="lobby-character-sprite"
-              src={character.sprite}
-              alt={`${character.label} character`}
-              width={64}
-              height={64}
-              draggable={false}
+              label={`${character.label} character`}
             />
           ) : (
             <IdleCharacter label={`${profile.name || 'Your'} character`} />

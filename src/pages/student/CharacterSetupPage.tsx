@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Brand } from '../../components/ui/Brand'
+import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
 import {
   CHARACTERS,
   type Character,
@@ -51,27 +52,24 @@ export function CharacterSetupPage() {
         <h1>Choose your character</h1>
         <fieldset className="character-options" disabled={saving}>
           <legend className="sr-only">Character</legend>
-          {CHARACTERS.map(({ id, label, sprite }) => (
-            <label className="character-option" key={id}>
+          {CHARACTERS.map((character) => (
+            <label className="character-option" key={character.id}>
               <input
                 className="sr-only"
                 type="radio"
                 name="character"
-                value={id}
-                checked={selected === id}
-                onChange={() => setSelected(id)}
+                value={character.id}
+                checked={selected === character.id}
+                onChange={() => setSelected(character.id)}
               />
               <span className="character-option-card">
                 <span className="character-option-backdrop">
-                  <img
-                    src={sprite}
-                    width={64}
-                    height={64}
-                    alt=""
-                    draggable={false}
+                  <CharacterIdleSprite
+                    character={character}
+                    className="character-option-sprite"
                   />
                 </span>
-                <span>{label}</span>
+                <span>{character.label}</span>
               </span>
             </label>
           ))}

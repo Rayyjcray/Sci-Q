@@ -267,6 +267,16 @@ test('student lobby: character setup, enrollment, play, refresh recovery, invent
       name: 'Continue',
       exact: true,
     })
+    const pickerBreathFrames = page.locator(
+      '.character-option-sprite img:nth-child(2)',
+    )
+    await expect(pickerBreathFrames).toHaveCount(2)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    for (const frame of await pickerBreathFrames.all()) {
+      await expect(frame).toHaveJSProperty('naturalWidth', 64)
+      await expect(frame).toHaveCSS('opacity', '1')
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(continueButton).toBeDisabled()
     await page.getByText('Girl', { exact: true }).click()
     await continueButton.click()
@@ -392,13 +402,18 @@ test('student lobby: character setup, enrollment, play, refresh recovery, invent
         .nth(1)
         .evaluate((canvas) => canvas.toDataURL())
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    const characterSprite = page.getByRole('img', { name: 'Girl character' })
-    await expect(characterSprite).toHaveJSProperty('naturalWidth', 64)
-    await expect(characterSprite).toHaveCSS('animation-name', 'none')
+    const characterFrames = page
+      .getByRole('img', { name: 'Girl character' })
+      .locator('img')
+    await expect(characterFrames).toHaveCount(2)
+    await expect(characterFrames.last()).toHaveCSS('opacity', '1')
+    await expect(characterFrames.last()).toHaveCSS('opacity', '0')
     const initialFrame = await backgroundFrame()
     await expect.poll(backgroundFrame).not.toBe(initialFrame)
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect(characterSprite).toHaveCSS('animation-name', 'none')
+    await expect(characterFrames.first()).toHaveCSS('opacity', '1')
+    await expect(characterFrames.last()).toHaveCSS('opacity', '0')
+    await expect(characterFrames.last()).toHaveCSS('animation-name', 'none')
     await expect
       .poll(() =>
         page
