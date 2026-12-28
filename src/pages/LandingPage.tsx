@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ThemeControls } from '../components/ui/ThemeControls'
 import { PixelIcon, Avatar } from '../components/pixel/sprites'
+import explorer from '../features/game/characters/boy-idle.png'
 import { BattleDemo } from '../features/landing/BattleDemo'
 import type { Eq, GlyphName } from '../features/game/content'
 import { homeFor } from '../features/game/content'
@@ -113,15 +113,89 @@ const stops = [
   'For teachers',
 ]
 
-function QuestGuide({ teacherAction }: { teacherAction: React.ReactNode }) {
-  const [stop, setStop] = useState(0)
+const questionTypes = [
+  [
+    'Multiple choice',
+    'Which state of matter fills its container?',
+    'A gas spreads to fill the available space.',
+  ],
+  [
+    'True or false',
+    'Ice and liquid water are made of the same molecules.',
+    'True. Changing state does not change the identity of the molecules.',
+  ],
+  [
+    'Short answer',
+    'What is the change from a liquid to a gas called?',
+    'Vaporization. Evaporation and boiling are two examples.',
+  ],
+  [
+    'Image identification',
+    'Identify a change of state in a photo of droplets on a cold glass.',
+    'Condensation. Water vapor in the air turns into liquid droplets.',
+  ],
+  [
+    'Drawing activity',
+    'Draw the particles in a solid, a liquid and a gas.',
+    'Show ordered, tightly packed particles in a solid, close but mobile particles in a liquid, and widely spaced particles in a gas.',
+  ],
+]
+
+function QuestionExamples() {
+  const [selected, setSelected] = useState(0)
+  const [type, question, answer] = questionTypes[selected]
+  return (
+    <>
+      <h3>Five ways to answer</h3>
+      <p>Explore sample questions about states of matter.</p>
+      <div className="badges">
+        {questionTypes.map(([label], index) => (
+          <button
+            key={label}
+            aria-pressed={index === selected}
+            onClick={() => setSelected(index)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="featureNote">
+        <b>{type}</b>
+        <p>{question}</p>
+        <details key={type}>
+          <summary>Show sample answer</summary>
+          <p>{answer}</p>
+        </details>
+      </div>
+      <a href="#try">Try a multiple choice battle ↑</a>
+    </>
+  )
+}
+
+function QuestGuide({
+  teacherAction,
+  stop,
+  setStop,
+  all,
+  setAll,
+}: {
+  teacherAction: React.ReactNode
+  all: boolean
+  setAll: (show: boolean) => void
+  stop: number
+  setStop: (i: number) => void
+}) {
   const [feature, setFeature] = useState(0)
   const [look, setLook] = useState(0)
-  const [all, setAll] = useState(false)
   return (
-    <section id="feat" className="guide">
+    <>
       <div className="guideTitle">
-        <h2>Everything a chapter needs</h2>
+        <div>
+          <p>
+            Six systems work together so progress feels like play and reflects
+            real understanding.
+          </p>
+        </div>
         <button onClick={() => setAll(!all)} aria-expanded={all}>
           {all ? 'Show map' : 'View as list'}
         </button>
@@ -144,40 +218,57 @@ function QuestGuide({ teacherAction }: { teacherAction: React.ReactNode }) {
           <div
             className="traveler"
             style={{
-              left: [26, 46, 51, 22, 40][stop] + '%',
-              top: [53, 38, 25, 42, 79][stop] + '%',
+              left: [23, 34, 20, 45, 34][stop] + '%',
+              top: [84, 50, 38, 44, 28][stop] + '%',
             }}
           >
-            <Avatar size={62} eq={LOOKS[look][1]} label="Explorer" />
+            {stop === 3 ? (
+              <Avatar size={60} eq={LOOKS[look][1]} label="Explorer" />
+            ) : (
+              <img src={explorer} alt="Explorer" width="82" height="82" />
+            )}
           </div>
         )}
         {stops.map(
           (label, i) =>
             (all || i === stop) && (
-              <article key={label}>
+              <article key={label} id={i === 4 ? 'tea' : undefined}>
                 <small>{label}</small>
                 {i === 0 && (
                   <>
                     <h3>Everything a chapter needs</h3>
-                    <div className="badges">
-                      {FEATURES.map(([icon, title], j) => (
-                        <button
-                          key={title}
-                          aria-label={title}
-                          title={title}
-                          aria-pressed={feature === j}
-                          onClick={() => setFeature(j)}
-                        >
-                          <PixelIcon name={icon} size={22} />
-                        </button>
-                      ))}
-                    </div>
+                    {!all && (
+                      <>
+                        {' '}
+                        <p>Choose a symbol to explore the chapter.</p>
+                        <div className="badges">
+                          {FEATURES.map(([icon, title], j) => (
+                            <button
+                              key={title}
+                              aria-label={title}
+                              title={title}
+                              aria-pressed={feature === j}
+                              onClick={() => setFeature(j)}
+                            >
+                              <PixelIcon name={icon} size={22} />
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}{' '}
                     {FEATURES.map(
                       ([, title, description], j) =>
                         (all || j === feature) && (
-                          <div key={title}>
+                          <div key={title} className="featureNote">
                             <b>{title}</b>
                             <p>{description}</p>
+                            {j === 0 && (
+                              <div className="trailDots" aria-hidden="true">
+                                {Array.from({ length: 11 }, (_, n) => (
+                                  <span key={n}>{n === 10 ? '◆' : n + 1}</span>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         ),
                     )}
@@ -187,7 +278,7 @@ function QuestGuide({ teacherAction }: { teacherAction: React.ReactNode }) {
                   <>
                     <h3>See the quest map</h3>
                     {TRAIL.map(([state, name]) => (
-                      <p key={name}>
+                      <p className={'questStep ' + state} key={name}>
                         <b>
                           {
                             {
@@ -208,21 +299,7 @@ function QuestGuide({ teacherAction }: { teacherAction: React.ReactNode }) {
                     ))}
                   </>
                 )}
-                {i === 2 && (
-                  <>
-                    <h3>Five ways to answer</h3>
-                    {[
-                      'Multiple choice',
-                      'True or false',
-                      'Short answer',
-                      'Image identification',
-                      'Drawing activity',
-                    ].map((t) => (
-                      <p key={t}>✦ {t}</p>
-                    ))}
-                    <a href="#try">Try a multiple choice battle ↑</a>
-                  </>
-                )}
+                {i === 2 && <QuestionExamples />}
                 {i === 3 && (
                   <>
                     <h3>Make it yours</h3>
@@ -242,7 +319,15 @@ function QuestGuide({ teacherAction }: { teacherAction: React.ReactNode }) {
                         </button>
                       ))}
                     </div>
-                    <b>{LOOKS[look][0]}</b>
+                    <div className="featureNote">
+                      <b>{LOOKS[look][0]}</b>
+                      <p>Unlocked at level {look + 1}</p>
+                      <Avatar
+                        size={92}
+                        eq={LOOKS[look][1]}
+                        label="Selected look"
+                      />
+                    </div>
                   </>
                 )}
                 {i === 4 && (
@@ -258,12 +343,17 @@ function QuestGuide({ teacherAction }: { teacherAction: React.ReactNode }) {
             ),
         )}
       </div>
-    </section>
+    </>
   )
 }
 
 export function LandingPage() {
-  const { fx, profile, logout } = useGame()
+  const { fx, profile, logout, toggleMute, theme, toggleTheme, busy } =
+    useGame()
+  const [stop, setStop] = useState(0)
+  const [all, setAll] = useState(false)
+  const [whyOpen, setWhyOpen] = useState(true)
+  const [guideOpen, setGuideOpen] = useState(true)
   const { session, loading } = useAuth()
   const configured = isSupabaseConfigured()
   const authPending = configured && loading
@@ -295,16 +385,68 @@ export function LandingPage() {
               ['tea', 'For Teachers'],
               ['faq', 'FAQ'],
             ].map(([id, name]) => (
-              <a key={id} href={'#' + id} onClick={() => fx('tap')}>
+              <a
+                key={id}
+                href={'#' + (id === 'tea' ? 'feat' : id)}
+                onClick={() => {
+                  fx('tap')
+                  if (id === 'why') setWhyOpen(true)
+                  if (id === 'tea' || id === 'feat') {
+                    setGuideOpen(true)
+                    setAll(false)
+                    setStop(id === 'tea' ? 4 : 0)
+                  }
+                }}
+              >
                 {name}
               </a>
             ))}
           </nav>
           <div>
-            <ThemeControls />
+            <button
+              aria-label="Sound effects"
+              title={profile.mute ? 'Enable sound' : 'Mute sound'}
+              aria-pressed={!profile.mute}
+              onClick={toggleMute}
+              disabled={busy}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-5v16l-5-5H3z" />
+                <path
+                  d={
+                    profile.mute
+                      ? 'M16 10l5 5m0-5-5 5'
+                      : 'M16 8q4 4 0 8m3-11q7 7 0 14'
+                  }
+                />
+              </svg>
+            </button>
+            <button
+              aria-label="Switch light or dark theme"
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+              onClick={toggleTheme}
+              disabled={busy}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {theme === 'dark' ? (
+                  <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" />
+                ) : (
+                  <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+                  </>
+                )}
+              </svg>
+            </button>
           </div>
         </header>
-        <img className="crest" src="/landing/crest.svg" alt="Sci-Q" />
+        <img
+          className="crest"
+          width="820"
+          height="547"
+          src="/landing/crest.webp"
+          alt="Sci-Q"
+        />
         <h1>Turn Science into an Adventure.</h1>
         <p>
           Sci-Q turns Junior High Science lessons into a trail of quests. Answer
@@ -340,42 +482,71 @@ export function LandingPage() {
           authPending={authPending}
         />
       </section>
+
       <section id="why">
-        <h2>Why Sci-Q exists</h2>
-        <p>
-          In PISA 2022, Filipino students scored 356 in science, compared with
-          the OECD average of 485.
-        </p>
-        <div className="notes">
-          {[
-            [
-              'The challenge',
-              'When everyone moves at the same pace, a student can miss a key concept and still move on.',
-            ],
-            [
-              'The quest',
-              'Students practice one topic at a time. A cleared quest opens the next part of the trail.',
-            ],
-            [
-              'The classroom',
-              'Teachers track progress and can give a remedial quest when a student needs another try.',
-            ],
-          ].map(([title, text]) => (
-            <article key={title}>
-              <h3>{title}</h3>
-              {text}
-            </article>
-          ))}
-        </div>
+        <h2>
+          <button aria-expanded={whyOpen} onClick={() => setWhyOpen(!whyOpen)}>
+            Why Sci-Q exists
+          </button>
+        </h2>
+        {whyOpen && (
+          <>
+            <p>
+              Filipino students’ science scores are improving, but the gap to
+              the international average is still wide.
+            </p>
+            <div className="notes">
+              {[
+                ['356 → 373', 'Philippine science score in PISA, 2022 to 2025'],
+                ['109', 'points below the OECD average of 482'],
+                [
+                  '32%',
+                  'of students reached the PISA baseline in science (OECD average 74%)',
+                ],
+              ].map(([title, text]) => (
+                <article className="paper" key={title}>
+                  <h3>{title}</h3>
+                  {text}
+                </article>
+              ))}
+            </div>
+            <div className="whyCopy">
+              <div>
+                <h3>The problem</h3>
+                <p>
+                  When everyone moves at the same pace, a student can miss a key
+                  concept and still move on.
+                </p>
+              </div>
+              <div>
+                <h3>What Sci-Q does</h3>
+                <p>
+                  Each quest checks what you understand. Master a topic to
+                  unlock the next part of the trail.
+                </p>
+              </div>
+            </div>
+          </>
+        )}
       </section>
-      <QuestGuide teacherAction={teacherAction} />
-      <section id="tea">
-        <h2>For Teachers</h2>
-        <p>
-          Build a chapter, share an enrollment code and follow your students’
-          progress.
-        </p>
-        {teacherAction}
+      <section className="guide" id="feat">
+        <h2>
+          <button
+            aria-expanded={guideOpen}
+            onClick={() => setGuideOpen(!guideOpen)}
+          >
+            Everything a chapter needs
+          </button>
+        </h2>
+        {guideOpen && (
+          <QuestGuide
+            teacherAction={teacherAction}
+            stop={stop}
+            setStop={setStop}
+            all={all}
+            setAll={setAll}
+          />
+        )}
       </section>
       <section id="faq">
         <small>Adventure manual · FAQ</small>
@@ -391,7 +562,7 @@ export function LandingPage() {
         <a href="#main">
           <img
             className="crest"
-            src="/landing/crest.svg"
+            src="/landing/crest.webp"
             alt="Sci-Q — back to top"
           />
         </a>

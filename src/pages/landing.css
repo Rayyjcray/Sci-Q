@@ -1,7 +1,7 @@
 .questLanding {
   --cream: #fff2ce;
-  --soil: #855e42;
-  --grass: #75894a;
+  --soil: #8c674c;
+  --grass: #8e9f62;
   --sky: #03486f;
   color: var(--cream);
   background: var(--soil);
@@ -52,59 +52,69 @@
     gap: 8px;
   }
   & header button {
-    color: inherit;
-    background: #03395166;
-    border: 1px solid #ffffff55;
-    box-shadow: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+  & header button:hover {
+    background: #ffffff24;
+  }
+  & header svg {
+    width: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   & nav a:hover {
     color: #ffdc67;
     text-decoration: underline;
   }
   & .crest {
-    width: clamp(210px, 24vw, 328px);
-    margin: 0 auto 22px;
+    width: clamp(230px, 30vw, 410px);
+    margin: 0 auto clamp(28px, 4.4vw, 74px);
     filter: drop-shadow(0 6px #1036475c);
   }
   & .questSky,
   & #faq {
     text-align: center;
     background:
-      url('/landing/clouds.png') center top/100% 100% no-repeat,
-      linear-gradient(
-        var(--sky) 12%,
-        #04547f 12% 26%,
-        #09608b 26% 43%,
-        #116d96 43% 68%,
-        #278db6 68%,
-        #99e5fa
-      );
-    image-rendering: pixelated;
+      url('/landing/sky.svg') center/100% 100% no-repeat,
+      linear-gradient(var(--sky) 0 65%, #2d91ba 80%, #d5efff 94%);
   }
   & .questSky {
     position: relative;
-    padding-bottom: 27vw;
+    padding-bottom: max(28vw, 205px);
+    background-size:
+      100% 105%,
+      cover;
+    background-position: center top;
   }
   & .questSky:after {
     content: '';
     position: absolute;
+    pointer-events: none;
     bottom: -1px;
     left: 0;
     width: 100%;
-    height: 26vw;
-    background: url('/landing/grove.png') center bottom/100% 100%;
-    pointer-events: none;
+    height: max(29vw, 202px);
+    background:
+      url('/landing/canopy.webp') center bottom -3.8vw /108% auto no-repeat,
+      linear-gradient(transparent 76%, #aed86c 76%);
   }
   & h1 {
-    font-size: clamp(36px, 4.3vw, 70px);
+    font-size: clamp(36px, 3.8vw, 70px);
     text-shadow: 0 4px #163e5b;
     padding: 0 16px;
   }
   & .questSky p {
-    max-width: min(680px, 67vw);
+    max-width: min(820px, 64vw);
     margin: 18px auto;
-    font-weight: 600;
-    font-size: clamp(16px, 1.4vw, 21px);
+    font-weight: 400;
+    font-size: clamp(16px, 1.55vw, 21px);
     color: white;
     text-wrap: balance;
   }
@@ -126,103 +136,82 @@
   }
   & .questSky strong {
     display: block;
-    font-size: 15px;
+    font-size: clamp(15px, 1.4vw, 20px);
+    font-weight: 400;
     padding: 0 20px;
     text-shadow: 0 2px 3px #003354;
   }
   & #try {
-    background: #91be55;
-    padding: 0 6% 5vw;
-    position: relative;
+    padding: 0 6% 4.6vw;
+    background-color: #aed86c;
+    background-image:
+      radial-gradient(ellipse 3px 6px at 4px 5px, #a4ce63 96%, transparent),
+      radial-gradient(ellipse 4px 6px at 15px 22px, #bbdf75 96%, transparent);
+    background-size:
+      38px 45px,
+      54px 68px;
   }
-  & #try-b,
-  & #try > .gp {
-    max-width: 1060px;
-    margin: auto;
-  }
-  & #try-b > .gp {
-    height: clamp(360px, 33vw, 480px);
-    background: #4b573a;
-  }
-  & .btl > .bg {
-    content: url('/login/login-background.png');
-    object-position: center;
-  }
-  & #es {
-    right: 14% !important;
-    top: 19% !important;
-  }
-  & #ps {
-    left: 12% !important;
-    bottom: 32% !important;
-  }
-  & .pf {
-    display: none;
-  }
-  & .dlg,
-  & .ib,
-  & #demo,
   & article,
   & details,
   .stops button,
-  .badges button {
+  .badges button,
+  .paper {
     background: #f8eac8;
     color: #412f28;
     border: 2px solid #744f36;
     border-radius: 7px;
   }
-  & .dlg {
-    font: 800 17px var(--f);
-    bottom: 14px;
-    left: 3%;
-    right: 3%;
-  }
-  & .pb {
-    bottom: 124px;
-    right: 3%;
-  }
-  & #hr {
-    display: flex;
-  }
-  & #demo {
-    text-align: center;
-    padding: 20px;
-  }
-  & #demo h2 {
-    display: none;
-  }
-  & #demo .opt {
-    display: inline-flex;
-    width: 30%;
-    margin: 1%;
-    justify-content: center;
-    color: #422e23;
-    background: #fff6df;
-    border-color: #c49f6f;
-  }
-  & #demo .opt.right {
-    background: #bada8a;
-  }
-  & #demo .opt.wrong {
-    background: #fca398;
-  }
-  & #demo .muted {
-    color: #674f40;
-  }
-  & #demo .row {
-    justify-content: center;
-  }
   & #why,
-  & .guide,
-  & #tea {
-    padding: clamp(36px, 5vw, 82px) 7%;
+  & .guide {
+    padding: clamp(32px, 4vw, 78px) 4%;
   }
+  & h2 button {
+    text-align: left;
+  }
+  & h2 button:after {
+    content: '−';
+    margin-left: 16px;
+    font-size: 0.75em;
+  }
+  & h2 button[aria-expanded='false']:after {
+    content: '+';
+  }
+  & :is(#why, .guide):has(h2 button[aria-expanded='false']) {
+    padding-block: 20px;
+  }
+  & :is(#why, .guide) h2:has(button[aria-expanded='false']) {
+    margin: 0;
+  }
+  & .guideList,
   & .notes,
-  .guideList {
+  & .whyCopy {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
-    gap: 24px;
-    margin-top: 32px;
+    gap: clamp(18px, 3vw, 50px);
+    margin: 38px auto 0;
+  }
+  & #why > p {
+    max-width: 570px;
+  }
+  & .notes {
+    max-width: 1160px;
+  }
+  & .whyCopy {
+    max-width: 980px;
+  }
+  & .paper {
+    border: 5px solid #ebdbb7;
+    border-radius: 2px;
+    outline: 2px solid #bfa582;
+    box-shadow:
+      inset 0 0 0 2px #d9c4a2,
+      0 6px 0 #47351d47;
+    background:
+      linear-gradient(135deg, #dbc299 10px, transparent 10px) top left,
+      linear-gradient(-45deg, #dbc299 10px, transparent 10px) bottom right,
+      #f6e8c8;
+    background-size: 28px 28px;
+    background-repeat: no-repeat;
   }
   & article {
     padding: 22px;
@@ -230,11 +219,28 @@
       0 5px #57392466,
       inset 0 0 0 5px #ead5aa;
   }
-  & .notes article:nth-child(odd) {
-    transform: rotate(-2deg);
+  & .notes article {
+    box-shadow:
+      inset 0 0 0 2px #d9c4a2,
+      4px 6px #d9ba8e,
+      -4px -4px #e5c897;
+    transform: rotate(-1.5deg);
+  }
+  & .notes article:nth-child(2) {
+    transform: rotate(1deg);
+  }
+  & .notes h3 {
+    margin-top: 0;
+    font: 800 clamp(26px, 2.5vw, 42px) var(--f);
   }
   & .guide {
     background: var(--grass);
+    & h2 {
+      text-shadow: 0 2px #465024;
+    }
+  }
+  & .guideTitle {
+    margin-bottom: 18px;
   }
   & .guideTitle button {
     padding: 6px 12px;
@@ -243,16 +249,21 @@
     margin-bottom: 14px;
   }
   & .questMap {
-    background: url('/landing/map.png') left center/cover;
+    background: url('/landing/village.webp') center/100% 100%;
     image-rendering: pixelated;
     position: relative;
-    min-height: 46vw;
+    min-height: 53vw;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
     padding: 16px;
     border: 4px solid #564432;
     border-radius: 10px;
   }
   & .stops {
-    margin-bottom: 18px;
+    align-self: start;
+    z-index: 1;
   }
   & .stops button,
   & .badges button {
@@ -267,9 +278,51 @@
     box-shadow: 0 2px #77462e;
   }
   & .questMap article {
-    width: max(330px, 33%);
+    flex: 0 0 max(330px, 31%);
+    overflow-wrap: anywhere;
+    font-size: 16px;
     margin-left: auto;
     min-height: 340px;
+  }
+  & .featureNote {
+    margin-bottom: 14px;
+  }
+  & .featureNote summary {
+    padding: 8px 0;
+  }
+  & .guideTitle p {
+    color: #fff;
+    text-shadow: 0 1px 2px #354316;
+  }
+  & .guideTitle button {
+    background: #4c602e;
+  }
+  & .featureNote,
+  & .questStep {
+    border: 2px solid #d5b888;
+    border-radius: 5px;
+    padding: 12px;
+  }
+  & .questStep {
+    margin: 4px 0;
+    padding: 4px 10px;
+  }
+  & .questStep.now {
+    background: #ffdc78;
+  }
+  & .trailDots {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  & .trailDots span {
+    background: #ffe9b6;
+    border: 1px solid #b99871;
+    flex: 1;
+    text-align: center;
+  }
+  & .trailDots span:last-child {
+    background: #dd8a77;
   }
   & .traveler {
     position: absolute;
@@ -297,15 +350,18 @@
   & article a {
     text-decoration: underline;
   }
-  & #tea,
   & footer {
     text-align: center;
   }
   & #tea .btn {
     margin-top: 22px;
+    white-space: normal;
   }
   & #faq {
-    padding: 68px 5% max(18vw, 140px);
+    padding: 68px 5% max(20vw, 140px);
+    background-color: #046fa7;
+    background-image:
+      url(/landing/sky.svg), linear-gradient(#00679d 30%, #1093c4 80%, #a5d4ea);
   }
   & #faq h2 {
     margin: 22px 0 36px;
@@ -313,7 +369,7 @@
     font-size: clamp(24px, 2.7vw, 40px);
     letter-spacing: 2px;
   }
-  & details {
+  & #faq details {
     max-width: 820px;
     margin: 14px auto;
     text-align: left;
@@ -324,15 +380,25 @@
     padding: 16px 20px;
     cursor: pointer;
     list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
   & summary:after {
-    content: '+';
-    float: right;
+    content: '';
+    flex-shrink: 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    width: 9px;
+    height: 9px;
+    transform: rotate(45deg);
+    margin: 6px;
   }
   & details[open] summary:after {
-    content: '−';
+    transform: rotate(225deg);
   }
-  & details p {
+  & #faq details p {
     padding: 0 20px 20px;
   }
   & footer {
@@ -374,77 +440,100 @@
       gap: 10px;
     }
     & .questSky p {
-      max-width: 90%;
-    }
-    & .questSky,
-    & #faq {
-      background-size:
-        auto 100%,
-        cover;
-    }
-    & .questSky {
-      padding-bottom: 203px;
-    }
-    & .questSky:after {
-      height: 188px;
-      background-size: 725px 100%;
-    }
-    & .questMap article {
-      width: 100%;
-      margin-top: 210px;
-      min-height: 0;
+      max-width: 78%;
+      text-shadow: 0 1px 3px #003c5a;
     }
     & .questMap {
-      background-size: auto 385px;
-      background-position: top left;
+      display: block;
+      padding: 10px;
+      background-size: 100% 54vw;
       background-repeat: no-repeat;
-      background-color: #587541;
-      padding: 10px;
+      background-position: top;
+      background-color: #607b45;
     }
-    & .traveler {
-      top: 190px !important;
-      left: 45% !important;
+    & .questMap article {
+      margin-top: max(34vw, 155px);
+      width: 100%;
+      min-height: 0;
     }
-    & #try {
-      padding: 0 3% 36px;
-    }
-    & #demo {
-      padding: 10px;
-    }
-    & #demo .opt {
-      padding: 8px 2px;
-      gap: 3px;
-    }
-    & #demo kbd {
-      display: none;
-    }
-    & #es {
-      right: 4% !important;
-    }
-    & #ps {
-      left: 6% !important;
-      bottom: 40% !important;
-    }
-    & .dlg {
-      font-size: 14px;
+    & .questMap .stops {
+      position: relative;
       gap: 4px;
     }
-    & .pb {
-      bottom: 146px;
-      min-width: 72px;
+    & .traveler {
+      top: 27vw !important;
+    }
+    & #try {
+      padding: 0 3% 30px;
+    }
+    & .guideTitle {
+      gap: 10px;
+    }
+    & #why > p {
+      max-width: 100%;
     }
     & .questActions .btn {
       font-size: 16px;
     }
     & .questSky strong {
-      max-width: 330px;
+      max-width: 460px;
       margin: auto;
     }
-    & .questSky p,
+  }
+}
+@media (max-width: 700px) {
+  .questLanding {
+    & .questSky:after {
+      background-size:
+        760px auto,
+        cover;
+      background-position:
+        center bottom -38px,
+        center;
+    }
+    & .questSky,
+    & #faq {
+      background-size:
+        165% 107%,
+        cover;
+    }
+    & .questSky p {
+      max-width: 92%;
+    }
     & .questSky strong {
-      background: #064e75cc;
-      padding: 10px;
-      border-radius: 10px;
+      max-width: 350px;
+      position: relative;
+      z-index: 1;
+    }
+    & .questMap {
+      background-size: 130% max(73vw, 275px);
+      background-position: left top;
+    }
+    & .traveler {
+      top: max(41vw, 162px) !important;
+    }
+    & .traveler svg,
+    & .traveler img {
+      max-width: 56px;
+      height: auto;
+    }
+    & .stops button {
+      font-size: 12px;
+      padding: 6px;
+    }
+    & .questSky {
+      background-size:
+        205% 111%,
+        cover;
+    }
+    & .notes {
+      grid-template-columns: 1fr;
+    }
+    & .notes article {
+      transform: none;
+    }
+    & .guideTitle p {
+      font-size: 15px;
     }
   }
 }

@@ -1,10 +1,19 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react'
 import { Link } from 'react-router-dom'
 import { PixelIcon } from '../../components/pixel/sprites'
 import { useGame } from '../../features/game/useGame'
 import type { SoundName } from '../../features/game/sound'
 import { cx } from '../../lib/cx'
-import { BattleBackground, BattleHero, BattlePlatform, BattleSlime } from './battleScene'
+import './battle.css'
+
+const QUESTION =
+  'Which state of matter keeps its volume but takes the shape of its container?'
 
 const OPTIONS = ['Solid', 'Liquid', 'Gas']
 const MOVES = ['Punch', 'Scratch', 'Ignite', 'Zap']
@@ -13,35 +22,54 @@ const MOVE_FX = ['punch', 'scratch', 'fire', 'zap']
 
 type Phase = 'pick' | 'win' | 'lose' | null
 
-export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPath?: string; authPending?: boolean }) {
+export function BattleDemo({
+  dashboardPath,
+  authPending = false,
+}: {
+  dashboardPath?: string
+  authPending?: boolean
+}) {
   const { fx } = useGame()
   const [wrong, setWrong] = useState<number[]>([])
   const [phase, setPhase] = useState<Phase>(null)
   const [hearts, setHearts] = useState(2)
-  const [line, setLine] = useState('A wild Slime appeared! Answer to attack.')
+  const [line, setLine] = useState(QUESTION)
   const [enemyClass, setEnemyClass] = useState('')
   const [playerClass, setPlayerClass] = useState('')
   const [shot, setShot] = useState(false)
   const [shotFire, setShotFire] = useState(false)
   const [fxClass, setFxClass] = useState('')
-  const [hp, setHp] = useState(100)
   const timers = useRef<number[]>([])
-  const lock = useRef({ phase: null as Phase, wrong: [] as number[], hearts: 2 })
-  const chooseRef = useRef<(value: number | 'reset') => void>(() => {})
+  const lock = useRef({
+    phase: null as Phase,
+    wrong: [] as number[],
+    hearts: 2,
+  })
+  const chooseRef = useRef<(value: number) => void>(() => {})
   const attackRef = useRef<(index: number) => void>(() => {})
 
-  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
+  useEffect(
+    () => () => timers.current.forEach((id) => window.clearTimeout(id)),
+    [],
+  )
 
   function later(ms: number, fn: () => void) {
     const id = window.setTimeout(fn, ms)
     timers.current.push(id)
   }
 
-  function burst(set: Dispatch<SetStateAction<string>>, name: string, clearAfter?: number) {
+  function burst(
+    set: Dispatch<SetStateAction<string>>,
+    name: string,
+    clearAfter?: number,
+  ) {
     set('')
     later(30, () => {
       set(name)
-      if (clearAfter) later(clearAfter, () => set((current) => (current === name ? '' : current)))
+      if (clearAfter)
+        later(clearAfter, () =>
+          set((current) => (current === name ? '' : current)),
+        )
     })
   }
 
@@ -52,13 +80,12 @@ export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPa
     setWrong([])
     setPhase(null)
     setHearts(2)
-    setLine('A wild Slime appeared! Answer to attack.')
+    setLine(QUESTION)
     setEnemyClass('')
     setPlayerClass('')
     setShot(false)
     setShotFire(false)
     setFxClass('')
-    setHp(100)
   }
 
   function attack(index: number) {
@@ -79,21 +106,21 @@ export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPa
     later([300, 300, 420, 100][index], () => setFxClass(`k-${MOVE_FX[index]}`))
     later(impact, () => {
       burst(setEnemyClass, 'hit')
-      setHp(0)
     })
     later(impact + 700, () => {
       setEnemyClass('die')
-      setLine('The wild Slime was defeated! +7.5 EXP')
+      setLine('The crystal golem was defeated! +7.5 EXP')
       fx('win')
     })
   }
 
-  function choose(value: number | 'reset') {
-    if (value === 'reset') {
-      reset()
+  function choose(value: number) {
+    if (
+      lock.current.phase ||
+      !lock.current.hearts ||
+      lock.current.wrong.includes(value)
+    )
       return
-    }
-    if (lock.current.phase || lock.current.wrong.includes(value)) return
     if (value === 1) {
       lock.current.phase = 'pick'
       setPhase('pick')
@@ -105,7 +132,7 @@ export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPa
     const nextHearts = lock.current.hearts
     setWrong(lock.current.wrong)
     fx('bad')
-    setLine('Wrong answer! The Slime attacks!')
+    setLine('The golem attacks! You lost a heart.')
     burst(setEnemyClass, 'atk', 500)
     later(300, () => {
       burst(setPlayerClass, 'hit', 600)
@@ -117,7 +144,10 @@ export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPa
           setPhase('lose')
           setLine('You fainted... Try again!')
         })
-      } else later(1000, () => setLine('Pick another answer.'))
+      } else
+        later(1000, () => {
+          if (!lock.current.phase && lock.current.hearts) setLine(QUESTION)
+        })
     })
   }
 
@@ -128,7 +158,15 @@ export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPa
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.target instanceof Element && event.target.matches('input, select, textarea')) return
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (
+        event.target instanceof Element &&
+        event.target.matches('input, select, textarea, [contenteditable]')
+      )
+        return
+      const bounds = document.getElementById('demo')?.getBoundingClientRect()
+      if (!bounds || bounds.top > window.innerHeight || bounds.bottom < 0)
+        return
       if (lock.current.phase === 'pick') {
         if (/^[1-4]$/.test(event.key)) attackRef.current(Number(event.key) - 1)
         return
@@ -140,121 +178,97 @@ export function BattleDemo({ dashboardPath, authPending = false }: { dashboardPa
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const answered = phase === 'pick' || phase === 'win'
+  const finished = phase === 'win' || phase === 'lose'
+  const moves = phase === 'pick'
 
   return (
-    <>
-      <div id="try-b">
-        <div className="gp blue">
-          <div className="gp-in btl">
-            <BattleBackground />
-            <div className="eb gp">
-              <div className="gp-in ib">
-                <b>
-                  WILD SLIME <span className="lv">Lv1</span>
-                </b>
-                <div className="hpr">
-                  <span className="hpl">HP</span>
-                  <div className="bar grow" style={{ height: 10 }}>
-                    <i id="ehp" style={{ width: `${hp}%` }} />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="pf" style={{ top: 100, right: 10 }}>
-              <BattlePlatform cells={30} />
-            </div>
-            <div className={cx('spr', enemyClass)} id="es" style={{ top: 32, right: 25 }}>
-              <BattleSlime />
-            </div>
-            <div className={cx('fx', fxClass)} id="fx" style={{ top: 45, right: 37 }}>
-              <i />
-              <i />
-              <i />
-              <b className="f-bst" />
-              <b className="f-fire" />
-              <b className="f-zap" />
-            </div>
-            <div className="pf" style={{ bottom: 100, left: 6 }}>
-              <BattlePlatform cells={36} />
-            </div>
-            <div className={cx('spr', playerClass)} id="ps" style={{ bottom: 122, left: 56 }}>
-              <BattleHero />
-            </div>
-            <i className={cx('pj', shotFire && 'fire', shot && 'go')} id="pj" />
-            <div className="pb gp">
-              <div className="gp-in ib">
-                <b>YOU</b>
-                <div id="hr">
-                  {[0, 1].map((index) => (
-                    <span key={index} style={{ color: index < hearts ? 'var(--bad)' : '#b7a488' }}>
-                      <PixelIcon name="heart" size={16} />
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className={cx('dlg', phase === 'pick' && 'pick')} id="dlg">
-              {phase === 'pick' ? (
-                <>
-                  <span>Correct! Choose your attack.</span>
-                  <div className="mv">
-                    {MOVES.map((move, index) => (
-                      <button key={move} className="mb" type="button" onClick={() => attack(index)}>
-                        <kbd>{index + 1}</kbd>
-                        {move}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                line
-              )}
-            </div>
+    <div className="battleScene">
+      <div className={cx('spr', enemyClass)} id="es">
+        <img src="/landing/golem.webp" alt="Crystal golem" />
+      </div>
+      <div className={cx('fx', fxClass)} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <b className="f-bst" />
+        <b className="f-fire" />
+        <b className="f-zap" />
+      </div>
+      <i className={cx('pj', shotFire && 'fire', shot && 'go')} />
+      <div className="battlePrompt">
+        <div className={cx('spr', playerClass)} id="ps">
+          <img src="/landing/student.webp" alt="" />
+        </div>
+        <div className="dialogue">
+          <div className="battleStats">
+            <b>Student »</b>
+            <span
+              className="life"
+              role="img"
+              aria-label={hearts + ' of 2 hearts remaining'}
+            >
+              {[0, 1].map((i) => (
+                <span
+                  key={i}
+                  style={{ color: i < hearts ? '#cd3737' : '#8e8267' }}
+                >
+                  <PixelIcon name="heart" size={24} />
+                </span>
+              ))}
+            </span>
+          </div>
+          <div className="paper" role="status">
+            <strong>{moves ? 'Correct! Choose your attack.' : line}</strong>
+            {finished && (
+              <p>
+                {phase === 'lose' && <b>Out of hearts. </b>}Liquids keep their
+                volume but flow into the shape of their container.
+              </p>
+            )}
           </div>
         </div>
       </div>
-      <div className="gp">
-        <div className="gp-in card" id="demo">
-          <h2 style={{ fontSize: '1.1rem' }}>Battle question</h2>
-          <p style={{ margin: '.4rem 0 .7rem', fontWeight: 700 }}>Which state of matter keeps its volume but takes the shape of its container?</p>
-          {OPTIONS.map((option, index) => (
-            <button
-              key={option}
-              className={cx('opt', answered && index === 1 && 'right', wrong.includes(index) && 'wrong')}
-              type="button"
-              disabled={Boolean(phase) || wrong.includes(index)}
-              onClick={() => choose(index)}
-            >
-              <kbd>{index + 1}</kbd>
-              {option}
+      <div id="demo">
+        {finished ? (
+          <div className="battleActions">
+            {phase === 'win' && !authPending && (
+              <Link
+                className="btn gold"
+                to={dashboardPath ?? '/login?role=student&mode=signup'}
+              >
+                {dashboardPath ? 'Go to dashboard' : 'Start your real quests'}
+              </Link>
+            )}
+            <button className="btn" type="button" onClick={reset}>
+              Try again
             </button>
-          ))}
-          {!phase ? (
-            <div className="muted">Pick an answer. A wrong answer costs a heart. Nothing is saved.</div>
-          ) : phase === 'pick' ? (
-            <div className="fb ok pop" role="status">
-              <b>Correct!</b> Now choose an attack in the battle box. You can also press 1 to 4.
-            </div>
-          ) : (
-            <>
-              <div className={cx('fb pop', phase === 'win' ? 'ok' : 'bad')} role="status">
-                <b>{phase === 'win' ? 'Correct! +7.5 EXP' : 'Out of hearts.'}</b> Liquids keep their volume but flow into the shape of their container.
-              </div>
-              <div className="row">
-                {phase === 'win' && !authPending && (
-                  <Link className="btn gold" to={dashboardPath ?? '/login?role=student&mode=signup'}>
-                    {dashboardPath ? 'Go to dashboard' : 'Start your real quests'}
-                  </Link>
-                )}
-                <button className="btn ghost sm" type="button" onClick={() => choose('reset')}>
-                  Try again
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className={moves ? 'mv' : 'answers'}>
+            {(moves ? MOVES : OPTIONS).map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                className={moves ? 'mb' : 'opt'}
+                disabled={
+                  !moves && (wrong.length >= 2 || wrong.includes(index))
+                }
+                aria-keyshortcuts={String(index + 1)}
+                onClick={() => (moves ? attack(index) : choose(index))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <p>
+          {finished
+            ? 'Practice battle · No progress saved'
+            : moves
+              ? 'Choose an attack or press 1 to 4.'
+              : 'Pick an answer. A wrong answer costs a heart. Nothing is saved.'}
+        </p>
       </div>
-    </>
+    </div>
   )
 }
