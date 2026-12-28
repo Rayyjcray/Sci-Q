@@ -356,6 +356,7 @@ export function LandingPage() {
   return (
     <main className="questLanding" id="main">
       <section className="questSky">
+        <div className="skyClouds" aria-hidden="true" />
         <header>
           <nav aria-label="Page sections">
             {[
@@ -528,6 +529,7 @@ export function LandingPage() {
         )}
       </section>
       <section id="faq">
+        <div className="skyClouds" aria-hidden="true" />
         <small>Adventure manual · FAQ</small>
         <h2>Frequently asked questions</h2>
         {FAQS.map(([q, a]) => (

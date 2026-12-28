@@ -109,6 +109,37 @@ test('landing page works on a phone and desktop', async (t) => {
       ).toBeVisible()
       await page.locator('#faq summary').first().click()
       await expect(page.locator('#faq details p').first()).toBeVisible()
+
+      const clouds = page.locator('.questSky .skyClouds, #faq .skyClouds')
+      await expect(clouds).toHaveCount(2)
+      for (const layer of await clouds.all()) {
+        expect(
+          await layer.evaluate(
+            (el) => el.getAnimations({ subtree: true }).length,
+          ),
+        ).toBe(0)
+      }
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      for (const layer of await clouds.all()) {
+        const drift = await layer.evaluate((el) => {
+          const [animation] = el.getAnimations({ subtree: true })
+          animation.pause()
+          const position = (time) => {
+            animation.currentTime = time
+            return new DOMMatrix(getComputedStyle(el, '::before').transform)
+          }
+          const start = position(0)
+          const later = position(10000)
+          return {
+            x: (later.m41 - start.m41) / el.clientWidth,
+            y: later.m42 - start.m42,
+          }
+        })
+        // Move west by less than a tenth of the viewport in ten seconds.
+        expect(drift.x).toBeLessThan(0)
+        expect(drift.x).toBeGreaterThan(-0.1)
+        expect(drift.y).toBe(0)
+      }
       await page.close()
     })
   }

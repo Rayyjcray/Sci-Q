@@ -1,24 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" preserveAspectRatio="none" shape-rendering="crispEdges">
-<defs>
- <g id="c">
- <path fill="#daeff8" d="M0 48h8v-6h8V25h10v-6h16V9h8V4h20V0h12v6h9v12h12v5h9v14h9v16H0z"/>
- <path fill="#fff" d="M8 42h8V25h10v-6h16V9h8V4h20V0h12v6h9v10H69v6H59v10H46v-5h-9v7H26v8z"/>
- <path fill="#b4dbe7" d="M26 49h31v-6h15v-8h8V21h12v12h8v9h21v11H26z"/>
- </g>
-</defs>
 <path fill="#128dc7" opacity=".14" d="M0 40h30v8h20v8h110v10h90v-9h114v-9h20V38h41v7h14v6h41v329H0z"/>
 <path fill="#218bc0" opacity=".21" d="M0 101h65v9h240v-4h110v8h41v12h24v254H0z"/>
 <path fill="#2c9fc8" opacity=".22" d="M0 184h23v-9h81v6h240v7h107v-9h29v201H0z"/>
 <path fill="#4eb1da" opacity=".22" d="M0 252h33v-5h105v6h251v-5h30v-8h61v140H0z"/>
-<g opacity=".68">
- <use href="#c" transform="translate(90 90) scale(-.74 .84)"/>
- <use href="#c" transform="translate(358 65)"/>
- <use href="#c" transform="translate(74 204) scale(-1 .58)"/>
- <path fill="#fff" d="M0 248h22v-5h41v7h20v6H4zm122 11h36v5h-36zm180 6h51v5h-51zm86-15h92v9h-92z"/>
-</g>
-<use href="#c" transform="translate(-15 252) scale(1.4 1.6)"/>
-<use href="#c" transform="translate(394 240) scale(1.3 1.7)"/>
-<use href="#c" transform="translate(274 282) scale(1.3 1.2)"/>
-<use href="#c" transform="translate(120 293) scale(1.5 1.1)"/>
-<path fill="#daeefa" d="M0 326h480v54H0z"/>
 </svg>

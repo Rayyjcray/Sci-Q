@@ -80,14 +80,49 @@
   }
   & .questSky,
   & #faq {
+    position: relative;
+    isolation: isolate;
     text-align: center;
     background:
       url('/landing/sky.svg') center/100% 100% no-repeat,
       linear-gradient(var(--sky) 0 65%, #2d91ba 80%, #d5efff 94%);
   }
+  & .skyClouds {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    /* Soften clouds behind the text while keeping the edges bright. */
+    --cloud-edges: linear-gradient(
+      to right,
+      #000 9%,
+      transparent 25% 75%,
+      #000 91%
+    );
+    mask-image: var(--cloud-edges), var(--cloud-center);
+  }
+  & .skyClouds::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 250%;
+    height: 105%;
+    /* Two identical tiles let the sky loop after one tile passes. */
+    background: url('/landing/clouds.svg') left top / 50% 100% repeat-x;
+  }
+  & #faq .skyClouds::before {
+    height: 100%;
+  }
   & .questSky {
-    position: relative;
-    padding-bottom: max(28vw, 205px);
+    --canopy-space: max(28vw, 205px);
+    --cloud-center: linear-gradient(
+      #000 27%,
+      #0002 34% calc(100% - var(--canopy-space)),
+      #000 calc(105% - var(--canopy-space))
+    );
+    padding-bottom: var(--canopy-space);
     background-size:
       100% 105%,
       cover;
@@ -350,6 +385,7 @@
     white-space: normal;
   }
   & #faq {
+    --cloud-center: linear-gradient(#0002 26%, #000 36%);
     padding: 68px 5% max(20vw, 140px);
     background-color: #046fa7;
     background-image:
@@ -419,6 +455,16 @@
     max-width: 440px;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .questLanding .skyClouds::before {
+    animation: clouds-west 180s linear infinite;
+  }
+}
+@keyframes clouds-west {
+  to {
+    transform: translateX(-50%);
+  }
+}
 [data-theme='dark'] .questLanding {
   --soil: #463437;
   --grass: #384d3b;
@@ -480,6 +526,13 @@
 }
 @media (max-width: 700px) {
   .questLanding {
+    & .skyClouds {
+      --cloud-edges: none;
+    }
+    & .skyClouds::before {
+      left: -23%;
+      width: 330%;
+    }
     & .questSky:after {
       background-size:
         760px auto,
