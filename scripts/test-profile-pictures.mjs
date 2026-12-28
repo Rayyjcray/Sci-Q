@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { launchBrowser } from './launch-browser.mjs'
 
 test('profile picture storage: own-folder writes, school access and isolation', async () => {
   const db = new PGlite()
@@ -105,7 +106,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
   let browser
   try {
     await server.listen()
-    browser = await chromium.launch({ channel: 'chrome', headless: true })
+    browser = await launchBrowser()
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       reducedMotion: 'reduce',

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { launchBrowser } from './launch-browser.mjs'
 
 test('landing page works on a phone and desktop', async (t) => {
   const server = await createServer({
@@ -8,10 +9,7 @@ test('landing page works on a phone and desktop', async (t) => {
   })
   t.after(() => server.close())
   await server.listen()
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
-  const browser = await chromium.launch(
-    executablePath ? { executablePath } : { channel: 'chrome' },
-  )
+  const browser = await launchBrowser()
   t.after(() => browser.close())
 
   for (const width of [390, 1280]) {
@@ -24,7 +22,22 @@ test('landing page works on a phone and desktop', async (t) => {
         route.abort(),
       )
       await page.goto(server.resolvedUrls.local[0])
+      await expect(page.locator('vite-error-overlay')).toHaveCount(0)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // A fallback font can render a visible heading even when the font file is missing.
+      for (const [family, weights] of [
+        ['Pixelify Sans', [500, 700]],
+        ['Nunito Sans', [400, 600, 800]],
+      ]) {
+        for (const weight of weights) {
+          const font = `${weight} 16px "${family}"`
+          const loadedWeights = await page.evaluate(async (font) => {
+            const faces = await document.fonts.load(font, 'Sci-Q')
+            return faces.map((face) => face.weight)
+          }, font)
+          expect(loadedWeights, font).toContain(String(weight))
+        }
+      }
       await expect(
         page.getByRole('link', { name: 'Start your Quest' }),
       ).toHaveAttribute('href', '/login?role=student&mode=signup')

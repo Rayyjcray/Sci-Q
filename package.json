@@ -4,9 +4,10 @@
   "version": "1.1.0",
   "type": "module",
   "scripts": {
+    "test": "node --test --test-concurrency=1 \"scripts/test-*.mjs\"",
     "test:profile": "node --test scripts/test-profile-pictures.mjs",
     "test:backend": "node --test scripts/test-game-backend.mjs",
-    "test:ui": "node --test scripts/test-dashboard-ui.mjs",
+    "test:ui": "node --test --test-concurrency=1 scripts/test-dashboard-ui.mjs scripts/test-landing-ui.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
@@ -15,8 +16,6 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@fontsource/nunito-sans": "^6.0.1",
-    "@fontsource/pixelify-sans": "^6.0.0",
     "@hookform/resolvers": "^5.9.1",
     "@supabase/supabase-js": "^2.117.2",
     "@tailwindcss/vite": "^4.3.3",

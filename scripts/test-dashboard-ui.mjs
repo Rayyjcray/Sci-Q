@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { launchBrowser } from './launch-browser.mjs'
 
 test('student lobby: character setup, enrollment, play, refresh recovery, inventory and settings', async () => {
   process.env.VITE_SUPABASE_URL = 'http://127.0.0.1:54399'
@@ -10,13 +11,10 @@ test('student lobby: character setup, enrollment, play, refresh recovery, invent
   const server = await createServer({
     server: { host: '127.0.0.1', port: 4174, strictPort: true },
   })
-  await server.listen()
-  const browser = await chromium.launch(
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
-      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
-      : { channel: 'chrome', headless: true },
-  )
+  let browser
   try {
+    await server.listen()
+    browser = await launchBrowser()
     const context = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       reducedMotion: 'reduce',
@@ -551,7 +549,7 @@ test('student lobby: character setup, enrollment, play, refresh recovery, invent
     )
     await context.close()
   } finally {
-    await browser.close()
+    await browser?.close()
     await server.close()
   }
 })

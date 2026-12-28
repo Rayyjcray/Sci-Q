@@ -10,9 +10,6 @@ import { useAuth } from '../features/auth/hooks/useAuth'
 import { isSchoolEmail } from '../features/auth/emailPolicy'
 import { isSupabaseConfigured } from '../lib/env'
 
-import '@fontsource/pixelify-sans/latin-700.css'
-import '@fontsource/nunito-sans/latin-400.css'
-import '@fontsource/nunito-sans/latin-800.css'
 import './landing.css'
 
 const FEATURES: [GlyphName, string, string][] = [
