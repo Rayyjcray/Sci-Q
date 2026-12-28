@@ -249,7 +249,6 @@
     margin-bottom: 14px;
   }
   & .questMap {
-    background: url('/landing/village.webp') center/100% 100%;
     image-rendering: pixelated;
     position: relative;
     min-height: 53vw;
@@ -278,6 +277,7 @@
     box-shadow: 0 2px #77462e;
   }
   & .questMap article {
+    position: relative;
     flex: 0 0 max(330px, 31%);
     overflow-wrap: anywhere;
     font-size: 16px;
@@ -323,14 +323,6 @@
   }
   & .trailDots span:last-child {
     background: #dd8a77;
-  }
-  & .traveler {
-    position: absolute;
-    transition:
-      top 0.45s,
-      left 0.45s;
-    filter: drop-shadow(0 5px #42281966);
-    transform: translate(-50%, -50%);
   }
   & article small,
   & #faq small {
@@ -446,22 +438,27 @@
     & .questMap {
       display: block;
       padding: 10px;
-      background-size: 100% 54vw;
-      background-repeat: no-repeat;
-      background-position: top;
       background-color: #607b45;
     }
     & .questMap article {
-      margin-top: max(34vw, 155px);
       width: 100%;
       min-height: 0;
     }
     & .questMap .stops {
       position: relative;
       gap: 4px;
+      margin-bottom: 10px;
     }
-    & .traveler {
-      top: 27vw !important;
+    & .questMap .village {
+      position: relative;
+      margin: 0 -10px 10px;
+    }
+    & .questMap .villageArt {
+      height: auto;
+      aspect-ratio: 1672 / 941;
+    }
+    & .questMap .traveler {
+      width: clamp(48px, 10vw, 76px);
     }
     & #try {
       padding: 0 3% 30px;
@@ -505,21 +502,14 @@
       position: relative;
       z-index: 1;
     }
-    & .questMap {
-      background-size: 130% max(73vw, 275px);
-      background-position: left top;
-    }
-    & .traveler {
-      top: max(41vw, 162px) !important;
-    }
-    & .traveler svg,
-    & .traveler img {
-      max-width: 56px;
-      height: auto;
+    & .questMap .villageArt {
+      width: 130%;
     }
     & .stops button {
       font-size: 12px;
       padding: 6px;
+      flex: 1 auto;
+      white-space: nowrap;
     }
     & .questSky {
       background-size:
@@ -537,9 +527,9 @@
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .questLanding .traveler {
-    transition: none;
+@media (max-width: 480px) {
+  .questLanding .stops button {
+    flex: 1 28%;
   }
 }
 .questLanding .badges button {

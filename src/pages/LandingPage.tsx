@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PixelIcon, Avatar } from '../components/pixel/sprites'
-import explorer from '../features/game/characters/boy-idle.png'
+import { PixelIcon } from '../components/pixel/sprites'
+import { Explorer, VillageExplorer } from '../features/landing/Explorer'
 import { BattleDemo } from '../features/landing/BattleDemo'
-import type { Eq, GlyphName } from '../features/game/content'
-import { homeFor } from '../features/game/content'
+import { ACCESSORIES, homeFor, type GlyphName } from '../features/game/content'
 import { useGame } from '../features/game/useGame'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { isSchoolEmail } from '../features/auth/emailPolicy'
@@ -53,12 +52,6 @@ const TRAIL: [string, string][] = [
   ['boss', 'The Matter Master'],
 ]
 
-const LOOKS: [string, Eq][] = [
-  ['Red cap', { hat: 1, gl: 0, cape: 0 }],
-  ['Lab goggles', { hat: 1, gl: 1, cape: 0 }],
-  ['Gold cape', { hat: 1, gl: 1, cape: 1 }],
-]
-
 const RULES = [
   [
     'Prerequisites:',
@@ -103,12 +96,12 @@ const FAQS = [
 ]
 
 const stops = [
-  'Features',
-  'The trail',
-  'Quest types',
-  'Rewards',
-  'For teachers',
-]
+  { label: 'Features', destination: [24, 88.5] },
+  { label: 'The trail', destination: [34.3, 51] },
+  { label: 'Quest types', destination: [20.5, 40] },
+  { label: 'Rewards', destination: [45, 46] },
+  { label: 'For teachers', destination: [34.3, 31] },
+] as const
 
 const questionTypes = [
   [
@@ -183,7 +176,7 @@ function QuestGuide({
   setStop: (i: number) => void
 }) {
   const [feature, setFeature] = useState(0)
-  const [look, setLook] = useState(0)
+  const [look, setLook] = useState(ACCESSORIES[0])
   return (
     <>
       <div className="guideTitle">
@@ -200,7 +193,7 @@ function QuestGuide({
       <div className={all ? 'guideList' : 'questMap'}>
         {!all && (
           <div className="stops">
-            {stops.map((label, i) => (
+            {stops.map(({ label }, i) => (
               <button
                 key={label}
                 aria-pressed={stop === i}
@@ -212,22 +205,13 @@ function QuestGuide({
           </div>
         )}
         {!all && (
-          <div
-            className="traveler"
-            style={{
-              left: [23, 34, 20, 45, 34][stop] + '%',
-              top: [84, 50, 38, 44, 28][stop] + '%',
-            }}
-          >
-            {stop === 3 ? (
-              <Avatar size={60} eq={LOOKS[look][1]} label="Explorer" />
-            ) : (
-              <img src={explorer} alt="Explorer" width="82" height="82" />
-            )}
-          </div>
+          <VillageExplorer
+            destination={stops[stop].destination}
+            level={stops[stop].label === 'Rewards' ? look.level : 0}
+          />
         )}
         {stops.map(
-          (label, i) =>
+          ({ label }, i) =>
             (all || i === stop) && (
               <article key={label} id={i === 4 ? 'tea' : undefined}>
                 <small>{label}</small>
@@ -304,26 +288,24 @@ function QuestGuide({
                       Level up to unlock accessories. Choose a look to try it
                       on.
                     </p>
-                    <div className="badges">
-                      {LOOKS.map(([title, eq], j) => (
+                    <div className="badges rewardLooks">
+                      {ACCESSORIES.map((item) => (
                         <button
-                          key={title}
-                          aria-pressed={look === j}
-                          onClick={() => setLook(j)}
+                          key={item.key}
+                          aria-pressed={look.key === item.key}
+                          onClick={() => setLook(item)}
                         >
-                          <Avatar size={42} eq={eq} label={title} />
-                          Lv. {j + 1}
+                          <Explorer level={item.level} label={item.name} />
+                          Lv. {item.level}
                         </button>
                       ))}
                     </div>
-                    <div className="featureNote">
-                      <b>{LOOKS[look][0]}</b>
-                      <p>Unlocked at level {look + 1}</p>
-                      <Avatar
-                        size={92}
-                        eq={LOOKS[look][1]}
-                        label="Selected look"
-                      />
+                    <div className="featureNote selectedLook">
+                      <Explorer level={look.level} label="Selected look" />
+                      <div aria-live="polite">
+                        <b>{look.name}</b>
+                        <p>Unlocked at level {look.level}</p>
+                      </div>
                     </div>
                   </>
                 )}

@@ -58,12 +58,39 @@ test('landing page works on a phone and desktop', async (t) => {
       await expect(battle.getByRole('status')).toContainText('Out of hearts')
       await choose('Try again')
       const guide = page.locator('#feat')
+      const traveler = guide.locator('.traveler')
+      const base = await traveler.locator('img').first().getAttribute('src')
+      expect(base).toMatch(/boy-idle\.png/)
       await guide.getByRole('button', { name: 'Quest types' }).click()
       await guide.getByRole('button', { name: 'Short answer' }).click()
       await guide.getByText('Show sample answer').click()
       await expect(guide.getByText(/Vaporization/)).toBeVisible()
+      await guide.getByRole('button', { name: 'Rewards', exact: true }).click()
+      await expect(traveler).not.toHaveClass(/running/)
+      const selected = guide.getByRole('img', { name: 'Selected look' })
+      for (const [index, name] of [
+        'Red cap',
+        'Lab goggles',
+        'Gold cape',
+      ].entries()) {
+        const button = guide.getByRole('button', { name: new RegExp(name) })
+        await button.click()
+        await expect(button).toHaveAttribute('aria-pressed', 'true')
+        await expect(guide.getByText(name, { exact: true })).toBeVisible()
+        for (const preview of [traveler, button, selected]) {
+          const layers = preview.locator('img')
+          await expect(layers.first()).toHaveAttribute('src', base)
+          await expect(layers.first()).toHaveAttribute('draggable', 'false')
+          await expect(layers).toHaveCount(index + 2)
+          await expect(layers.last()).toHaveJSProperty('complete', true)
+          expect(
+            await layers.last().evaluate((img) => img.naturalWidth),
+          ).toBeGreaterThan(0)
+        }
+      }
       await guide.getByText('View as list').click()
       await expect(guide.getByRole('article')).toHaveCount(5)
+      await expect(selected.locator('img').first()).toHaveAttribute('src', base)
       await page.getByRole('navigation').getByText('For Teachers').click()
       await expect(
         guide.getByRole('link', { name: 'Create teacher account' }),
@@ -81,4 +108,40 @@ test('landing page works on a phone and desktop', async (t) => {
       await page.close()
     })
   }
+
+  await t.test(
+    'the explorer runs along the paths and follows the latest tab',
+    async () => {
+      const page = await browser.newPage({ reducedMotion: 'no-preference' })
+      await page.route('https://fonts.googleapis.com/**', (route) =>
+        route.abort(),
+      )
+      await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+      await page.goto(server.resolvedUrls.local[0])
+      const map = page.locator('.questMap')
+      const traveler = map.locator('.traveler')
+      const select = (name) =>
+        map.getByRole('button', { name, exact: true }).click()
+      const position = () =>
+        traveler.evaluate((el) => [el.style.left, el.style.top])
+      await expect(traveler).toBeVisible()
+      await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+      const start = await position()
+      await select('Rewards')
+      await page.clock.runFor(160)
+      await expect(traveler).toHaveClass(/running/)
+      const midway = await position()
+      expect(midway).not.toEqual(start)
+      await select('Quest types')
+      expect(await position()).toEqual(midway)
+      await page.clock.runFor(1500)
+      await expect(traveler).not.toHaveClass(/running/)
+      expect(await position()).toEqual(['20.5%', '40%'])
+      await select('Rewards')
+      await page.clock.runFor(1000)
+      await expect(traveler).not.toHaveClass(/running/)
+      expect(await position()).toEqual(['45%', '46%'])
+      await page.close()
+    },
+  )
 })

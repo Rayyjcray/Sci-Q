@@ -1,0 +1,108 @@
+.questLanding {
+  & .village {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  & .villageArt {
+    position: relative;
+    height: 100%;
+    background: url('/landing/village.webp') center/100% 100% no-repeat;
+  }
+  & .traveler {
+    position: absolute;
+    width: clamp(78px, 7vw, 112px);
+    transform: translate(-50%, -96%);
+    filter: drop-shadow(0 3px 0 #42281955);
+  }
+  & .explorer {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+    pointer-events: none;
+    user-select: none;
+  }
+  & .explorer img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  & .explorer .cape {
+    z-index: -1;
+  }
+  & .rewardLooks button {
+    flex: 1;
+    display: grid;
+    justify-items: center;
+  }
+  & .rewardLooks .explorer {
+    width: 100%;
+    max-width: 86px;
+  }
+  & .selectedLook {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .selectedLook .explorer {
+    flex: none;
+    width: min(46%, 146px);
+  }
+  & .selectedLook p {
+    margin: 2px 0 0;
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .traveler.running .explorer {
+    animation: explorer-stride 320ms steps(3) infinite;
+  }
+  /* Split the sprite below the hips at row 50 of its 64px grid. */
+  .traveler.running .explorer img:first-child {
+    clip-path: inset(0 0 21.875%);
+  }
+  .traveler.running .explorer::before,
+  .traveler.running .explorer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../game/characters/boy-idle.png') center/contain no-repeat;
+    clip-path: inset(78.125% 50% 0 0);
+    transform-origin: 50% 78%;
+    animation: explorer-step 320ms steps(3) infinite;
+  }
+  .traveler.running .explorer::after {
+    clip-path: inset(78.125% 0 0 50%);
+    animation-delay: -160ms;
+  }
+}
+
+@keyframes explorer-stride {
+  25% {
+    transform: translateY(-5%) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-5%) rotate(4deg);
+  }
+}
+@keyframes explorer-step {
+  25% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  75% {
+    transform: scaleY(1.15);
+  }
+}
