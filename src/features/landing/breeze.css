@@ -1,0 +1,87 @@
+.canopyBreeze {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canopyBreeze {
+    display: block;
+    position: absolute;
+    inset: calc(100% - var(--canopy-space)) 0 auto;
+    height: calc(var(--canopy-space) / 2);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .canopyBreeze span {
+    --offset: -2s;
+    position: absolute;
+    left: 100%;
+    top: 10%;
+    width: clamp(132px, 16vw, 330px);
+    aspect-ratio: 140 / 32;
+    background: url('./art/breeze.svg') center / contain no-repeat;
+    animation:
+      breeze-west 15s linear var(--offset) infinite,
+      breeze-lift 3.6s ease-in-out var(--offset) infinite alternate;
+  }
+  .canopyBreeze span:nth-child(2) {
+    --offset: -7s;
+    top: 31%;
+    scale: 0.8 -0.8;
+  }
+  .canopyBreeze span:nth-child(3) {
+    --offset: -12s;
+    top: 53%;
+    background: none;
+  }
+  .canopyBreeze span::before,
+  .canopyBreeze span::after {
+    content: '';
+    position: absolute;
+    top: 33%;
+    left: 0;
+    width: max(15px, 10%);
+    aspect-ratio: 14 / 9;
+    background: url('./art/leaf.svg') center / contain no-repeat;
+    animation: leaf-flutter 2.8s ease-in-out var(--offset) infinite;
+  }
+  .canopyBreeze span::after {
+    top: 8%;
+    left: 65%;
+    width: max(12px, 8%);
+    filter: hue-rotate(-24deg);
+    animation-duration: 3.7s;
+    animation-delay: calc(var(--offset) - 1.8s);
+  }
+}
+
+@keyframes breeze-west {
+  from {
+    translate: 12% 0;
+  }
+  to {
+    translate: calc(-100vw - 112%) 0;
+  }
+}
+@keyframes breeze-lift {
+  from {
+    transform: translateY(-10%);
+  }
+  to {
+    transform: translateY(16%);
+  }
+}
+
+@keyframes leaf-flutter {
+  0%,
+  100% {
+    transform: translateY(-30%) rotate(14deg);
+  }
+  35% {
+    transform: translate(-60%, 95%) rotate(-48deg) scaleY(0.65);
+  }
+  72% {
+    transform: translate(35%, 32%) rotate(35deg) scaleY(0.95);
+  }
+}

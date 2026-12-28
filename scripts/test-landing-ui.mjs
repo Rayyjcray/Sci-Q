@@ -111,8 +111,16 @@ test('landing page works on a phone and desktop', async (t) => {
       await expect(page.locator('#faq details p').first()).toBeVisible()
 
       const clouds = page.locator('.questSky .skyClouds, #faq .skyClouds')
+      const breeze = page.locator('.questSky .canopyBreeze')
       await expect(clouds).toHaveCount(2)
+      await expect(breeze).toBeHidden()
       for (const layer of await clouds.all()) {
+        // This legacy URL can still serve a cached sky with stationary clouds.
+        expect(
+          await layer.evaluate(
+            (el) => getComputedStyle(el.parentElement).backgroundImage,
+          ),
+        ).not.toContain('/landing/sky.svg')
         expect(
           await layer.evaluate(
             (el) => el.getAnimations({ subtree: true }).length,
@@ -130,16 +138,44 @@ test('landing page works on a phone and desktop', async (t) => {
           }
           const start = position(0)
           const later = position(10000)
+          const tileWidth =
+            parseFloat(getComputedStyle(el, '::before').width) / 2
           return {
-            x: (later.m41 - start.m41) / el.clientWidth,
+            x: (later.m41 - start.m41) / tileWidth,
             y: later.m42 - start.m42,
           }
         })
-        // Move west by less than a tenth of the viewport in ten seconds.
-        expect(drift.x).toBeLessThan(0)
-        expect(drift.x).toBeGreaterThan(-0.1)
+        // The original cloud tile took 180 seconds to cross. Move 15% faster.
+        expect(drift.x).toBeCloseTo((-10 * 1.15) / 180, 5)
         expect(drift.y).toBe(0)
       }
+      await expect(breeze).toBeVisible()
+      // Measure in one frame, even if the page is still scrolling to the FAQ.
+      const bounds = await breeze.evaluate((el) => {
+        const band = el.getBoundingClientRect()
+        const hero = el.closest('.questSky')
+        return {
+          top: band.top,
+          bottom: band.bottom,
+          gradeBottom: hero.querySelector('strong').getBoundingClientRect()
+            .bottom,
+          heroBottom: hero.getBoundingClientRect().bottom,
+        }
+      })
+      expect(bounds.top).toBeCloseTo(bounds.gradeBottom, 1)
+      expect(bounds.bottom).toBeLessThan(bounds.heroBottom)
+      const gust = breeze.locator('span').first()
+      const distance = await gust.evaluate((el) => {
+        const wind = el
+          .getAnimations()
+          .find((a) => a.animationName === 'breeze-west')
+        wind.pause()
+        wind.currentTime = 0
+        const start = el.getBoundingClientRect().left
+        wind.currentTime = 1000
+        return el.getBoundingClientRect().left - start
+      })
+      expect(distance).toBeLessThan(0)
       await page.close()
     })
   }

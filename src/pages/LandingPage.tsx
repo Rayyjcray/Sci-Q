@@ -10,6 +10,7 @@ import { isSchoolEmail } from '../features/auth/emailPolicy'
 import { isSupabaseConfigured } from '../lib/env'
 
 import './landing.css'
+import '../features/landing/breeze.css'
 
 const FEATURES: [GlyphName, string, string][] = [
   [
@@ -455,6 +456,11 @@ export function LandingPage() {
           )}
         </div>
         <strong>Made for Grades 7 to 10 at AUP High School Academy.</strong>
+        <div className="canopyBreeze" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
       </section>
       <section id="try" aria-label="Practice battle">
         <BattleDemo

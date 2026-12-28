@@ -83,8 +83,9 @@
     position: relative;
     isolation: isolate;
     text-align: center;
+    --sky-bands: url('../features/landing/art/sky-bands.svg');
     background:
-      url('/landing/sky.svg') center/100% 100% no-repeat,
+      var(--sky-bands) center/100% 100% no-repeat,
       linear-gradient(var(--sky) 0 65%, #2d91ba 80%, #d5efff 94%);
   }
   & .skyClouds {
@@ -389,7 +390,7 @@
     padding: 68px 5% max(20vw, 140px);
     background-color: #046fa7;
     background-image:
-      url(/landing/sky.svg), linear-gradient(#00679d 30%, #1093c4 80%, #a5d4ea);
+      var(--sky-bands), linear-gradient(#00679d 30%, #1093c4 80%, #a5d4ea);
   }
   & #faq h2 {
     margin: 22px 0 36px;
@@ -457,7 +458,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .questLanding .skyClouds::before {
-    animation: clouds-west 180s linear infinite;
+    animation: clouds-west calc(180s / 1.15) linear infinite;
   }
 }
 @keyframes clouds-west {
