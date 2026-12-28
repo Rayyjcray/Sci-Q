@@ -77,7 +77,11 @@ test('landing page works on a phone and desktop', async (t) => {
         await button.click()
         await expect(button).toHaveAttribute('aria-pressed', 'true')
         await expect(guide.getByText(name, { exact: true })).toBeVisible()
-        for (const preview of [traveler, button, selected]) {
+        for (const preview of [
+          traveler.locator('.explorer'),
+          button,
+          selected,
+        ]) {
           const layers = preview.locator('img')
           await expect(layers.first()).toHaveAttribute('src', base)
           await expect(layers.first()).toHaveAttribute('draggable', 'false')
@@ -120,26 +124,35 @@ test('landing page works on a phone and desktop', async (t) => {
       await page.goto(server.resolvedUrls.local[0])
       const map = page.locator('.questMap')
       const traveler = map.locator('.traveler')
+      const sprite = traveler.locator('.runSprite')
+      const frame = () => sprite.evaluate((el) => [el.style.left, el.style.top])
       const select = (name) =>
         map.getByRole('button', { name, exact: true }).click()
       const position = () =>
         traveler.evaluate((el) => [el.style.left, el.style.top])
       await expect(traveler).toBeVisible()
+      await sprite.evaluate((img) => img.decode())
       await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
-      const start = await position()
       await select('Rewards')
       await page.clock.runFor(160)
-      await expect(traveler).toHaveClass(/running/)
+      await expect(sprite).toBeVisible()
+      expect(await frame()).toEqual(['-100%', '-1100%']) // Running right
+      // At 35% of the map width per second, the first 144ms cover 5.04%.
+      expect(parseFloat((await position())[0])).toBeCloseTo(29.04)
+      await page.clock.runFor(240)
+      expect(await frame()).toEqual(['-400%', '-900%']) // Turning up
       const midway = await position()
-      expect(midway).not.toEqual(start)
       await select('Quest types')
       expect(await position()).toEqual(midway)
       await page.clock.runFor(1500)
       await expect(traveler).not.toHaveClass(/running/)
       expect(await position()).toEqual(['20.5%', '40%'])
       await select('Rewards')
-      await page.clock.runFor(1000)
-      await expect(traveler).not.toHaveClass(/running/)
+      await page.clock.runFor(800)
+      await expect(sprite).toBeVisible()
+      await page.clock.runFor(200)
+      await expect(sprite).toBeHidden()
+      await expect(traveler.locator('.explorer .hat')).toBeVisible()
       expect(await position()).toEqual(['45%', '46%'])
       await page.close()
     },

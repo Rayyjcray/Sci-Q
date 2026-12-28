@@ -15,8 +15,24 @@
   & .traveler {
     position: absolute;
     width: clamp(78px, 7vw, 112px);
+    overflow: hidden;
     transform: translate(-50%, -96%);
     filter: drop-shadow(0 3px 0 #42281955);
+  }
+  /* Crop the 9-column, 16-row sprite sheet to the traveler's square. */
+  & .runSprite {
+    display: none;
+    position: absolute;
+    width: 900%;
+    max-width: none;
+    height: 1600%;
+    image-rendering: pixelated;
+  }
+  & .traveler.running .runSprite {
+    display: block;
+  }
+  & .traveler.running .explorer img {
+    visibility: hidden;
   }
   & .explorer {
     display: block;
@@ -57,52 +73,5 @@
   & .selectedLook p {
     margin: 2px 0 0;
     text-wrap: balance;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .traveler.running .explorer {
-    animation: explorer-stride 320ms steps(3) infinite;
-  }
-  /* Split the sprite below the hips at row 50 of its 64px grid. */
-  .traveler.running .explorer img:first-child {
-    clip-path: inset(0 0 21.875%);
-  }
-  .traveler.running .explorer::before,
-  .traveler.running .explorer::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('../game/characters/boy-idle.png') center/contain no-repeat;
-    clip-path: inset(78.125% 50% 0 0);
-    transform-origin: 50% 78%;
-    animation: explorer-step 320ms steps(3) infinite;
-  }
-  .traveler.running .explorer::after {
-    clip-path: inset(78.125% 0 0 50%);
-    animation-delay: -160ms;
-  }
-}
-
-@keyframes explorer-stride {
-  25% {
-    transform: translateY(-5%) rotate(-4deg);
-  }
-  50% {
-    transform: translateY(0);
-  }
-  75% {
-    transform: translateY(-5%) rotate(4deg);
-  }
-}
-@keyframes explorer-step {
-  25% {
-    transform: scaleY(0.55);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-  75% {
-    transform: scaleY(1.15);
   }
 }
