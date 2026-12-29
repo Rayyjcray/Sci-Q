@@ -7,7 +7,9 @@ export function RootLayout() {
   return (
     <GameProvider>
       <Outlet />
-      {pathname !== '/dashboard' && <AppVersion />}
+      {pathname !== '/dashboard' && !pathname.startsWith('/admin') && (
+        <AppVersion />
+      )}
     </GameProvider>
   )
 }

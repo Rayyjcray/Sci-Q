@@ -23,7 +23,12 @@ const MASTER_TABS = [
 export function AppShell() {
   const { profile, logout } = useGame()
   const location = useLocation()
-  const tabs = profile.role === 'master' ? MASTER_TABS : STUDENT_TABS
+  const tabs =
+    profile.role === 'super_admin'
+      ? [{ to: '/admin', label: 'Admin' }, ...MASTER_TABS]
+      : profile.role === 'master'
+        ? MASTER_TABS
+        : STUDENT_TABS
   if (profile.role === 'student' && location.pathname === '/dashboard') {
     return (
       <main id="main">
@@ -56,7 +61,7 @@ export function AppShell() {
           )}
           <ThemeControls />
           <NavLink
-            to={profile.role === 'master' ? '/class/settings' : '/settings'}
+            to={profile.role !== 'student' ? '/class/settings' : '/settings'}
             aria-label="Profile picture settings"
           >
             <ProfilePicture size={36} />

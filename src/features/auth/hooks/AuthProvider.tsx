@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthContext, type AuthContextValue } from './AuthContext'
 import { supabase } from '../../../lib/supabase'
-import { isSchoolEmail, SCHOOL_EMAIL_REQUIRED } from '../emailPolicy'
+import { isSchoolEmail, isTestEmail, SCHOOL_EMAIL_REQUIRED } from '../emailPolicy'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -16,7 +16,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const client = supabase
     function acceptSession(nextSession: Session | null) {
       if (!mounted) return
-      if (nextSession && !isSchoolEmail(nextSession.user.email)) {
+      const user = nextSession?.user
+      const issuedTest = isTestEmail(user?.email) && user?.app_metadata?.sciq_test === true
+      if (user && !isSchoolEmail(user.email) && !issuedTest) {
         setSession(null)
         setAuthError(SCHOOL_EMAIL_REQUIRED)
         setLoading(false)

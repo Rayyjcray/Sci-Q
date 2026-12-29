@@ -45,6 +45,7 @@ test('password services reject personal accounts before any SDK request', async 
   }, { window: { location: { origin: 'https://sciq.example' } } })
   assert.throws(() => service.signInWithPassword('personal@gmail.com', 'secret'), /Only AUP school accounts/)
   assert.throws(() => service.signUpWithPassword({ displayName: 'Test', email: 'personal@gmail.com', password: 'secret' }), /Only AUP school accounts/)
+  assert.throws(() => service.signUpWithPassword({ displayName: 'Test', email: 'qa@sciq.test', password: 'secret' }), /Only AUP school accounts/)
   assert.equal(requests.length, 0)
   await service.signInWithPassword(' Student@AUP.EDU.PH ', 'secret')
   await service.signUpWithPassword({ displayName: 'Test', email: ' Teacher@AUP.EDU.PH ', password: 'secret' })
@@ -53,6 +54,8 @@ test('password services reject personal accounts before any SDK request', async 
   await service.signInWithGoogle()
   assert.equal(requests[2].options.queryParams.hd, 'aup.edu.ph')
   assert.equal(requests[2].options.queryParams.prompt, 'select_account')
+  await service.signInWithPassword(' QA@SCIQ.TEST ', 'secret')
+  assert.equal(requests[3].email, 'qa@sciq.test')
 })
 
 test('rejects a restored personal session and keeps its error visible after sign-out', async () => {
@@ -92,6 +95,11 @@ test('rejects a restored personal session and keeps its error visible after sign
   assert.equal(signedOut, 1)
   listener('SIGNED_OUT', null)
   assert.equal(states[2], SCHOOL_EMAIL_REQUIRED)
+  listener('SIGNED_IN', { user: { email: 'qa@sciq.test', user_metadata: { sciq_test: true } } })
+  assert.equal(states[0], null)
+  const testSession = { user: { email: 'qa@sciq.test', app_metadata: { sciq_test: true } } }
+  listener('SIGNED_IN', testSession)
+  assert.equal(states[0], testSession)
   const schoolSession = { user: { email: 'student@aup.edu.ph' } }
   listener('SIGNED_IN', schoolSession)
   assert.equal(states[0], schoolSession)

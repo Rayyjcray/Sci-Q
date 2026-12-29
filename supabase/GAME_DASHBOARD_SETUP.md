@@ -10,9 +10,11 @@ use your existing Supabase authentication project and callback settings.
 2. If this project has no game tables, run the existing migrations in filename
    order from `migration/`. Do not rerun the initial schema on an existing database.
 3. Run `migration/20261102000000_game_dashboard.sql` in the Supabase SQL Editor.
-   If the existing migrations are already applied, only this new migration is needed.
+   Skip this step if the dashboard migration has already been applied.
    It reuses the existing chapters, quests, attempts, progress, EXP, and inventory tables.
-4. Deploy the updated frontend. The app displays a setup error with a retry button
+4. For admin tools and password-only test users, follow the
+   [Super Admin setup](SUPERADMIN_SETUP.md).
+5. Deploy the updated frontend. The app displays a setup error with a retry button
    if the new RPCs are not available; it does not substitute sample online scores.
 
 The migration does not create or enroll students in any chapter automatically.

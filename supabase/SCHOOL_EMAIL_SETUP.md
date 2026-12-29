@@ -1,7 +1,8 @@
 # AUP school-account restriction
 
-The application rejects email login/signup outside `@aup.edu.ph`, checks the
-actual email returned from Google, and rejects saved non-school sessions.
+Public signup and Google sign-in require an `@aup.edu.ph` address. Password
+sign-in and session refresh also support [issued test accounts](SUPERADMIN_SETUP.md)
+after the Super Admin migration. Apply the original hooks migration first.
 The Google hosted-domain parameter is only an account-picker hint; it is not
 the security boundary.
 
@@ -21,7 +22,7 @@ If either hook is already configured, merge this domain check into the existing
 hook rather than replacing its other rules. The migration creates the functions;
 it does not enable them in the hosted project's settings or remove existing users.
 Previously issued access tokens remain valid until expiry; the token hook denies
-their refresh, and the application immediately rejects non-school sessions.
+their refresh, and the application rejects unapproved non-school sessions.
 
 The development-only demo also checks the school email suffix, but does not verify
 mailbox ownership or passwords. Production must have Supabase configured.

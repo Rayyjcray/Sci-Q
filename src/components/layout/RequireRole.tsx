@@ -46,7 +46,10 @@ export function RequireRole({ role }: { role: Role }) {
       </main>
     )
   if (!profile.role) return <Loading />
-  if (profile.role !== role)
+  if (
+    profile.role !== role &&
+    !(role === 'master' && profile.role === 'super_admin')
+  )
     return <Navigate to={homeFor(profile.role)} replace />
   if (
     role === 'student' &&

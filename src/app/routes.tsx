@@ -20,6 +20,11 @@ import { ChapterAccessPage } from '../pages/teacher/ChapterAccessPage'
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    hydrateFallbackElement: (
+      <main className="grid min-h-screen place-items-center" role="status">
+        Loading Sci-Q…
+      </main>
+    ),
     children: [
       { path: '/', element: <LandingPage /> },
       { path: '/login', element: <LoginPage /> },
@@ -53,6 +58,17 @@ export const router = createBrowserRouter([
               { path: '/class/new', element: <CreateQuestPage /> },
               { path: '/class/settings', element: <SettingsPage /> },
             ],
+          },
+        ],
+      },
+      {
+        element: <RequireRole role="super_admin" />,
+        children: [
+          {
+            path: '/admin/:section?',
+            lazy: async () => ({
+              Component: (await import('../pages/admin/AdminPage')).AdminPage,
+            }),
           },
         ],
       },

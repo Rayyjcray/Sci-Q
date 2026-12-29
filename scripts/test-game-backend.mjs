@@ -1,44 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { migrateTestDb } from './game-test-db.mjs'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 
 test('dashboard backend: migrations, access control, enrollment, scoring and rewards', async () => {
   const db = new PGlite({ extensions: { pgcrypto } })
   try {
-    // Supabase owns these schemas; reproduce their relevant contracts for local tests.
-    await db.exec(`
-      CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE supabase_auth_admin;
-      CREATE SCHEMA auth;
-      CREATE TABLE auth.users(id uuid PRIMARY KEY, email text, raw_user_meta_data jsonb DEFAULT '{}');
-      CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
-        $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-      CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
-        $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
-      GRANT USAGE ON SCHEMA auth TO authenticated,anon;
-      GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated,anon;
-      CREATE SCHEMA storage;
-      CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
-      CREATE TABLE storage.objects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucket_id text,name text,owner_id text);
-      CREATE FUNCTION storage.foldername(text) RETURNS text[] LANGUAGE sql AS $$ SELECT string_to_array($1,'/') $$;
-    `)
-    for (const file of readdirSync(
-      new URL('../supabase/migration/', import.meta.url),
-    )
-      .filter((f) => f.endsWith('.sql'))
-      .sort()) {
-      try {
-        await db.exec(
-          readFileSync(
-            new URL('../supabase/migration/' + file, import.meta.url),
-            'utf8',
-          ),
-        )
-      } catch (error) {
-        throw new Error(`Migration ${file}: ${error.message}`, { cause: error })
-      }
-    }
+    await migrateTestDb(db)
     const ids = {
       teacher: '00000000-0000-0000-0000-000000000001',
       alice: '00000000-0000-0000-0000-000000000002',

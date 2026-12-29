@@ -18,3 +18,11 @@ export function requireSchoolEmail(email: string): string {
   if (error) throw new Error(error)
   return email.trim().toLowerCase()
 }
+
+export function isTestEmail(email: string | null | undefined): boolean {
+  return /^[a-z0-9][a-z0-9._-]{0,39}@sciq\.test$/i.test(email?.trim() ?? '')
+}
+
+export function signInEmailError(email: string) {
+  return isTestEmail(email) ? '' : emailError(email)
+}

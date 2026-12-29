@@ -2,7 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { CanopyBreeze } from '../features/landing/CanopyBreeze'
 import { SkyClouds, SkyControls } from '../features/landing/Sky'
-import { emailError, isSchoolEmail } from '../features/auth/emailPolicy'
+import {
+  emailError,
+  isSchoolEmail,
+  signInEmailError,
+} from '../features/auth/emailPolicy'
 import {
   signInWithGoogle,
   signInWithPassword,
@@ -53,6 +57,8 @@ export function LoginPage() {
   const [notice, setNotice] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const student = role === 'student'
+  const validateEmail =
+    signup || !isSupabaseConfigured() ? emailError : signInEmailError
   const score = strength(password)
 
   if (isSupabaseConfigured() && loading) {
@@ -113,7 +119,7 @@ export function LoginPage() {
     if (signup && name.trim().length < 2) next.n = 'Enter your full name.'
     if (signup && student && code.trim().length < 4)
       next.c = 'Enter the code from your Quest Master.'
-    const emailMessage = emailError(email)
+    const emailMessage = validateEmail(email)
     if (emailMessage) next.e = emailMessage
     if (
       signup
@@ -133,7 +139,7 @@ export function LoginPage() {
   function blurField(field: 'e' | 'p', value: string) {
     if (!value.trim()) return
     let message = ''
-    if (field === 'e') message = emailError(value)
+    if (field === 'e') message = validateEmail(value)
     if (field === 'p' && signup && !(value.length >= 8 && /\d/.test(value)))
       message = 'Use 8+ characters and at least one number.'
     setErrors((current) => ({ ...current, [field]: message }))
@@ -334,7 +340,11 @@ export function LoginPage() {
               name="e"
               type="email"
               autoComplete="email"
-              placeholder="name@aup.edu.ph"
+              placeholder={
+                signup || !isSupabaseConfigured()
+                  ? 'name@aup.edu.ph'
+                  : 'School email or issued @sciq.test address'
+              }
               aria-describedby="school-email-hint school-email-error"
               aria-invalid={Boolean(errors.e)}
               value={email}
@@ -342,7 +352,9 @@ export function LoginPage() {
               onBlur={(event) => blurField('e', event.target.value)}
             />
             <span className="sr-only" id="school-email-hint">
-              Use your @aup.edu.ph school account.
+              {signup || !isSupabaseConfigured()
+                ? 'Use your @aup.edu.ph school account.'
+                : 'Use your school email or an issued @sciq.test account.'}
             </span>
             <p className="er" id="school-email-error" role="alert">
               {errors.e}

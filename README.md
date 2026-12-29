@@ -6,6 +6,8 @@ For login redirects on Vercel and localhost, see
 For the connected student lobby, enrollment, progress and inventory, see
 [Game dashboard setup](supabase/GAME_DASHBOARD_SETUP.md).
 
+[Super Admin and test account setup](supabase/SUPERADMIN_SETUP.md).
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

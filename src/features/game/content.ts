@@ -1,4 +1,4 @@
-export type Role = 'student' | 'master'
+export type Role = 'student' | 'master' | 'super_admin'
 export type EqKey = 'hat' | 'gl' | 'cape'
 export type Eq = Record<EqKey, 0 | 1>
 export type PowerName = 'shield' | 'heal' | 'hint'
@@ -125,5 +125,6 @@ export function expToNext(exp: number) {
 }
 
 export function homeFor(role: Role | null) {
+  if (role === 'super_admin') return '/admin'
   return role === 'master' ? '/class' : '/dashboard'
 }

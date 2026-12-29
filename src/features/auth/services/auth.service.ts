@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase'
-import { requireSchoolEmail, SCHOOL_DOMAIN } from '../emailPolicy'
+import { isTestEmail, requireSchoolEmail, SCHOOL_DOMAIN } from '../emailPolicy'
 
 function getSupabase() {
   if (!supabase) throw new Error('Supabase is not configured.')
@@ -26,7 +26,8 @@ export function signUpWithPassword({ displayName, email, password, role, enrollm
 }
 
 export function signInWithPassword(email: string, password: string) {
-  return getSupabase().auth.signInWithPassword({ email: requireSchoolEmail(email), password })
+  const address = isTestEmail(email) ? email.trim().toLowerCase() : requireSchoolEmail(email)
+  return getSupabase().auth.signInWithPassword({ email: address, password })
 }
 
 export function signInWithGoogle() {
