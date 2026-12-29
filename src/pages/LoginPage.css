@@ -1,364 +1,343 @@
-/* Reference login design, scoped so other application pages retain their styles. */
 .login-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
-  overflow: hidden;
-  color: var(--ink);
-  background: var(--bg);
-  font: 16px/1.55 var(--f);
-}
-
-.login-page .art {
+  --sky: #02659c;
+  --ink: #39291e;
+  --ink2: #634932;
+  --br: #775136;
+  --bad: #9b2d17;
+  --crest-width: clamp(172px, min(19vw, 28svh), 260px);
+  --space: clamp(12px, 1.75svh, 18px);
+  --control: clamp(40px, 5svh, 46px);
   position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  min-height: 0;
-  background: #17354d;
-  border-right: 2px solid var(--ln);
-}
-
-.login-page .art > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.login-page .fs {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  padding: clamp(1rem, 3vh, 2rem) clamp(1rem, 3vw, 3rem);
-  scrollbar-gutter: stable;
-  background: var(--bg);
-}
-
-.login-page .in-w {
-  width: 100%;
-  max-width: 430px;
-  margin: auto;
-  flex-shrink: 0;
-  overflow-wrap: anywhere;
-}
-
-.login-page .auth-eyebrow {
-  font-weight: 800;
-}
-
-/* Distinct animation names replay the entrance on each mode switch without
-   remounting inputs or resetting their values and focus. */
-.login-page .in-w[data-auth-mode] {
-  animation: auth-login-rise 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.login-page .in-w[data-auth-mode='up'] {
-  animation-name: auth-signup-rise;
-}
-
-@keyframes auth-login-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes auth-signup-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.login-page .auth-home {
-  margin: 0 0 0.8rem -0.65rem;
-}
-.login-page h1 {
-  font: 700 1.7rem/1.2 var(--d);
-}
-.login-page .muted {
-  color: var(--ink2);
-  font-size: inherit;
-}
-.login-page .row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-}
-
-.login-page .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 42px;
-  padding: 0.5rem 0.9rem;
-  font-weight: 800;
-  background: var(--s);
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: calc(var(--crest-width) / 3 + 20px) 12px max(60px, 10svh);
   color: var(--ink);
-  border: 2px solid var(--br);
-  border-radius: 9px;
-  box-shadow: 0 3px 0 var(--br);
-  text-decoration: none;
+  background: var(--sky);
+  font: 600 1rem/1.35 var(--f);
 }
 
-.login-page .btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--br);
-}
-.login-page .btn.sm {
-  min-height: 34px;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.86rem;
-}
-.login-page .btn.ghost {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--ink2);
-}
-.login-page .btn.gold {
-  background: var(--g2);
-  color: var(--gk);
+.login-page[data-signup='true'] {
+  --space: clamp(9px, 2svh - 5px, 14px);
+  --control: clamp(38px, 4.9svh, 44px);
+  padding-bottom: 5svh;
 }
 
-.login-page .seg {
-  display: flex;
-  border: 2px solid var(--ln2);
-  border-radius: 9px;
-  overflow: hidden;
-  margin: 1rem 0;
-}
-
-.login-page .seg button {
-  flex: 1;
-  min-height: 42px;
-  font-weight: 800;
-  color: var(--ink2);
-  background: transparent;
-  border: 0;
-  padding: 0.35rem;
-}
-
-.login-page .seg button.on {
-  background: var(--b);
-  color: var(--bk);
-}
-.login-page label {
-  display: block;
-  font-weight: 800;
-  font-size: 0.9rem;
-  margin-bottom: 0.3rem;
-}
-
-.login-page .in {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.55rem 0.8rem;
-  background: var(--s);
-  color: var(--ink);
-  border: 2px solid var(--ln2);
-  border-radius: 9px;
-  outline: none;
-}
-
-.login-page .row > .in {
-  flex: 1;
-  min-width: 0;
-}
-.login-page .in:focus {
-  border-color: var(--b);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--b) 35%, transparent);
-}
-.login-page .in.err {
-  border-color: var(--bad);
-}
-.login-page .er {
-  color: var(--bad);
-  font-size: 0.82rem;
-  font-weight: 800;
-  min-height: 1.1em;
-  margin-top: 2px;
-}
-
-/* Empty validation/Caps Lock messages should not stretch the signup form. */
-.login-page .er:empty {
-  display: none;
-}
-
-.login-page .bar {
-  height: 8px;
-  margin: 0.4rem 0 0.2rem;
-  background: var(--s2);
-  border: 2px solid var(--ln2);
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.login-page .bar i {
-  display: block;
-  height: 100%;
-  background: var(--g2);
-  transition: width 0.2s;
-}
-
-.login-page .fxl {
+.authLandscape {
+  --trees: clamp(172px, 23svh + 6vw, 24vw);
+  --canopy-space: max(28vw, 205px);
   position: absolute;
+  z-index: -1;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 1;
+  background:
+    url('../features/landing/art/sky-bands.svg') center / 100% 115% no-repeat,
+    linear-gradient(var(--sky) 0 52%, #1298d1 80%, #ddf5ff 100%);
 }
-.login-page .fxl .lf {
+.authLandscape .skyClouds::before {
+  height: 118%;
+  filter: brightness(1.2) saturate(0.75);
+}
+.authLandscape::after {
+  content: '';
   position: absolute;
-  opacity: 0;
-  animation: sci-leaf-fall 14s linear infinite;
+  inset: auto 0 0;
+  height: var(--trees);
+  background: url('/landing/canopy.webp') center top / max(108%, 780px) auto
+    no-repeat;
 }
-.login-page .fxl .lf span {
-  display: block;
-  animation: sci-leaf-wobble 3.2s ease-in-out infinite alternate;
+.authLandscape .canopyBreeze {
+  inset: auto 0 calc(var(--trees) - var(--canopy-space) * 0.47);
 }
-.login-page .fxl .gu {
-  position: absolute;
-  left: -120px;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.7),
-    transparent
-  );
-  opacity: 0;
-  animation: sci-gust 6s linear infinite;
+@media (min-width: 960px) {
+  .authLandscape .canopyBreeze svg {
+    width: 51%;
+  }
 }
-.login-page .fxl .bd {
-  position: absolute;
-  left: -50px;
-  animation: sci-bird-fly 20s linear infinite;
+[data-theme='dark'] .login-page {
+  --sky: #142444;
 }
-.login-page .fxl .bd svg {
-  display: block;
-}
-.login-page .fxl .bd svg + svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-.login-page .fxl .bd svg:first-child {
-  animation: sci-wing-a 0.6s steps(1) infinite;
-}
-.login-page .fxl .bd svg + svg {
-  animation: sci-wing-b 0.6s steps(1) infinite;
+[data-theme='dark'] .authLandscape {
+  filter: brightness(0.78) saturate(0.9);
 }
 
-@keyframes sci-leaf-fall {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  8%,
-  88% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(130px, 72vh);
-  }
-}
-@keyframes sci-leaf-wobble {
-  from {
-    transform: translateX(-13px) rotate(-38deg);
-  }
-  to {
-    transform: translateX(13px) rotate(48deg);
-  }
-}
-@keyframes sci-gust {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 0.75;
-  }
-  100% {
-    transform: translate(1100px, -20px);
-    opacity: 0;
-  }
-}
-@keyframes sci-bird-fly {
-  0% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translate(260px, -14px);
-  }
-  50% {
-    transform: translate(520px, 7px);
-  }
-  75% {
-    transform: translate(780px, -10px);
-  }
-  100% {
-    transform: translate(1100px, 0);
-  }
-}
-@keyframes sci-wing-a {
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes sci-wing-b {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
+.login-page .skyControls {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(2%, env(safe-area-inset-right));
+  z-index: 2;
 }
 
-@media (max-width: 800px) {
+.authPaper {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, clamp(500px, min(46vw, 66svh), 610px));
+  min-height: clamp(560px, 72svh, 704px);
+  padding: calc(var(--crest-width) / 3 + 22px)
+    clamp(44px, min(4.1vw, 6svh), 56px) 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.authPaper::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('../features/auth/parchment.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 11px #08213266) drop-shadow(0 2px 3px #40250b38);
+}
+.authCrest {
+  position: absolute;
+  top: 6px;
+  width: var(--crest-width);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px #723d1833);
+}
+.authPaper header {
+  text-align: center;
+  margin-bottom: calc(1.65 * var(--space));
+}
+.authPaper h1 {
+  font: 700 clamp(26px, min(2.4vw, 3.65svh), 32px)/1.12 var(--d);
+  color: #2e2018;
+  text-wrap: balance;
+  margin-bottom: 5px;
+}
+.authPaper header p {
+  color: var(--ink2);
+}
+
+.authRoles {
+  display: flex;
+  min-height: var(--control);
+  border: 2px solid #967351;
+  border-radius: 8px;
+  overflow: hidden;
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-bottom: var(--space);
+}
+.authRoles button {
+  flex: 1;
+}
+.authRoles button[aria-pressed='true'] {
+  background: #77a9df;
+  color: #172d42;
+}
+.authRoles button:not([aria-pressed='true']):hover {
+  background: #fffa;
+}
+.authRoles button:focus-visible {
+  outline-color: #1b4c7c;
+  outline-offset: -4px;
+}
+
+.authPaper .btn {
+  width: 100%;
+  min-height: var(--control);
+  padding: 6px 10px;
+  font-weight: 800;
+  color: var(--ink);
+  border-radius: 9px;
+  background: #fff7e4;
+}
+.authPaper .btn:hover {
+  filter: brightness(1.05);
+}
+.authPaper .authSubmit {
+  min-height: calc(var(--control) + 3px);
+  margin-top: 6px;
+  background: #ffdc67;
+  font-size: 1.1rem;
+}
+.authDivider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block: calc(var(--space) + 3px) var(--space);
+  color: var(--ink2);
+  font-size: 0.9rem;
+}
+.authDivider::before,
+.authDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #aa805b77;
+}
+
+.authPaper form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space);
+}
+.authIdentity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--space);
+}
+.authPaper label {
+  margin: 0 0 4px;
+  font-size: 0.94rem;
+}
+.authPaper input {
+  background: #fff9ec;
+  border: 1.5px solid #977456;
+  border-radius: 4px;
+  padding: 7px 12px;
+  width: 100%;
+  min-height: var(--control);
+  font-size: 1rem;
+  box-shadow: inset 0 2px #80592615;
+}
+.authPaper input::placeholder {
+  color: #76614e;
+  font-size: 0.9rem;
+}
+.authPaper :focus-visible {
+  outline-color: #18558a;
+}
+.authPaper input:focus {
+  outline: 2px solid #18558a;
+  outline-offset: 1px;
+}
+.authPaper input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+.authPaper .er:empty {
+  display: none;
+}
+.authPaper [role='status'] {
+  font-size: 0.9rem;
+  margin-top: 3px;
+}
+.passwordLabel,
+.authStrength {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  font-size: 0.83rem;
+}
+.passwordLabel label,
+.authStrength {
+  margin: 0;
+}
+.authStrength meter {
+  width: 62px;
+}
+.passwordInput {
+  position: relative;
+}
+.passwordInput input {
+  padding-right: 44px;
+}
+.passwordInput button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  color: var(--ink2);
+}
+.authSwitch,
+.authDemo {
+  text-align: center;
+  margin-top: calc(var(--space) + 5px);
+  font-size: 0.95rem;
+}
+.authDemo {
+  font-size: 0.83rem;
+}
+.authSwitch button,
+.passwordLabel button,
+.authDemo button {
+  font-weight: 800;
+  color: #553117;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.authPaper button:disabled {
+  cursor: wait;
+}
+
+@media (max-width: 959px) {
+  .login-page[data-signup] {
+    padding-bottom: 90px;
+  }
+  .authLandscape .canopyBreeze {
+    bottom: 2px;
+  }
+  .authLandscape .skyClouds::before {
+    width: 480%;
+    left: -33%;
+  }
+}
+@media (min-width: 960px) and (max-height: 810px) {
+  .login-page[data-signup='true'] {
+    padding-bottom: 28px;
+  }
+}
+@media (max-width: 550px), (max-height: 810px) {
   .login-page {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow: visible;
+    --space: 11px;
+    --control: 40px;
+    --crest-width: 168px;
   }
-  .login-page .art {
-    height: clamp(12rem, 40svh, 24rem);
-    border: 0;
-    border-bottom: 2px solid var(--ln);
+  .authPaper {
+    padding-top: 78px;
+    padding-bottom: 38px;
   }
-  .login-page .fs {
-    padding: 1.4rem 18px 2rem;
-    overflow: visible;
-    scrollbar-gutter: auto;
+  .authPaper header {
+    margin-bottom: 16px;
   }
-  .login-page .in-w {
-    margin: 0 auto;
+  .login-page[data-signup='true'] {
+    --space: 9px;
+    --control: 38px;
   }
 }
-@media (max-width: 420px) {
-  .login-page .seg button {
-    font-size: 0.82rem;
-    padding: 0.25rem;
+@media (max-width: 640px) {
+  /* Keep the version badge below the form when the keyboard shrinks the viewport. */
+  #root:has(.login-page) {
+    position: relative;
   }
-  .login-page .fs {
-    padding-inline: 14px;
+  #root:has(.login-page) .app-version--floating {
+    position: absolute;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .login-page .in-w[data-auth-mode] {
-    animation: none;
+@media (max-width: 550px) {
+  .login-page {
+    padding-top: 72px;
   }
-  .login-page .fxl {
-    display: none;
+  .login-page[data-signup='true'] {
+    padding-bottom: 68px;
   }
-  .login-page .bar i {
-    transition: none;
+  .authPaper {
+    padding-inline: 8vw;
+  }
+  .authPaper h1 {
+    font-size: clamp(20px, 5.5vw, 26px);
+  }
+  .authPaper header p,
+  .authPaper .btn,
+  .authSwitch,
+  .authRoles {
+    font-size: 0.9rem;
+  }
+  .authPaper input::placeholder {
+    font-size: 0.8rem;
+  }
+  .login-page .skyControls {
+    gap: 0;
+    top: 4px;
   }
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PixelIcon } from '../components/pixel/sprites'
 import { Explorer, VillageExplorer } from '../features/landing/Explorer'
 import { BattleDemo } from '../features/landing/BattleDemo'
+import { SkyClouds, SkyControls } from '../features/landing/Sky'
 import { CanopyBreeze } from '../features/landing/CanopyBreeze'
 import { ACCESSORIES, homeFor, type GlyphName } from '../features/game/content'
 import { useGame } from '../features/game/useGame'
@@ -328,8 +329,7 @@ function QuestGuide({
 }
 
 export function LandingPage() {
-  const { fx, profile, logout, toggleMute, theme, toggleTheme, busy } =
-    useGame()
+  const { fx, profile, logout } = useGame()
   const [stop, setStop] = useState(0)
   const [all, setAll] = useState(false)
   const [whyOpen, setWhyOpen] = useState(true)
@@ -357,7 +357,7 @@ export function LandingPage() {
   return (
     <main className="questLanding" id="main">
       <section className="questSky">
-        <div className="skyClouds" aria-hidden="true" />
+        <SkyClouds />
         <header>
           <nav aria-label="Page sections">
             {[
@@ -383,43 +383,7 @@ export function LandingPage() {
               </a>
             ))}
           </nav>
-          <div>
-            <button
-              aria-label="Sound effects"
-              title={profile.mute ? 'Enable sound' : 'Mute sound'}
-              aria-pressed={!profile.mute}
-              onClick={toggleMute}
-              disabled={busy}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 9h4l5-5v16l-5-5H3z" />
-                <path
-                  d={
-                    profile.mute
-                      ? 'M16 10l5 5m0-5-5 5'
-                      : 'M16 8q4 4 0 8m3-11q7 7 0 14'
-                  }
-                />
-              </svg>
-            </button>
-            <button
-              aria-label="Switch light or dark theme"
-              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-              onClick={toggleTheme}
-              disabled={busy}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {theme === 'dark' ? (
-                  <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" />
-                ) : (
-                  <>
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
-                  </>
-                )}
-              </svg>
-            </button>
-          </div>
+          <SkyControls />
         </header>
         <img
           className="crest"
@@ -531,7 +495,7 @@ export function LandingPage() {
         )}
       </section>
       <section id="faq">
-        <div className="skyClouds" aria-hidden="true" />
+        <SkyClouds />
         <small>Adventure manual · FAQ</small>
         <h2>Frequently asked questions</h2>
         {FAQS.map(([q, a]) => (

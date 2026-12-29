@@ -27,7 +27,6 @@
   }
   & header,
   & nav,
-  & header div,
   .questActions,
   .guideTitle,
   .stops,
@@ -46,28 +45,9 @@
     font-weight: 800;
     font-size: 16px;
   }
-  & header div,
   .badges,
   .stops {
     gap: 8px;
-  }
-  & header button {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-  }
-  & header button:hover {
-    background: #ffffff24;
-  }
-  & header svg {
-    width: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   & nav a:hover {
     color: #ffdc67;
@@ -89,11 +69,6 @@
       linear-gradient(var(--sky) 0 65%, #2d91ba 80%, #d5efff 94%);
   }
   & .skyClouds {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
     /* Soften clouds behind the text while keeping the edges bright. */
     --cloud-edges: linear-gradient(
       to right,
@@ -102,16 +77,6 @@
       #000 91%
     );
     mask-image: var(--cloud-edges), var(--cloud-center);
-  }
-  & .skyClouds::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -10%;
-    width: 250%;
-    height: 105%;
-    /* Two identical tiles let the sky loop after one tile passes. */
-    background: url('/landing/clouds.svg') left top / 50% 100% repeat-x;
   }
   & #faq .skyClouds::before {
     height: 100%;
@@ -456,16 +421,6 @@
     max-width: 440px;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .questLanding .skyClouds::before {
-    animation: clouds-west calc(180s / 1.15) linear infinite;
-  }
-}
-@keyframes clouds-west {
-  to {
-    transform: translateX(-50%);
-  }
-}
 [data-theme='dark'] .questLanding {
   --soil: #463437;
   --grass: #384d3b;
@@ -529,10 +484,6 @@
   .questLanding {
     & .skyClouds {
       --cloud-edges: none;
-    }
-    & .skyClouds::before {
-      left: -23%;
-      width: 330%;
     }
     & .questSky:after {
       background-size:
