@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { CanopyBreeze } from '../features/landing/CanopyBreeze'
-import { SkyClouds, SkyControls } from '../features/landing/Sky'
+import { SkyLandscape, SkyControls } from '../features/landing/Sky'
 import {
   emailError,
   isSchoolEmail,
@@ -226,10 +225,7 @@ export function LoginPage() {
 
   return (
     <main id="main" className="login-page" data-signup={signup}>
-      <div className="authLandscape" aria-hidden="true">
-        <SkyClouds />
-        <CanopyBreeze />
-      </div>
+      <SkyLandscape />
       <SkyControls />
       <section className="authPaper" aria-labelledby="auth-title">
         <Link

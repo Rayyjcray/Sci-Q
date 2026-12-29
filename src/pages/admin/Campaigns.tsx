@@ -43,7 +43,11 @@ export function Campaigns() {
       }
     }
     return (
-      <button disabled={busy} onClick={toggle}>
+      <button
+        className={item.published ? undefined : 'sa-primary'}
+        disabled={busy}
+        onClick={toggle}
+      >
         {action} {kind}
       </button>
     )
@@ -67,7 +71,12 @@ export function Campaigns() {
                 <h3>{campaign.title}</h3>
                 <p>
                   {campaign.owner} ·{' '}
-                  {campaign.published ? 'Published' : 'Unpublished'}
+                  <span
+                    className="sa-publish"
+                    data-published={campaign.published}
+                  >
+                    {campaign.published ? 'Published' : 'Unpublished'}
+                  </span>
                 </p>
               </div>
               {control(campaign, 'campaign')}
@@ -78,8 +87,13 @@ export function Campaigns() {
                   <div>
                     <strong>{chapter.title}</strong>
                     <p>
-                      {chapter.quests} quests ·{' '}
-                      {chapter.published ? 'Published' : 'Unpublished'}
+                      {chapter.quests} quest{chapter.quests === 1 ? '' : 's'} ·{' '}
+                      <span
+                        className="sa-publish"
+                        data-published={chapter.published}
+                      >
+                        {chapter.published ? 'Published' : 'Unpublished'}
+                      </span>
                     </p>
                   </div>
                   {control(chapter, 'chapter')}

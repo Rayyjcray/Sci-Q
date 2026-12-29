@@ -203,7 +203,20 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
           title: 'Natural Sciences',
           owner: 'Leo Cruz',
           published,
-          chapters: [],
+          chapters: [
+            {
+              id: 'matter',
+              title: 'States of Matter',
+              published: true,
+              quests: 10,
+            },
+            {
+              id: 'energy',
+              title: 'Motion and Energy',
+              published: false,
+              quests: 8,
+            },
+          ],
         },
       ])
     if (rpc === 'admin_publish') {
@@ -219,12 +232,25 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   const screenshot = async (name) => {
     if (process.env.ADMIN_SHOTS) {
       await page.evaluate(() => document.fonts.ready)
+      const viewport = page.viewportSize()
+      const height = await page.evaluate(
+        () => document.documentElement.scrollHeight,
+      )
+      // Include the fixed treeline at the bottom of full-page captures.
+      await page.setViewportSize({ width: viewport.width, height })
       await page.screenshot({
         path: process.env.ADMIN_SHOTS + '/' + name + '.png',
         fullPage: true,
         animations: 'disabled',
       })
+      await page.setViewportSize(viewport)
     }
+  }
+  const checkWidth = async (width) => {
+    await page.setViewportSize({ width, height: 844 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
   }
   const login = async (email, password) => {
     await field('School email').fill(email)
@@ -236,9 +262,28 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await login(admin.email, 'school-pass')
   await expect(page.getByText('Recent admin activity')).toBeVisible()
   await expect(page.getByText('Maya Santos')).toBeVisible()
+  await expect(page.locator('.sa .skyClouds')).toBeAttached()
+  await expect(page.locator('.sa .canopyBreeze')).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Super Admin' })).toHaveCSS(
+    'font-family',
+    /Pixelify Sans/,
+  )
+  await expect(link('Overview')).toHaveAttribute('aria-current', 'page')
   await screenshot('Sci-Q-admin-overview')
   await button('Light mode').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await screenshot('Sci-Q-admin-light')
+  await checkWidth(320)
+  await checkWidth(390)
+  await screenshot('Sci-Q-admin-overview-mobile')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('.sa .canopyBreeze')).toBeVisible()
+  await expect(page.locator('.sa .skyClouds')).toHaveCSS(
+    'pointer-events',
+    'none',
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 960 })
   await button('Dark mode').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await link('2 test accounts').click()
@@ -251,7 +296,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await page.getByText('Create test account', { exact: true }).click()
   await expect(button('Create account')).toHaveCSS(
     'background-color',
-    'rgb(182, 213, 154)',
+    'rgb(255, 220, 103)',
   )
   const username = field('Test email')
   const suffix = page.locator('#test-email-suffix')
@@ -263,11 +308,16 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await username.fill('alex@sciq.test')
   await expect(username).toHaveValue('alex')
   await screenshot('Sci-Q-admin-accounts')
-  await page.setViewportSize({ width: 390, height: 844 })
+  for (const width of [900, 768, 320, 390]) {
+    await checkWidth(width)
+    const lines = await suffix.evaluate((node) => {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      return range.getClientRects().length
+    })
+    expect(lines).toBe(1)
+  }
   await screenshot('Sci-Q-admin-mobile')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  )
   await username.clear()
   await expect(suffix).toBeVisible()
   await username.fill('alex@gmail.com')
@@ -305,8 +355,13 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await button('Refresh audit').click()
   await expect(page.getByText('Test Explorer')).toBeVisible()
   await screenshot('Sci-Q-admin-audit')
+  await checkWidth(390)
   await link('Campaigns').click()
+  await expect(button('Publish campaign')).toBeVisible()
+  await checkWidth(320)
+  await page.setViewportSize({ width: 1440, height: 960 })
   page.on('dialog', (dialog) => dialog.accept())
+  await screenshot('Sci-Q-admin-campaigns')
   await button('Publish campaign').click()
   await expect(button('Unpublish campaign')).toBeVisible()
   await link('Chapter access').click()

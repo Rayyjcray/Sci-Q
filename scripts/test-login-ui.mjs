@@ -65,7 +65,7 @@ test('login and signup use the quest scenery and preserve school access', async 
   await expect(wind).toBeVisible()
   const animations = () =>
     page
-      .locator('.authLandscape')
+      .locator('.skyLandscape')
       .evaluate((el) =>
         el
           .getAnimations({ subtree: true })

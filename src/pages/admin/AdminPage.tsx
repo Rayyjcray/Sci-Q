@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import { Link, NavLink, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { SkyLandscape } from '../../features/landing/Sky'
+import books from './art/books.svg'
+import keyArt from './art/key.svg'
+import hat from './art/hat.svg'
 import { useGame } from '../../features/game/useGame'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { useAdminQuery, type Page } from './adminApi'
@@ -28,6 +32,13 @@ type OverviewData = {
   recent: Event[]
 }
 
+function activityIcon(action: string) {
+  if (action === 'Test account created') return 'flask'
+  if (action === 'Test account deleted') return 'trash'
+  if (action.startsWith('Role changed')) return 'shield'
+  return 'campaigns'
+}
+
 function Activity({
   rows,
   detailed = false,
@@ -37,10 +48,13 @@ function Activity({
 }) {
   if (!rows.length) return <p className="sa-empty">No admin activity yet.</p>
   return (
-    <ul className="sa-list">
+    <ul className="sa-list sa-activity">
       {rows.map((item) => (
         <li key={item.id}>
-          <div>
+          <span className="sa-event" data-icon={activityIcon(item.action)}>
+            <Icon name={activityIcon(item.action)} />
+          </span>
+          <div className="sa-event-info">
             <strong>{item.name}</strong>
             <p>{item.action}</p>
             {detailed && (
@@ -99,7 +113,7 @@ function Overview() {
     <>
       <div className="sa-line">
         <h2>Overview</h2>
-        <Link className="sa-link" to="/admin/accounts">
+        <Link className="sa-button sa-primary" to="/admin/accounts">
           Manage accounts <Icon name="arrow" />
         </Link>
       </div>
@@ -107,45 +121,55 @@ function Overview() {
       {data && !query.error && (
         <>
           <div className="sa-stats">
-            <section className="sa-panel">
-              <h3>
-                <Icon name="accounts" />
-                Accounts
-              </h3>
-              <strong>{data.accounts}</strong>
-              <Link to="/admin/accounts?tests=1">
-                {data.tests} test {data.tests === 1 ? 'account' : 'accounts'}{' '}
-                <Icon name="arrow" />
-              </Link>
+            <section>
+              <img src={keyArt} alt="" />
+              <div>
+                <h3>Accounts</h3>
+                <strong>{data.accounts}</strong>
+                <Link to="/admin/accounts?tests=1">
+                  {data.tests} test {data.tests === 1 ? 'account' : 'accounts'}
+                  <Icon name="arrow" />
+                </Link>
+              </div>
             </section>
-            <section className="sa-panel">
-              <h3>
-                <Icon name="student" />
-                Students
-              </h3>
-              <strong>{data.students}</strong>
-              <p>School accounts</p>
+            <section>
+              <img src={books} alt="" />
+              <div>
+                <h3>Students</h3>
+                <strong>{data.students}</strong>
+                <p>School accounts</p>
+              </div>
             </section>
-            <section className="sa-panel">
-              <h3>
-                <Icon name="teacher" />
-                Quest Masters
-              </h3>
-              <strong>{data.teachers}</strong>
-              <p>School accounts</p>
+            <section>
+              <img src={hat} alt="" />
+              <div>
+                <h3>Quest Masters</h3>
+                <strong>{data.teachers}</strong>
+                <p>School accounts</p>
+              </div>
             </section>
           </div>
-          <div className="sa-panel sa-totals">
+          <div className="sa-totals">
             <span>
               <Icon name="shield" />
               {data.admins} Super Admin{data.admins === 1 ? '' : 's'}
             </span>
             <Link to="/admin/campaigns">
-              {data.campaigns} campaigns · {data.chapters} chapters ·{' '}
-              {data.quests} quests <Icon name="arrow" />
+              <span>
+                <Icon name="campaigns" />
+                {data.campaigns} campaign{data.campaigns === 1 ? '' : 's'}
+              </span>
+              <span>
+                <Icon name="book" />
+                {data.chapters} chapter{data.chapters === 1 ? '' : 's'}
+              </span>
+              <span>
+                <Icon name="flag" />
+                {data.quests} quest{data.quests === 1 ? '' : 's'}
+              </span>
             </Link>
           </div>
-          <section className="sa-panel">
+          <section>
             <div className="sa-line">
               <h3>Recent admin activity</h3>
               <Link className="sa-link" to="/admin/audit">
@@ -176,14 +200,19 @@ export function AdminPage() {
   if (!session) return <Navigate to="/login" replace />
   return (
     <div className="sa">
+      <SkyLandscape />
       <div className="sa-wrap">
         <header className="sa-header">
-          <div>
-            <Link className="sa-brand" to="/">
-              <img src="/landing/crest.webp" alt="" />
-              Sci-Q
-            </Link>
-            <h1>Superadmin dashboard</h1>
+          <Link className="sa-brand" to="/" aria-label="Sci-Q home">
+            <img
+              src="/landing/crest.webp"
+              alt="Sci-Q"
+              width="820"
+              height="547"
+            />
+          </Link>
+          <div className="sa-identity">
+            <h1>Super Admin</h1>
             <p>{session.user.email}</p>
           </div>
           <div className="sa-actions">
@@ -207,21 +236,21 @@ export function AdminPage() {
             </button>
           </div>
         </header>
-        <div className="sa-layout">
+        <div className="sa-paper">
           <nav aria-label="Superadmin">
             {sections.map(([key, label]) => (
-              <NavLink
+              <Link
                 key={key}
-                end
+                aria-current={section === key ? 'page' : undefined}
                 to={key === 'overview' ? '/admin' : '/admin/' + key}
               >
                 <Icon name={key} />
                 {label}
-              </NavLink>
+              </Link>
             ))}
             <Link to="/class">
               <Icon name="teacher" />
-              Teaching tools
+              Teaching tools <Icon name="outward" />
             </Link>
           </nav>
           <main id="main" key={session.user.id}>

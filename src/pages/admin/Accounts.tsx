@@ -68,7 +68,9 @@ function CreateTestAccount({ created }: { created: () => void }) {
         }
       }}
     >
-      <summary>Create test account</summary>
+      <summary>
+        <Icon name="flask" /> Create test account
+      </summary>
       {issued ? (
         <div className="sa-form">
           <p role="status">
@@ -244,7 +246,7 @@ export function Accounts() {
     }
   }
   return (
-    <section className="sa-panel sa-stack">
+    <section className="sa-stack">
       <h2>Accounts</h2>
       <CreateTestAccount created={created} />
       <form
@@ -265,7 +267,7 @@ export function Accounts() {
             onChange={(e) => setTerm(e.target.value)}
           />
         </label>
-        <button type="submit">
+        <button type="submit" className="sa-primary">
           <Icon name="search" />
           Search
         </button>
@@ -336,7 +338,7 @@ export function Accounts() {
                       disabled={busy}
                       onClick={() => void change(account)}
                     >
-                      Delete test
+                      <Icon name="trash" /> Delete test
                     </button>
                   )}
                 </div>
