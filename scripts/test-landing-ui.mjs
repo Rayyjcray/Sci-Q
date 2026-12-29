@@ -157,7 +157,6 @@ test('landing page works on a phone and desktop', async (t) => {
         return {
           top: band.top,
           bottom: band.bottom,
-          width: band.width,
           gradeBottom: hero.querySelector('strong').getBoundingClientRect()
             .bottom,
           heroBottom: hero.getBoundingClientRect().bottom,
@@ -165,41 +164,39 @@ test('landing page works on a phone and desktop', async (t) => {
       })
       expect(bounds.top).toBeCloseTo(bounds.gradeBottom, 1)
       expect(bounds.bottom).toBeLessThan(bounds.heroBottom)
-      const image = breeze.locator('img')
-      await expect(image).toHaveCount(1)
-      await image.evaluate((el) => el.decode())
-      expect(
-        await breeze.evaluate(
-          (el) => el.getAnimations({ subtree: true }).length,
-        ),
-      ).toBe(1)
-      const path = await breeze.evaluate((el) => {
-        const [wind] = el.getAnimations({ subtree: true })
-        const { duration, delay } = wind.effect.getTiming()
-        const band = el.getBoundingClientRect()
-        const art = el.querySelector('img')
-        wind.pause()
-        return [0, 0.25, 0.5, 0.75, 0.99999, 1].map((progress) => {
-          wind.currentTime = delay + duration * (1 + progress)
-          const rect = art.getBoundingClientRect()
-          return {
-            x: rect.left - band.left,
-            y: rect.top - band.top,
-            width: rect.width,
-            height: rect.height,
-          }
+      const gusts = breeze.locator('svg')
+      await expect(gusts).toHaveCount(2)
+      for (const gust of await gusts.all()) {
+        // Seek the rendered strokes and leaf together, independent of frame rate.
+        const frames = await gust.evaluate((svg) => {
+          const crest = svg.querySelector('.windCrest')
+          const leaf = svg.querySelector('image')
+          const [draw] = crest.getAnimations()
+          const { duration, delay } = draw.effect.getTiming()
+          const animations = svg.getAnimations({ subtree: true })
+          for (const animation of animations) animation.pause()
+          return [0, 0.1, 0.25, 0.4, 0.7, 1.1].map((phase) => {
+            for (const animation of animations) {
+              animation.currentTime = delay + duration * (1 + phase)
+            }
+            const style = getComputedStyle(crest)
+            return {
+              opacity: Number(style.opacity),
+              offset: parseFloat(style.strokeDashoffset),
+              x: leaf.getBoundingClientRect().x,
+            }
+          })
         })
-      })
-      const [start, high, middle, low, end, restart] = path
-      expect(start.x).toBeGreaterThanOrEqual(bounds.width)
-      expect(end.x + end.width).toBeLessThanOrEqual(0)
-      expect(restart).toEqual(start)
-      expect(high.y).toBeLessThan(middle.y)
-      expect(low.y).toBeGreaterThan(middle.y)
-      for (const [i, frame] of path.slice(1, -1).entries()) {
-        expect(frame.x).toBeLessThan(path[i].x)
-        expect(frame.width).toBeCloseTo(start.width)
-        expect(frame.height).toBeCloseTo(start.height)
+        const [start, early, curl, late, faded, repeat] = frames
+        expect(start.opacity).toBe(0)
+        expect(curl.opacity).toBe(1)
+        expect(faded.opacity).toBe(0)
+        // The trail draws progressively while the leaf travels west.
+        expect(early.offset).toBeGreaterThan(curl.offset)
+        expect(curl.offset).toBeGreaterThan(late.offset)
+        expect(early.x).toBeGreaterThan(curl.x)
+        expect(curl.x).toBeGreaterThan(late.x)
+        expect(repeat).toEqual(early)
       }
       await page.close()
     })
