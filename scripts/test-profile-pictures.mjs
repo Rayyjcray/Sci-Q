@@ -227,6 +227,18 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
       ctx.fillRect(400, 0, 400, 400)
       return canvas.toDataURL().split(',')[1]
     })
+    async function savePicture() {
+      // Chromium can defer canvas.toBlob beyond the default UI assertion timeout.
+      // Start checking the save result once the cropped PNG reaches the upload.
+      await Promise.all([
+        page.waitForRequest(
+          (request) =>
+            request.method() === 'POST' &&
+            request.url().includes('/storage/v1/object/profile-pictures/'),
+        ),
+        page.getByRole('button', { name: 'Save picture', exact: true }).click(),
+      ])
+    }
     const choose = () =>
       page.locator('input[type=file]').setInputFiles({
         name: 'two-colors.png',
@@ -242,9 +254,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
         ...canvas.getContext('2d').getImageData(128, 128, 1, 1).data,
       ])
     assert.deepEqual(pixel, [0, 0, 255, 255])
-    await page
-      .getByRole('button', { name: 'Save picture', exact: true })
-      .click()
+    await savePicture()
     await expect(page.getByRole('status')).toHaveText('Profile picture saved.')
     assert.equal(files.size, 1)
     const savedPath = path
@@ -285,9 +295,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     assert.equal(path, savedPath)
     failSave = true
     await choose()
-    await page
-      .getByRole('button', { name: 'Save picture', exact: true })
-      .click()
+    await savePicture()
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
       'Unable to save',
     )
@@ -298,9 +306,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     )
     assert.equal(path, savedPath)
     failSave = false
-    await page
-      .getByRole('button', { name: 'Save picture', exact: true })
-      .click()
+    await savePicture()
     await expect(page.getByRole('dialog')).not.toBeVisible()
     assert.notEqual(path, savedPath)
     assert.equal(files.size, 1, 'Replaced file must be removed')
