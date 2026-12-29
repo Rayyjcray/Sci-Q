@@ -54,7 +54,8 @@ form's Student and Quest Master buttons do not assign privileges.
 ## Test without a mailbox
 
 1. Open **Accounts → Create test account** and enter a display name and a
-   unique address such as `alex@sciq.test`. The part before the @ starts
+   unique username such as `alex`. The form adds the fixed `@sciq.test`
+   suffix to create `alex@sciq.test`. The username starts
    with a letter or digit and allows letters, digits, dots, dashes and
    underscores up to 40 characters.
 2. Select **Student** or **Quest Master**. Generate a password or enter one

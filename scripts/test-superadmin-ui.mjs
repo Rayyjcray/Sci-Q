@@ -243,22 +243,32 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     'background-color',
     'rgb(182, 213, 154)',
   )
+  const username = field('Test email')
+  const suffix = page.locator('#test-email-suffix')
+  await expect(username).toHaveValue('')
+  await expect(username).toHaveAccessibleDescription('@sciq.test')
+  await expect(suffix).toHaveText('@sciq.test')
+  await expect(suffix).not.toHaveAttribute('contenteditable', 'true')
+  await field('Display name').fill('Test Explorer')
+  await username.fill('alex@sciq.test')
+  await expect(username).toHaveValue('alex')
   await screenshot('Sci-Q-admin-accounts')
   await page.setViewportSize({ width: 390, height: 844 })
   await screenshot('Sci-Q-admin-mobile')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   )
-  await field('Display name').fill('Test Explorer')
-  await field('Test email').fill('alex@gmail.com')
+  await username.clear()
+  await expect(suffix).toBeVisible()
+  await username.fill('alex@gmail.com')
   await button('Generate password').click()
   const password = await field('Test password').inputValue()
   expect(password.length).toBeGreaterThanOrEqual(12)
   await button('Hide password').click()
   await button('Create account').click()
-  await expect(page.getByText(/Use a reserved address like/)).toBeVisible()
+  await expect(page.getByText(/Enter only the username/)).toBeVisible()
   expect(issued).toBeUndefined()
-  await field('Test email').fill('alex@sciq.test')
+  await username.fill('Alex')
   await button('Create account').click()
   await expect(page.getByText(/is ready/)).toBeVisible()
   expect(issued).toEqual({
@@ -270,6 +280,8 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await button('Show password').click()
   await expect(field('Issued password')).toHaveValue(password)
   await button('Done').click()
+  await expect(username).toHaveValue('')
+  await expect(suffix).toHaveText('@sciq.test')
   await expect(field('Test password')).toHaveValue('')
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     password,

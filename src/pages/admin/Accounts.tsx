@@ -13,6 +13,8 @@ import {
 } from './adminApi'
 import { Icon, Pager, QueryState } from './Controls'
 
+const TEST_EMAIL_SUFFIX = '@sciq.test'
+
 function CreateTestAccount({ created }: { created: () => void }) {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
@@ -28,9 +30,12 @@ function CreateTestAccount({ created }: { created: () => void }) {
     event.preventDefault()
     if (busy) return
     const data = new FormData(event.currentTarget)
-    const email = String(data.get('email')).trim().toLowerCase()
+    const username = String(data.get('username')).trim().toLowerCase()
+    const email = username + TEST_EMAIL_SUFFIX
     if (!isTestEmail(email))
-      return setError('Use a reserved address like alex@sciq.test.')
+      return setError(
+        'Enter only the username (1–40 characters). Start with a letter or number. Dots, underscores and hyphens are allowed.',
+      )
     setBusy(true)
     setError('')
     try {
@@ -98,8 +103,9 @@ function CreateTestAccount({ created }: { created: () => void }) {
         <form onSubmit={submit} autoComplete="off">
           <fieldset className="sa-form" disabled={busy}>
             <p>
-              Use a reserved <strong>@sciq.test</strong> address. Testers can
-              sign in immediately without an email inbox.
+              Enter a username. We add <strong>{TEST_EMAIL_SUFFIX}</strong>{' '}
+              automatically. Testers can sign in immediately without an email
+              inbox.
             </p>
             <div className="sa-fields">
               <label>
@@ -112,15 +118,29 @@ function CreateTestAccount({ created }: { created: () => void }) {
                   placeholder="Alex Rivera"
                 />
               </label>
-              <label>
-                Test email
-                <input
-                  required
-                  type="email"
-                  name="email"
-                  placeholder="alex@sciq.test"
-                />
-              </label>
+              <div className="sa-test-email">
+                <label htmlFor="test-username">Test email</label>
+                <div className="sa-address">
+                  <input
+                    id="test-username"
+                    required
+                    name="username"
+                    placeholder="alex"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    aria-describedby="test-email-suffix"
+                    onChange={(event) => {
+                      const input = event.currentTarget
+                      if (isTestEmail(input.value)) {
+                        input.value = input.value
+                          .trim()
+                          .slice(0, -TEST_EMAIL_SUFFIX.length)
+                      }
+                    }}
+                  />
+                  <span id="test-email-suffix">{TEST_EMAIL_SUFFIX}</span>
+                </div>
+              </div>
               <label>
                 Test role
                 <select name="role">

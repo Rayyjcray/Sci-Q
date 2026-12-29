@@ -108,11 +108,13 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.sa :focus-visible {
+.sa :focus-visible,
+.sa-address:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.sa :where(button, input:not([type='checkbox']), select, .sa-theme) {
+.sa
+  :where(button, input:not([type='checkbox']), select, .sa-theme, .sa-address) {
   background: var(--card);
   border: 1px solid var(--edge);
   border-radius: 10px;
@@ -133,7 +135,7 @@
   color: var(--sub);
   opacity: 0.75;
 }
-.sa :is(label input, label select) {
+.sa :is(label input, label select, .sa-address) {
   margin-top: 6px;
 }
 .sa label {
@@ -336,6 +338,31 @@
   display: grid;
   grid-template-columns: 1fr 1.25fr 1fr;
   gap: 12px;
+}
+.sa-test-email {
+  min-width: 0;
+  font-size: 0.94rem;
+}
+.sa .sa-address {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.sa .sa-address input {
+  min-height: 40px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+.sa-address span {
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  border-left: 1px solid var(--edge);
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 800;
+  white-space: nowrap;
 }
 .sa .sa-tag {
   background: var(--tint);
