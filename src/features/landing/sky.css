@@ -1,0 +1,59 @@
+.skyClouds {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skyClouds::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -10%;
+  width: 250%;
+  height: 105%;
+  /* Two identical tiles let the sky loop after one tile passes. */
+  background: url('/landing/clouds.svg') left top / 50% 100% repeat-x;
+}
+
+@media (max-width: 700px) {
+  .skyClouds::before {
+    left: -23%;
+    width: 330%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skyClouds::before {
+    animation: clouds-west calc(180s / 1.15) linear infinite;
+  }
+}
+@keyframes clouds-west {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.skyControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff2ce;
+}
+.skyControls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.skyControls button:hover {
+  background: #ffffff24;
+}
+.skyControls svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
