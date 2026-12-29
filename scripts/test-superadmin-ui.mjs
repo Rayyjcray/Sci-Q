@@ -81,7 +81,13 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
       access_token:
         encode({ alg: 'HS256', typ: 'JWT' }) +
         '.' +
-        encode({ sub: current.id, role: 'authenticated', exp }) +
+        encode({
+          sub: current.id,
+          email: current.email,
+          role: 'authenticated',
+          app_metadata: { sciq_test: current.test },
+          exp,
+        }) +
         '.test',
       token_type: 'bearer',
       expires_in: 3600,
@@ -92,7 +98,8 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
         email: current.email,
         aud: 'authenticated',
         role: 'authenticated',
-        app_metadata: { provider: 'email', sciq_test: current.test },
+        // The custom hook can set claims absent from the user object.
+        app_metadata: { provider: 'email' },
         user_metadata: { display_name: current.name },
         created_at: new Date().toISOString(),
       },
@@ -109,6 +116,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
       if (current.test) expect(args.password).toBe(issued.password)
       return reply(session())
     }
+    if (rpc === 'user') return reply(session().user)
     if (rpc === 'logout') return reply({})
     if (rpc === 'profiles') return reply({ avatar_url: null })
     if (rpc === 'game_dashboard')
@@ -219,7 +227,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     }
   }
   const login = async (email, password) => {
-    await field('School email').fill(email)
+    await field('School email or test email').fill(email)
     await field('Password').fill(password)
     await button('Log in').click()
   }
@@ -319,6 +327,8 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await page.goto(base + 'login?next=/admin')
   const count = adminCalls
   await login(issued.email, password)
+  await expect(page.getByText('Choose your character')).toBeVisible()
+  await page.reload()
   await expect(page.getByText('Choose your character')).toBeVisible()
   await page.goto(base + 'admin/accounts')
   await expect(page).toHaveURL(/dashboard$/)

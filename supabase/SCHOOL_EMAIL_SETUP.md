@@ -8,8 +8,10 @@ the security boundary.
 
 To enforce the same policy in Supabase, including requests made outside the app:
 
-1. Run `migration/20261031000000_school_email_auth_hooks.sql` in your project's
-   Supabase SQL Editor. It can run independently of the older profile migrations.
+1. For a new project, apply the SQL migrations in filename order. On a project
+   with Super Admin installed, apply [the test login migration](migration/20261105000000_test_account_login.sql)
+   last. The original 20261031 hooks file restores school-only login if rerun.
+   See [the test account check](SUPERADMIN_SETUP.md#check-an-existing-test-account).
 2. Under **Authentication > Hooks**, enable these Postgres hooks:
    - **Before User Created**: `public.school_email_before_user_created`
    - **Custom Access Token**: `public.school_email_access_token`

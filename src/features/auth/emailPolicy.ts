@@ -1,6 +1,8 @@
 export const SCHOOL_DOMAIN = 'aup.edu.ph'
 export const SCHOOL_EMAIL_REQUIRED =
   'Only AUP school accounts (@aup.edu.ph) can access Sci-Q. Please use your school email.'
+export const TEST_ACCOUNT_UNVERIFIED =
+  'This test account could not be verified. Ask a Super Admin to check the account and the Supabase access token hook.'
 
 export function isSchoolEmail(email: string | null | undefined): boolean {
   return /^[^\s@]+@aup\.edu\.ph$/i.test(email?.trim() ?? '')
@@ -24,5 +26,7 @@ export function isTestEmail(email: string | null | undefined): boolean {
 }
 
 export function signInEmailError(email: string) {
-  return isTestEmail(email) ? '' : emailError(email)
+  return isTestEmail(email) || isSchoolEmail(email)
+    ? ''
+    : 'Use your @aup.edu.ph school email or an issued @sciq.test address.'
 }

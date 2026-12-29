@@ -23,6 +23,17 @@ test('login and signup use the quest scenery and preserve school access', async 
   await page.route(api + '/**', async (route) => {
     const request = route.request()
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204 })
+    if (request.url().includes('/auth/v1/token')) {
+      const { email } = request.postDataJSON()
+      expect(email).toBe('test@sciq.test')
+      return route.fulfill({
+        status: 403,
+        json: {
+          message:
+            'Only AUP school accounts (@aup.edu.ph) can access Sci-Q. Please use your school email.',
+        },
+      })
+    }
     if (!request.url().includes('/auth/v1/signup')) return route.abort()
     const { email, data } = request.postDataJSON()
     submissions.push({ email, data })
@@ -62,12 +73,19 @@ test('login and signup use the quest scenery and preserve school access', async 
   await expect(page.getByText('Reset your password')).toBeVisible()
   await button('Got it').click()
 
-  await field('School email').fill('test@example.org')
+  await field('School email or test email').fill('test@example.org')
   await field('Password').fill('Test-user-1')
   await button('Show password').click()
   await expect(field('Password')).toHaveAttribute('type', 'text')
   await button('Log in').click()
-  await expect(page.getByText(/Only AUP school accounts/)).toBeVisible()
+  await expect(page.locator('#school-email-error')).toContainText(
+    'issued @sciq.test',
+  )
+  await field('School email or test email').fill('test@sciq.test')
+  await button('Log in').click()
+  await expect(
+    page.getByText(/check the account and the Supabase access token hook/),
+  ).toBeVisible()
   await button('Create account').click()
   await expect(field('Password')).toHaveAttribute('type', 'password')
   await expect(button('Join Class')).toBeInViewport({ ratio: 1 })
@@ -79,6 +97,10 @@ test('login and signup use the quest scenery and preserve school access', async 
   ).toBeVisible()
   await field('Full name').fill('Test Student')
   await field('Enrollment code').fill('sci-7a')
+  await field('School email').fill('test@sciq.test')
+  await button('Join Class').click()
+  await expect(page.getByText(/Only AUP school accounts/)).toBeVisible()
+  expect(submissions).toHaveLength(0)
   await field('School email').fill('student@aup.edu.ph')
   await button('Join Class').click()
   await expect(page.getByText(/Account created/)).toBeVisible()

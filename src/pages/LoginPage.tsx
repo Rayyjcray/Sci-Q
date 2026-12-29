@@ -5,7 +5,10 @@ import { SkyClouds, SkyControls } from '../features/landing/Sky'
 import {
   emailError,
   isSchoolEmail,
+  isTestEmail,
+  SCHOOL_EMAIL_REQUIRED,
   signInEmailError,
+  TEST_ACCOUNT_UNVERIFIED,
 } from '../features/auth/emailPolicy'
 import {
   signInWithGoogle,
@@ -57,8 +60,8 @@ export function LoginPage() {
   const [notice, setNotice] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const student = role === 'student'
-  const validateEmail =
-    signup || !isSupabaseConfigured() ? emailError : signInEmailError
+  const passwordLogin = !signup && isSupabaseConfigured()
+  const validateEmail = passwordLogin ? signInEmailError : emailError
   const score = strength(password)
 
   if (isSupabaseConfigured() && loading) {
@@ -204,8 +207,15 @@ export function LoginPage() {
       // The authenticated render above waits for the server profile and routes
       // using its role, rather than the role selected on the login form.
     } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Authentication failed.'
       setErrors({
-        form: error instanceof Error ? error.message : 'Authentication failed.',
+        form:
+          passwordLogin &&
+          isTestEmail(email) &&
+          message.includes(SCHOOL_EMAIL_REQUIRED)
+            ? TEST_ACCOUNT_UNVERIFIED
+            : message,
       })
     } finally {
       setBusy(false)
@@ -334,27 +344,36 @@ export function LoginPage() {
             </div>
           )}
           <div>
-            <label htmlFor="e">School email</label>
+            <label htmlFor="e">
+              {passwordLogin ? 'School email or test email' : 'School email'}
+            </label>
             <input
               id="e"
               name="e"
               type="email"
               autoComplete="email"
               placeholder={
-                signup || !isSupabaseConfigured()
-                  ? 'name@aup.edu.ph'
-                  : 'School email or issued @sciq.test address'
+                passwordLogin
+                  ? 'name@aup.edu.ph or name@sciq.test'
+                  : 'name@aup.edu.ph'
               }
               aria-describedby="school-email-hint school-email-error"
               aria-invalid={Boolean(errors.e)}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                setEmail(value)
+                // Clear a corrected error before blur can move the submit button
+                // between pointer down and click.
+                if (errors.e || errors.form)
+                  setErrors({ ...errors, e: validateEmail(value), form: '' })
+              }}
               onBlur={(event) => blurField('e', event.target.value)}
             />
             <span className="sr-only" id="school-email-hint">
-              {signup || !isSupabaseConfigured()
-                ? 'Use your @aup.edu.ph school account.'
-                : 'Use your school email or an issued @sciq.test account.'}
+              {passwordLogin
+                ? 'Use your school email or an issued @sciq.test account.'
+                : 'Use your @aup.edu.ph school account.'}
             </span>
             <p className="er" id="school-email-error" role="alert">
               {errors.e}

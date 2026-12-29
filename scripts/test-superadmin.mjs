@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
@@ -241,6 +242,66 @@ test('superadmin permissions, confirmed test accounts, hooks, roles, rankings, p
       name: 'Sam',
       role: 'quest_master',
     })
+    // Reproduce the reported error when the old hook has been reinstalled
+    // after a test account was issued, then upgrade without recreating users.
+    const migration = (file) =>
+      readFileSync(
+        new URL('../supabase/migration/' + file, import.meta.url),
+        'utf8',
+      )
+    await db.exec(migration('20261031000000_school_email_auth_hooks.sql'))
+    assert.match(
+      (await token(alex, 'alex@sciq.test')).error.message,
+      /Only AUP school accounts/,
+    )
+    await db.exec(migration('20261105000000_test_account_login.sql'))
+    await db.exec('SET ROLE supabase_auth_admin')
+    for (const [id, email] of [
+      [alex, 'alex@sciq.test'],
+      [sam, 'sam@sciq.test'],
+    ]) {
+      for (const method of ['password', 'token_refresh']) {
+        const claims = {
+          sub: id,
+          email,
+          role: 'authenticated',
+          app_metadata: { provider: 'email' },
+        }
+        const result = await rpc('school_email_access_token', {
+          user_id: id,
+          authentication_method: method,
+          claims,
+        })
+        assert.deepEqual(result.claims, {
+          ...claims,
+          app_metadata: { provider: 'email', sciq_test: true },
+        })
+      }
+    }
+    const checkHook = (claims) =>
+      rpc('school_email_access_token', { user_id: alex, claims })
+    assert.equal(
+      (await checkHook({ email: 'alex@sciq.test' })).claims.app_metadata
+        .sciq_test,
+      true,
+    )
+    assert.equal(
+      (await checkHook({ sub: sam, email: 'alex@sciq.test' })).error.http_code,
+      403,
+    )
+    assert.equal(
+      (await checkHook({ email: 'alex@gmail.com' })).error.http_code,
+      403,
+    )
+    await db.exec('RESET ROLE')
+    await db.query("UPDATE auth.users SET raw_app_meta_data='{}' WHERE id=$1", [
+      alex,
+    ])
+    assert.equal((await token(alex, 'alex@sciq.test')).error.http_code, 403)
+    await db.query('UPDATE auth.users SET raw_app_meta_data=$1 WHERE id=$2', [
+      { sciq_test: true },
+      alex,
+    ])
     await db.exec('SET ROLE supabase_auth_admin')
     assert.equal(
       (

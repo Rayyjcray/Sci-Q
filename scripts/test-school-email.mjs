@@ -43,7 +43,7 @@ test('password services reject personal accounts before any SDK request', async 
     '../../../lib/supabase': { supabase: { auth } },
     '../emailPolicy': emailPolicy,
   }, { window: { location: { origin: 'https://sciq.example' } } })
-  assert.throws(() => service.signInWithPassword('personal@gmail.com', 'secret'), /Only AUP school accounts/)
+  assert.throws(() => service.signInWithPassword('personal@gmail.com', 'secret'), /issued @sciq\.test/)
   assert.throws(() => service.signUpWithPassword({ displayName: 'Test', email: 'personal@gmail.com', password: 'secret' }), /Only AUP school accounts/)
   assert.throws(() => service.signUpWithPassword({ displayName: 'Test', email: 'qa@sciq.test', password: 'secret' }), /Only AUP school accounts/)
   assert.equal(requests.length, 0)
@@ -64,7 +64,12 @@ test('rejects a restored personal session and keeps its error visible after sign
   const timers = []
   let listener
   let signedOut = 0
+  const claims = { sub: 'tester', email: 'qa@sciq.test', app_metadata: { sciq_test: true } }
   const auth = {
+    getClaims: async token => {
+      if (token === 'invalid') throw new Error('Token verification failed')
+      return { data: { claims } }
+    },
     getSession: async () => ({ data: { session: { user: { email: 'personal@gmail.com' } } } }),
     onAuthStateChange: callback => { listener = callback; return { data: { subscription: { unsubscribe() {} } } } },
     signOut: async () => { signedOut++; return { error: null } },
@@ -100,8 +105,26 @@ test('rejects a restored personal session and keeps its error visible after sign
   const testSession = { user: { email: 'qa@sciq.test', app_metadata: { sciq_test: true } } }
   listener('SIGNED_IN', testSession)
   assert.equal(states[0], testSession)
+  const partial = { access_token: 'valid', user: { id: 'tester', email: 'qa@sciq.test' } }
+  listener('SIGNED_IN', partial)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(states[0], partial)
+  for (const invalid of [
+    { ...partial, user: { id: 'other', email: 'qa@sciq.test' } },
+    { ...partial, user: { id: 'tester', email: 'other@sciq.test' } },
+    { ...partial, access_token: 'invalid' },
+  ]) {
+    listener('SIGNED_IN', invalid)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(states[0], null)
+    assert.equal(states[2], emailPolicy.TEST_ACCOUNT_UNVERIFIED)
+  }
+  listener('TOKEN_REFRESHED', partial)
   const schoolSession = { user: { email: 'student@aup.edu.ph' } }
   listener('SIGNED_IN', schoolSession)
+  for (const timer of timers.slice(1)) timer()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(signedOut, 1, 'A stale rejection cannot sign out the next account')
   assert.equal(states[0], schoolSession)
   assert.equal(states[2], null)
   cleanup()

@@ -8,11 +8,12 @@ form's Student and Quest Master buttons do not assign privileges.
 
 1. In a testing project, apply the missing SQL files from [migration](migration)
    in filename order using the Supabase SQL Editor. If the game dashboard and
-   profile pictures are already installed, apply only
-   [20261104000000_superadmin.sql](migration/20261104000000_superadmin.sql).
-   This updates the dashboard role response, the access token hook and the
-   existing role assignment function. Keep any project-specific hook rules
-   when integrating these changes.
+   profile pictures are already installed, apply
+   [20261104000000_superadmin.sql](migration/20261104000000_superadmin.sql)
+   then [20261105000000_test_account_login.sql](migration/20261105000000_test_account_login.sql).
+   If Super Admin is already installed, run only the second file. It replaces
+   the token hook without recreating accounts. Preserve any project-specific
+   hook rules when integrating the changes.
 2. Keep email confirmation on for public signups. Enable both
    [school account hooks](SCHOOL_EMAIL_SETUP.md) under Authentication → Hooks.
    **Before User Created** still accepts only school signups.
@@ -23,7 +24,7 @@ form's Student and Quest Master buttons do not assign privileges.
    Replace the project reference with the intended testing project.
 
    ```sh
-   supabase functions deploy create-test-account --project-ref YOUR_PROJECT_REF --no-verify-jwt
+   npx supabase functions deploy create-test-account --remote=YOUR_PROJECT_REF --no-verify-jwt --use-api
    ```
 
    The handler passes the caller's bearer token to PostgREST for JWT verification
@@ -63,7 +64,7 @@ form's Student and Quest Master buttons do not assign privileges.
    Save the password securely before dismissing the result. The dashboard
    cannot retrieve it later. These accounts have no inbox for password resets.
 3. Open a private browser window. On the regular login form, use the
-   **School email** field and the issued password. No Google account or
+   **School email or test email** field and the issued password. No Google account or
    confirmation email is needed. New students choose a character and can join
    a published chapter with a code. Quest Masters need an owned or assigned
    campaign to see chapters, just like other teachers.
@@ -81,6 +82,36 @@ form's Student and Quest Master buttons do not assign privileges.
 Test users have real role permissions in this project. Use test campaigns and
 avoid real student data. The account total includes tests. School Student and
 Quest Master counts and other players' leaderboard results exclude test users.
+
+## Check an existing test account
+
+If the login form shows the school-only error for an issued test account,
+check that the app and SQL Editor use the same project. Leave both hooks
+enabled and apply [the test login migration](migration/20261105000000_test_account_login.sql)
+last. An enabled hook can still point to the original school-only function
+body. This update needs no Edge Function redeployment.
+
+Replace `test@sciq.test` with the issued address in the SQL Editor and run
+the following read-only check. It simulates the token hook without a
+password, creating a session or exposing a token.
+
+```sql
+select exists (
+  select from private.test_accounts t
+  where t.email = 'test@sciq.test'
+    and public.school_email_access_token(jsonb_build_object(
+      'user_id', t.id, 'authentication_method', 'password',
+      'claims', jsonb_build_object('sub', t.id, 'email', t.email)
+    )) #> '{claims,app_metadata,sciq_test}' = 'true'::jsonb
+) as test_login_ready;
+```
+
+A true result means this hook recognizes the account. Try the complete
+email and password in a private window. A false result means the hook
+or account needs attention. Check **Accounts → Test accounts only** and
+the confirmed email in **Authentication → Users**. Only use accounts issued
+by the Super Admin dashboard. Public signup and Google still require AUP
+credentials.
 
 ## Local verification
 
