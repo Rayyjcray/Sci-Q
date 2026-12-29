@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PixelIcon } from '../components/pixel/sprites'
 import { Explorer, VillageExplorer } from '../features/landing/Explorer'
 import { BattleDemo } from '../features/landing/BattleDemo'
+import breeze from '../features/landing/art/breeze.svg'
 import { ACCESSORIES, homeFor, type GlyphName } from '../features/game/content'
 import { useGame } from '../features/game/useGame'
 import { useAuth } from '../features/auth/hooks/useAuth'
@@ -457,9 +458,7 @@ export function LandingPage() {
         </div>
         <strong>Made for Grades 7 to 10 at AUP High School Academy.</strong>
         <div className="canopyBreeze" aria-hidden="true">
-          <span />
-          <span />
-          <span />
+          <img src={breeze} alt="" draggable={false} />
         </div>
       </section>
       <section id="try" aria-label="Practice battle">

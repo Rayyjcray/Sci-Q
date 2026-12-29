@@ -6,9 +6,18 @@
       <stop offset=".63" stop-color="#b9f3ff" stop-opacity=".65"/>
       <stop offset="1" stop-color="#d4faff" stop-opacity="0"/>
     </linearGradient>
+    <g id="leaf" shape-rendering="crispEdges">
+      <path fill="#344722" d="M0 1h4v1h5v1h2v1h1v2h2v1h-3v1H9v1H5V8H3V7H2V5H1V3H0z"/>
+      <path fill="#83b73c" d="M2 3h6v1h2v1h1v2H8v1H5V7H4V6H3V4H2z"/>
+      <path fill="#d3e95d" d="M2 2h2v1h5v1h1v1H6V4H3V3H2z"/>
+      <path fill="#568530" d="M5 5h2v1h3v1H7V6H5z"/>
+    </g>
   </defs>
   <g fill="none" stroke="url(#air)" stroke-width="1.35" stroke-linecap="round">
     <path d="M3 19C21 26 44 25 58 17C74 8 57 -1 53 10S76 29 137 11"/>
     <path d="M14 14Q29 19 45 16M74 25Q91 26 110 21" stroke-width=".9"/>
   </g>
+  <!-- Fixed placements from the original wind-and-leaves illustration. -->
+  <use href="#leaf" transform="matrix(.9569 .2894 -.2875 .9505 2.2523 6.8066)"/>
+  <use href="#leaf" transform="matrix(.7453 -.2908 .2328 .5967 86.5057 8.4755)" style="filter:hue-rotate(-24deg)"/>
 </svg>
