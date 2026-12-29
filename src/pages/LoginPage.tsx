@@ -6,6 +6,7 @@ import {
   emailError,
   isSchoolEmail,
   isTestEmail,
+  publicAuthMessage,
   SCHOOL_EMAIL_REQUIRED,
   signInEmailError,
   TEST_ACCOUNT_UNVERIFIED,
@@ -59,6 +60,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const formError = errors.form || authError
   const student = role === 'student'
   const passwordLogin = !signup && isSupabaseConfigured()
   const validateEmail = passwordLogin ? signInEmailError : emailError
@@ -81,7 +83,7 @@ export function LoginPage() {
       return (
         <main className="auth gap" id="main">
           <h1>Unable to load your game</h1>
-          <p role="alert">{backendError}</p>
+          <p role="alert">{publicAuthMessage(backendError)}</p>
           <button className="btn pri" type="button" onClick={retryBackend}>
             Try again
           </button>
@@ -344,19 +346,13 @@ export function LoginPage() {
             </div>
           )}
           <div>
-            <label htmlFor="e">
-              {passwordLogin ? 'School email or test email' : 'School email'}
-            </label>
+            <label htmlFor="e">School email</label>
             <input
               id="e"
               name="e"
               type="email"
               autoComplete="email"
-              placeholder={
-                passwordLogin
-                  ? 'name@aup.edu.ph or name@sciq.test'
-                  : 'name@aup.edu.ph'
-              }
+              placeholder="name@aup.edu.ph"
               aria-describedby="school-email-hint school-email-error"
               aria-invalid={Boolean(errors.e)}
               value={email}
@@ -371,9 +367,7 @@ export function LoginPage() {
               onBlur={(event) => blurField('e', event.target.value)}
             />
             <span className="sr-only" id="school-email-hint">
-              {passwordLogin
-                ? 'Use your school email or an issued @sciq.test account.'
-                : 'Use your @aup.edu.ph school account.'}
+              Use your @aup.edu.ph school account.
             </span>
             <p className="er" id="school-email-error" role="alert">
               {errors.e}
@@ -451,9 +445,9 @@ export function LoginPage() {
             </p>
             {caps && <p role="status">Caps Lock is on.</p>}
           </div>
-          {(errors.form || authError) && (
+          {formError && (
             <p className="er" role="alert">
-              {errors.form || authError}
+              {publicAuthMessage(formError)}
             </p>
           )}
           {notice && <p role="status">{notice}</p>}

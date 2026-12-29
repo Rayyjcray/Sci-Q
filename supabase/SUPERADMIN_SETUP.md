@@ -63,8 +63,8 @@ form's Student and Quest Master buttons do not assign privileges.
    with at least 12 characters and at most 72 bytes. Create the account.
    Save the password securely before dismissing the result. The dashboard
    cannot retrieve it later. These accounts have no inbox for password resets.
-3. Open a private browser window. On the regular login form, use the
-   **School email or test email** field and the issued password. No Google account or
+3. Open a private browser window. On the regular login form, enter the full
+   issued address in **School email** and use the issued password. No Google account or
    confirmation email is needed. New students choose a character and can join
    a published chapter with a code. Quest Masters need an owned or assigned
    campaign to see chapters, just like other teachers.

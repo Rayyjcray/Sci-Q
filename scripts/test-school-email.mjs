@@ -14,6 +14,17 @@ test('accepts school accounts with case and surrounding whitespace normalized', 
   assert.equal(requireSchoolEmail(' Teacher@AUP.EDU.PH '), 'teacher@aup.edu.ph')
 })
 
+test('public sign-in errors omit internal account details', () => {
+  for (const message of [
+    'Use your AUP school email or a test account issued by a Super Admin.',
+    'Only AUP school accounts and issued test accounts can sign in.',
+    'Cannot verify player@SCIQ.TEST',
+  ]) {
+    assert.equal(emailPolicy.publicAuthMessage(message), emailPolicy.TEST_ACCOUNT_UNVERIFIED)
+  }
+  assert.equal(emailPolicy.publicAuthMessage('Invalid login credentials'), 'Invalid login credentials')
+})
+
 // Execute the real auth modules with an isolated SDK; tests never contact Supabase.
 function loadModule(filename, dependencies, globals = {}) {
   const source = readFileSync(new URL(filename, import.meta.url), 'utf8')
@@ -43,7 +54,7 @@ test('password services reject personal accounts before any SDK request', async 
     '../../../lib/supabase': { supabase: { auth } },
     '../emailPolicy': emailPolicy,
   }, { window: { location: { origin: 'https://sciq.example' } } })
-  assert.throws(() => service.signInWithPassword('personal@gmail.com', 'secret'), /issued @sciq\.test/)
+  assert.throws(() => service.signInWithPassword('personal@gmail.com', 'secret'), /Only AUP school accounts/)
   assert.throws(() => service.signUpWithPassword({ displayName: 'Test', email: 'personal@gmail.com', password: 'secret' }), /Only AUP school accounts/)
   assert.throws(() => service.signUpWithPassword({ displayName: 'Test', email: 'qa@sciq.test', password: 'secret' }), /Only AUP school accounts/)
   assert.equal(requests.length, 0)

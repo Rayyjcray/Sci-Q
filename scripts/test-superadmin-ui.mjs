@@ -227,7 +227,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     }
   }
   const login = async (email, password) => {
-    await field('School email or test email').fill(email)
+    await field('School email').fill(email)
     await field('Password').fill(password)
     await button('Log in').click()
   }
@@ -244,7 +244,9 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await link('2 test accounts').click()
   await expect(field('Test accounts only')).toBeChecked()
   await expect(page.getByText('2 accounts', { exact: true })).toBeVisible()
-  await field('Test accounts only').uncheck()
+  // The checkbox follows the router's search params after navigation.
+  await field('Test accounts only').click()
+  await expect(field('Test accounts only')).not.toBeChecked()
   await expect(page.getByText('4 accounts', { exact: true })).toBeVisible()
   await page.getByText('Create test account', { exact: true }).click()
   await expect(button('Create account')).toHaveCSS(

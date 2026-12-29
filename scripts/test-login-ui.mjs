@@ -43,6 +43,15 @@ test('login and signup use the quest scenery and preserve school access', async 
   })
   const button = (name) => page.getByRole('button', { name, exact: true })
   const field = (name) => page.getByLabel(name, { exact: true })
+  const checkEmailPrompt = async () => {
+    await expect(field('School email')).toHaveAttribute(
+      'placeholder',
+      'name@aup.edu.ph',
+    )
+    await expect(page.locator('.login-page')).not.toContainText(
+      /sciq\.test|test (?:email|account)/i,
+    )
+  }
   const base = server.resolvedUrls.local[0]
   await page.goto(base + 'login?next=/quests')
   await expect(
@@ -73,19 +82,20 @@ test('login and signup use the quest scenery and preserve school access', async 
   await expect(page.getByText('Reset your password')).toBeVisible()
   await button('Got it').click()
 
-  await field('School email or test email').fill('test@example.org')
+  await checkEmailPrompt()
+  await field('School email').fill('test@example.org')
   await field('Password').fill('Test-user-1')
   await button('Show password').click()
   await expect(field('Password')).toHaveAttribute('type', 'text')
   await button('Log in').click()
   await expect(page.locator('#school-email-error')).toContainText(
-    'issued @sciq.test',
+    'Only AUP school accounts',
   )
-  await field('School email or test email').fill('test@sciq.test')
+  await checkEmailPrompt()
+  await field('School email').fill('test@sciq.test')
   await button('Log in').click()
-  await expect(
-    page.getByText(/check the account and the Supabase access token hook/),
-  ).toBeVisible()
+  await expect(page.getByText(/We could not verify this account/)).toBeVisible()
+  await checkEmailPrompt()
   await button('Create account').click()
   await expect(field('Password')).toHaveAttribute('type', 'password')
   await expect(button('Join Class')).toBeInViewport({ ratio: 1 })
@@ -136,6 +146,7 @@ test('login and signup use the quest scenery and preserve school access', async 
   })
   await button('Log in').click()
   await expect(field('Full name')).toHaveCount(0)
+  await checkEmailPrompt()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   )
