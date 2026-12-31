@@ -39,10 +39,7 @@ export const router = createBrowserRouter([
           })),
           {
             element: <AppShell />,
-            children: [
-              { path: '/leaderboard', element: <LeaderboardPage /> },
-              { path: '/settings', element: <SettingsPage /> },
-            ],
+            children: [{ path: '/leaderboard', element: <LeaderboardPage /> }],
           },
         ],
       },

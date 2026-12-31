@@ -5,6 +5,8 @@ type IconName =
   | 'sun'
   | 'moon'
   | 'gear'
+  | 'speaker'
+  | 'night'
   | 'coin'
   | 'gem'
   | 'hero'

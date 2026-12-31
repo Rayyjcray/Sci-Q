@@ -585,15 +585,29 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
       page.getByRole('button', { name: 'Equip', exact: true }),
     ).toBeVisible()
     assert.equal(accounts[alice].inventory[0].equipped, false)
-    await page.goto('http://127.0.0.1:4174/settings')
-    await page
-      .getByRole('main')
-      .getByRole('button', { name: 'Sound effects' })
-      .click()
-    await expect(
-      page.getByRole('main').getByRole('button', { name: 'Sound effects' }),
-    ).toHaveAttribute('aria-pressed', 'false')
+    await link('Profile picture settings').click()
+    await expect(page).toHaveURL(/\/settings$/)
+    await expect(dialog).toHaveAccessibleName('Profile settings')
+    await expect(dialog.locator('.boy-portrait')).toBeVisible()
+    await expect(page.locator('.lobby-sky')).toBeVisible()
+    await expect(page.locator('header.top')).toHaveCount(0)
+    await button('Sound effects').click()
+    await expect(button('Sound effects')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     assert.equal(accounts[alice].mute, true)
+    await button('Night mode').click()
+    await expect(button('Night mode')).toHaveAttribute('aria-pressed', 'true')
+    await page.reload()
+    await expect(button('Night mode')).toHaveAttribute('aria-pressed', 'true')
+    await expect(button('Sound effects')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await button('Close').click()
+    await expect(page).toHaveURL(/\/dashboard$/)
     await page.goto('http://127.0.0.1:4174/leaderboard')
     await expect(page.getByText('Alice (you)', { exact: true })).toBeVisible()
     await expect(page.getByText('7.5 EXP', { exact: true })).toBeVisible()
@@ -614,6 +628,8 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     ).toBeVisible()
     await expect(activeCard).toContainText('1 of 3 quests')
     await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await link('Profile settings').click()
+    await expect(dialog).toHaveAccessibleName('Profile settings')
     await page.getByRole('button', { name: 'Log out', exact: true }).click()
     await expect(page).toHaveURL('http://127.0.0.1:4174/')
     await page.goto('http://127.0.0.1:4174/login')

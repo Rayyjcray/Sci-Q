@@ -4,6 +4,7 @@ import { AppVersion } from '../../components/ui/AppVersion'
 import type { LobbyPanel } from '../../features/game/lobbyRoutes'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { HeroPanel, Portrait } from './HeroPanel'
+import { ProfilePanel } from './ProfilePanel'
 import { useHero } from './useHero'
 import { expToNext, fmt, levelOf, levelPct } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
@@ -19,6 +20,7 @@ import './LobbyPanels.css'
 const titles = {
   hero: 'Hero',
   settings: 'Settings',
+  profile: 'Profile settings',
   chapters: 'My chapters',
   inventory: 'Inventory',
   quests: 'Quests',
@@ -167,6 +169,7 @@ function DashboardPanel({
         <BackpackPanel shop={panel === 'shop'} />
       )}
       {panel === 'quests' && <QuestMapPanel dismiss={dismiss} />}
+      {panel === 'profile' && <ProfilePanel character={hero.character} />}
       {panel === 'chapters' && (
         <>
           {dashboard && (
@@ -190,7 +193,7 @@ function DashboardPanel({
             Sound {profile.mute ? 'off' : 'on'}
           </button>
           <Link className="lobby-button" to="/settings">
-            Profile and settings
+            Profile settings
           </Link>
           <button
             className="lobby-button"

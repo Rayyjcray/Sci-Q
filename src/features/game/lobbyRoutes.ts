@@ -6,6 +6,7 @@ export const lobbyRoutes = {
   '/avatar': 'inventory',
   '/quests': 'quests',
   '/shop': 'shop',
+  '/settings': 'profile',
 } as const
 
 export type LobbyPanel = (typeof lobbyRoutes)[keyof typeof lobbyRoutes]
