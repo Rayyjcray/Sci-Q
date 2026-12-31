@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { createServer } from 'vite'
+import { launchBrowser } from './launch-browser.mjs'
 
 test('profile picture storage: own-folder writes, school access and isolation', async () => {
   const db = new PGlite()
@@ -105,7 +106,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
   let browser
   try {
     await server.listen()
-    browser = await chromium.launch({ channel: 'chrome', headless: true })
+    browser = await launchBrowser()
     const context = await browser.newContext({
       viewport: { width: 1280, height: 900 },
       reducedMotion: 'reduce',
@@ -215,6 +216,13 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     await expect(
       page.getByRole('button', { name: 'Upload picture', exact: true }),
     ).toBeEnabled()
+    const profile = page.getByRole('dialog', { name: 'Profile settings' })
+    const cropDialog = page.getByRole('dialog', {
+      name: 'Crop profile picture',
+    })
+    await expect(profile).toBeVisible()
+    await expect(profile.locator('.girl-portrait')).toBeVisible()
+    await expect(profile).toContainText('alice@aup.edu.ph')
     const fixture = await page.evaluate(() => {
       const canvas = document.createElement('canvas')
       canvas.width = 800
@@ -226,6 +234,18 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
       ctx.fillRect(400, 0, 400, 400)
       return canvas.toDataURL().split(',')[1]
     })
+    async function savePicture() {
+      // Chromium can defer canvas.toBlob beyond the default UI assertion timeout.
+      // Start checking the save result once the cropped PNG reaches the upload.
+      await Promise.all([
+        page.waitForRequest(
+          (request) =>
+            request.method() === 'POST' &&
+            request.url().includes('/storage/v1/object/profile-pictures/'),
+        ),
+        page.getByRole('button', { name: 'Save picture', exact: true }).click(),
+      ])
+    }
     const choose = () =>
       page.locator('input[type=file]').setInputFiles({
         name: 'two-colors.png',
@@ -233,7 +253,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
         buffer: Buffer.from(fixture, 'base64'),
       })
     await choose()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(cropDialog).toBeVisible()
     await page.getByLabel('Horizontal crop position').fill('100')
     const pixel = await page
       .locator('.picture-crop-preview')
@@ -241,9 +261,7 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
         ...canvas.getContext('2d').getImageData(128, 128, 1, 1).data,
       ])
     assert.deepEqual(pixel, [0, 0, 255, 255])
-    await page
-      .getByRole('button', { name: 'Save picture', exact: true })
-      .click()
+    await savePicture()
     await expect(page.getByRole('status')).toHaveText('Profile picture saved.')
     assert.equal(files.size, 1)
     const savedPath = path
@@ -265,8 +283,12 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     await expect(
       page.getByRole('button', { name: 'Replace picture', exact: true }),
     ).toBeVisible()
+    await expect(
+      profile.getByRole('img', { name: 'Alice profile picture' }),
+    ).toBeVisible()
+    await expect(profile.locator('.girl-portrait')).toHaveCount(0)
     await page.getByRole('button', { name: 'Adjust crop', exact: true }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(cropDialog).toBeVisible()
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await page.locator('input[type=file]').setInputFiles({
       name: 'bad.svg',
@@ -284,12 +306,8 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     assert.equal(path, savedPath)
     failSave = true
     await choose()
-    await page
-      .getByRole('button', { name: 'Save picture', exact: true })
-      .click()
-    await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
-      'Unable to save',
-    )
+    await savePicture()
+    await expect(cropDialog.getByRole('alert')).toContainText('Unable to save')
     assert.equal(
       files.size,
       1,
@@ -297,15 +315,19 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     )
     assert.equal(path, savedPath)
     failSave = false
-    await page
-      .getByRole('button', { name: 'Save picture', exact: true })
-      .click()
-    await expect(page.getByRole('dialog')).not.toBeVisible()
+    await savePicture()
+    await expect(cropDialog).not.toBeVisible()
     assert.notEqual(path, savedPath)
     assert.equal(files.size, 1, 'Replaced file must be removed')
-    await page.setViewportSize({ width: 390, height: 844 })
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 844 })
+      assert(
+        await profile.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        'Photo controls should fit the profile panel',
+      )
+    }
     await choose()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(cropDialog).toBeVisible()
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -317,7 +339,9 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
       fullPage: true,
     })
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).not.toBeVisible()
+    await expect(cropDialog).not.toBeVisible()
+    await expect(profile).toBeVisible()
+    await expect(page).toHaveURL(/\/settings$/)
     await page
       .getByRole('button', { name: 'Remove picture', exact: true })
       .click()
@@ -326,6 +350,9 @@ test('profile pictures: cropping, save, reload, replacement rollback and removal
     )
     assert.equal(path, null)
     assert.equal(files.size, 0)
+    await expect(profile.locator('.girl-portrait')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL(/\/dashboard$/)
     assert.deepEqual(errors, [])
     await context.close()
   } finally {

@@ -1,0 +1,168 @@
+/* Use the lobby palette for the shared photo controls, including the crop dialog. */
+.lobby-profile {
+  --s: var(--cream);
+  --br: var(--brown);
+  --b: var(--gold);
+  --bk: var(--ink);
+  --ln2: #a7825e;
+  --bad: #902c18;
+  color-scheme: light;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.lobby-profile .picture-settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  text-align: center;
+}
+.profile-identity {
+  --portrait-size: clamp(76px, 10dvh, 94px);
+  --banner-height: calc(var(--portrait-size) + 4px);
+  padding-top: 32px;
+}
+.lobby-profile .profile-identity .lobby-portrait {
+  position: relative;
+  width: var(--portrait-size);
+  margin: 0 auto 14px;
+}
+.profile-identity h3 span {
+  font: 800 14px var(--f);
+  white-space: nowrap;
+  background: #ffdf81;
+  vertical-align: middle;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid #ba8745;
+}
+.profile-identity p {
+  margin-top: 3px;
+  font-size: 15px;
+}
+.lobby-profile .picture-actions {
+  justify-content: center;
+  gap: 10px;
+}
+.lobby-profile .picture-settings-row .picture-actions {
+  margin-top: 0;
+}
+.lobby-profile .picture-settings-row .btn.pri {
+  flex-basis: 100%;
+}
+.lobby-profile .picture-settings-row .btn:not(.pri) {
+  font-size: 14px;
+  flex: 1;
+  padding-inline: 4px;
+}
+.lobby-profile .picture-settings-row .muted {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.lobby-profile .picture-settings > :is([role='status'], [role='alert']) {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+}
+.lobby-profile .picture-settings > [role='status'] {
+  color: #365719;
+}
+.profile-preferences {
+  border-top: 1px solid #be926a91;
+  padding-top: 14px;
+}
+.profile-preferences h3 {
+  margin-bottom: 5px;
+}
+.profile-preferences button {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 6px;
+}
+.profile-preferences svg {
+  width: 28px;
+  height: 28px;
+}
+.profile-preferences button::before,
+.profile-preferences button::after {
+  content: '';
+  border-radius: 6px;
+  border: 2px solid var(--brown);
+}
+.profile-preferences button::before {
+  order: 1;
+  margin-left: auto;
+  width: 54px;
+  height: 28px;
+  background: #cdb699;
+  box-shadow: inset 0 3px #44200430;
+}
+.profile-preferences button::after {
+  position: absolute;
+  right: 27px;
+  width: 24px;
+  height: 24px;
+  background: var(--cream);
+  box-shadow: 0 1px var(--brown);
+  transition: transform 0.16s ease;
+}
+.profile-preferences button[aria-pressed='true']::before {
+  background: #94c655;
+}
+.profile-preferences button[aria-pressed='true']::after {
+  transform: translateX(24px);
+}
+.profile-preferences small {
+  margin-top: 4px;
+}
+.lobby-profile .picture-crop-dialog {
+  padding: 30px clamp(16px, 5vw, 30px);
+  color: var(--ink);
+  border: 3px solid var(--brown);
+  background:
+    var(--parchment) center/103% 103% no-repeat,
+    var(--paper);
+  box-shadow: 0 5px #563523;
+}
+.lobby-profile .picture-crop-preview {
+  width: min(256px, 30dvh, 100%);
+  border-radius: 8px;
+}
+.lobby-profile .picture-crop-dialog input[type='range'] {
+  accent-color: #7a492b;
+}
+.lobby-profile .picture-crop-dialog .gap > * + * {
+  margin-top: 8px;
+}
+.lobby-profile .picture-crop-dialog .picture-actions {
+  margin-top: 16px;
+}
+.lobby-profile .picture-crop-dialog .btn {
+  flex: 1;
+  padding-inline: 8px;
+}
+@media (max-height: 660px) {
+  .lobby-profile,
+  .lobby-profile .picture-settings-row {
+    gap: 8px;
+  }
+  .profile-identity {
+    --portrait-size: 60px;
+    padding-top: 18px;
+  }
+  .profile-preferences {
+    padding-top: 8px;
+  }
+  .profile-preferences button {
+    min-height: 44px;
+  }
+}
+@media (hover: hover) {
+  .lobby-profile .btn:enabled:hover,
+  .profile-preferences button:enabled:hover {
+    background: #ffe991;
+  }
+}

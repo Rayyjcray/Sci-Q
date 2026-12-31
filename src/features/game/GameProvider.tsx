@@ -1,11 +1,14 @@
+import type { ShopAction } from './shop'
+import { isLobbyPath } from './lobbyRoutes'
 import {
   useEffect,
+  memo,
   useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate, type NavigateFunction } from 'react-router-dom'
 import { useAuth } from '../auth/hooks/useAuth'
 import { GameModal } from '../../components/ui/GameModal'
 import { cx } from '../../lib/cx'
@@ -24,7 +27,6 @@ import type {
   MadeQuest,
   ModalState,
   PlayState,
-  QuestDraft,
 } from './types'
 import { GameContext } from './useGame'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -55,12 +57,25 @@ function pageEntrance(path: string) {
   return next
 }
 
-export function GameProvider({ children }: { children: ReactNode }) {
-  const { session, signOut } = useAuth()
+interface GameProviderProps {
+  children: ReactNode
+  location: Pick<Location, 'pathname'>
+}
+
+export function GameProvider(props: GameProviderProps) {
   const navigate = useNavigate()
-  const location = useLocation()
+  return <GameSession {...props} navigate={navigate} />
+}
+
+const GameSession = memo(function GameSession({
+  children,
+  location,
+  navigate,
+}: GameProviderProps & { navigate: NavigateFunction }) {
+  const { session, signOut } = useAuth()
   const entrancePath = useRef(location.pathname)
-  const entrance = pageEntrance(location.pathname)
+  const entrance =
+    location.pathname === '/admin' ? undefined : pageEntrance(location.pathname)
   const [profile, setProfile] = useState(loadProfile)
   const configured = isSupabaseConfigured()
   const queryClient = useQueryClient()
@@ -68,7 +83,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const serverQuery = useQuery({
     queryKey: ['game', userId],
     queryFn: () => fetchDashboard(),
-    enabled: configured && Boolean(userId),
+    // The callback fetches and caches the dashboard after processing enrollment.
+    enabled:
+      configured && Boolean(userId) && location.pathname !== '/auth/callback',
     staleTime: 15_000,
     retry: 1,
   })
@@ -90,25 +107,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [glow, setGlow] = useState(0)
   const [boardTab, setBoardTab] = useState<'c' | 'o'>('c')
-  const [made, setMade] = useState<MadeQuest[]>([
-    { title: 'Meet the Matter', type: 'Multiple choice', difficulty: 'Easy' },
-    { title: 'States of Matter', type: 'True or false', difficulty: 'Easy' },
-  ])
-  const [draft, setDraft] = useState<QuestDraft>({
-    type: 'Multiple choice',
-    diff: 'Easy',
-    att: 3,
-    time: '5 minutes',
-    fb: true,
-    npc: 'Slime',
-  })
+  const [made, setMade] = useState<MadeQuest[]>(
+    configured
+      ? []
+      : [
+          {
+            title: 'Meet the Matter',
+            type: 'Multiple choice',
+            difficulty: 'Easy',
+          },
+          {
+            title: 'States of Matter',
+            type: 'True or false',
+            difficulty: 'Easy',
+          },
+        ],
+  )
   const toastId = useRef(0)
   const profileRef = useRef(profile)
   const playRef = useRef(play)
   const modalRef = useRef(modal)
   const madeRef = useRef(made)
-  const draftRef = useRef(draft)
-  const answerRef = useRef<(value: number | string) => void>(() => {})
   const nextRef = useRef<() => void>(() => {})
 
   const meta = (session?.user.user_metadata ?? {}) as {
@@ -177,8 +196,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [profile, configured])
 
   useLayoutEffect(() => {
+    const previous = accountRef.current
+    if (previous && previous !== userId) {
+      queryClient.removeQueries({ queryKey: ['admin', previous] })
+    }
     accountRef.current = userId
-  }, [userId])
+  }, [userId, queryClient])
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -189,7 +212,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     playRef.current = play
     modalRef.current = modal
     madeRef.current = made
-    draftRef.current = draft
   })
 
   useLayoutEffect(() => {
@@ -255,6 +277,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
     await backendTask(() => updateDashboard(() => fetchDashboard(id)))
   }
 
+  async function shopAction(item: ShopAction) {
+    if (!dashboard?.bag || busyRef.current)
+      throw new Error('Shop unavailable. Please try again.')
+    const version = dashboard.bag.version
+    try {
+      await backendTask(() =>
+        updateDashboard(() =>
+          gameRpc<Dashboard>('game_shop', { p_item: item, p_version: version }),
+        ),
+      )
+      fx('tap')
+    } catch (error) {
+      // Another tab may have spent some of this balance, or the reply may
+      // have been lost. Refresh the revision before allowing a new purchase.
+      await queryClient.invalidateQueries({ queryKey: ['game', userId] })
+      throw error
+    }
+  }
+
   async function remoteAction(
     action: string,
     value: number | string | null = null,
@@ -278,6 +319,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
           setModal(next.result)
           fx(next.result.win ? 'win' : 'lose')
         }
+        await updateDashboard(() => fetchDashboard())
+      } else if (action === 'item') {
+        fx('pu')
         await updateDashboard(() => fetchDashboard())
       }
     })
@@ -614,33 +658,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }))
   }
 
-  function updateDraft(patch: Partial<QuestDraft>) {
-    setDraft((current) => ({ ...current, ...patch }))
-  }
-
-  function addQuest(title: string) {
-    if (configured) {
-      toast(
-        'Publish chapter quests through your school content administrator. Local demo quests are not saved to your class.',
-        'bad',
-      )
-      return false
-    }
+  function addDemoQuest(quest: MadeQuest) {
+    if (configured) return false
     if (madeRef.current.length >= 10) {
       toast('Chapter 1 already has 10 quests.', 'bad')
       return false
     }
-    const current = draftRef.current
-    setMade((list) => [
-      ...list,
-      { title, type: current.type, difficulty: current.diff },
-    ])
-    toast(`Quest added: ${title}`, 'ok')
+    setMade((list) => [...list, quest])
+    toast(`Quest added: ${quest.title}`, 'ok')
     return true
   }
 
   useLayoutEffect(() => {
-    answerRef.current = answer
     nextRef.current = nextQuestion
   })
 
@@ -665,7 +694,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         /^[1-4]$/.test(event.key) &&
         Number(event.key) <= question.o.length
       ) {
-        answerRef.current(Number(event.key) - 1)
+        // Use the same disabled state as a tap, including options removed by a clue.
+        document
+          .querySelector<HTMLButtonElement>(
+            `button[data-answer-key="${event.key}"]`,
+          )
+          ?.click()
       } else if (
         currentPlay.ans !== null &&
         !currentPlay.pick &&
@@ -699,7 +733,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     glow,
     boardTab,
     made,
-    draft,
     fx,
     toast,
     toggleTheme,
@@ -719,8 +752,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     openForgot,
     setBoardTab,
     toggleEquip,
-    updateDraft,
-    addQuest,
+    shopAction,
+    consumeItem: (item) => void remoteAction('item', item).catch(() => {}),
+    addDemoQuest,
   }
 
   return (
@@ -728,7 +762,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div key={location.pathname} className={entrance}>
+      <div
+        key={isLobbyPath(location.pathname) ? '/dashboard' : location.pathname}
+        className={isLobbyPath(location.pathname) ? undefined : entrance}
+      >
         {children}
       </div>
       <div id="t" aria-live="polite">
@@ -743,6 +780,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         attempts={activeProfile.att}
         quests={dashboard?.quests}
         resultBoss={play?.boss}
+        blade={dashboard?.bag?.equipped}
         busy={busy}
         onClose={closeModal}
         onStart={startQuest}
@@ -750,4 +788,4 @@ export function GameProvider({ children }: { children: ReactNode }) {
       />
     </GameContext.Provider>
   )
-}
+})

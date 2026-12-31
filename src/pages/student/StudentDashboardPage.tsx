@@ -1,236 +1,261 @@
-import { Link } from 'react-router-dom'
-import { PixelIcon } from '../../components/pixel/sprites'
-import { ProfilePicture } from '../../features/profile/ProfilePicture'
-import { Meter } from '../../components/ui/Meter'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { AppVersion } from '../../components/ui/AppVersion'
+import type { LobbyPanel } from '../../features/game/lobbyRoutes'
 import { ChapterControls } from '../../features/game/ChapterControls'
-import { ArmoryBackground } from '../../features/game/ArmoryBackground'
-import { IdleCharacter } from '../../features/game/IdleCharacter'
-import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
-import { getCharacter } from '../../features/game/characters/character'
-import { useAuth } from '../../features/auth/hooks/useAuth'
-import {
-  expToNext,
-  fmt,
-  levelOf,
-  levelPct,
-  QUEST_TITLES,
-} from '../../features/game/content'
+import { HeroPanel, Portrait } from './HeroPanel'
+import { LeaderboardPanel } from './LeaderboardPanel'
+import { ProfilePanel } from './ProfilePanel'
+import { useHero } from './useHero'
+import { expToNext, fmt, levelOf, levelPct } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
-import { isSupabaseConfigured } from '../../lib/env'
+import { DashboardSky } from '../../components/layout/DashboardSky'
+import { QuestMapPanel } from './QuestMapPanel'
+import { BackpackPanel } from './BackpackPanel'
+import books from '../admin/art/books.svg'
+import { ChapterCarousel } from './ChapterCarousel'
+import { DashboardIcon } from './DashboardIcon'
 import './StudentDashboardPage.css'
+import './LobbyPanels.css'
 
-export function StudentDashboardPage() {
-  const { session } = useAuth()
-  const character = getCharacter(session?.user.user_metadata.character)
-  const { profile, dashboard, play, openQuest, busy, toggleMute, logout } =
-    useGame()
-  const online = isSupabaseConfigured()
-  const chapter = dashboard?.chapters.find(
-    (item) => item.id === dashboard.chapterId,
-  )
-  const total = dashboard?.quests.length ?? (online ? 0 : QUEST_TITLES.length)
-  const completed =
-    dashboard?.quests.filter((q) => q.status === 'done').length ?? profile.done
-  const nextIndex = dashboard
-    ? dashboard.quests.findIndex(
-        (q) => q.status === 'now' && q.supported && q.attempts < q.maxAttempts,
-      )
-    : profile.done
-  const next = dashboard?.quests[nextIndex]
-  const nextTitle =
-    next?.title ?? (!online ? QUEST_TITLES[nextIndex] : undefined)
-  const rank = dashboard?.leaderboard.find((row) => row.you)?.rank
-  const unlocked =
-    dashboard?.inventory.filter((item) => item.owned).length ??
-    Math.min(3, levelOf(profile.exp))
-  const resume = play && !play.end
+const titles = {
+  hero: 'Hero',
+  leaderboard: 'Leaderboard',
+  settings: 'Settings',
+  profile: 'Profile settings',
+  chapters: 'My chapters',
+  inventory: 'Inventory',
+  quests: 'Quests',
+  shop: 'Village shop',
+}
+type Panel = keyof typeof titles
+type Hero = ReturnType<typeof useHero>
 
+function PlayerBar({ hero, settings }: { hero: Hero; settings: () => void }) {
+  const { profile, theme, toggleTheme, busy, dashboard } = useGame()
+  const navigate = useNavigate()
+  const name = profile.name || 'Explorer'
+  const level = levelOf(profile.exp)
+  const xp = fmt(expToNext(profile.exp)) + ' EXP to next level'
   return (
-    <div className="student-lobby" aria-label="Game dashboard">
-      <ArmoryBackground />
-      <div className="lobby-hud">
-        <div className="lobby-profile">
-          <Link to="/settings" aria-label="Profile picture settings">
-            <ProfilePicture size={60} />
-          </Link>
-          <div className="grow">
-            <h1>{profile.name || 'Explorer'}</h1>
-            <span className="lobby-level">LV {levelOf(profile.exp)}</span>
-            <Meter value={levelPct(profile.exp)} />
-            <small>{fmt(expToNext(profile.exp))} EXP to next level</small>
-          </div>
-        </div>
-        <div className="lobby-stats">
-          <div className="lobby-currency" title="Coins are coming soon">
-            <span aria-hidden="true">◉</span> COINS <b>—</b>
-            <button type="button" disabled aria-label="Buy coins (coming soon)">
-              +
-            </button>
-          </div>
-          <div className="lobby-currency" title="Bunnies are coming soon">
-            <span aria-hidden="true">◆</span> BUNNIES <b>—</b>
-            <button
-              type="button"
-              disabled
-              aria-label="Buy Bunnies (coming soon)"
-            >
-              +
-            </button>
-          </div>
-          <Link to="/leaderboard" className="lobby-rank">
-            <PixelIcon name="podium" size={26} />
-            <span>
-              Chapter rank <b>{rank ? `#${rank}` : '—'}</b>
-            </span>
-          </Link>
-          <div className="lobby-actions">
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-label="Mute sound"
-              aria-pressed={profile.mute}
-              title={profile.mute ? 'Turn sound on' : 'Mute sound'}
-            >
-              {profile.mute ? '♪̸' : '♪'}
-            </button>
-            <Link to="/settings" aria-label="Settings" title="Settings">
-              ⚙
-            </Link>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              aria-label="Log out"
-              title="Log out"
-            >
-              ⇥
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="lobby-stage">
-        <section
-          className="lobby-panel lobby-chapter"
-          aria-labelledby="lobby-chapter-title"
-        >
-          <span className="lobby-eyebrow lobby-ribbon">CHAPTER</span>
-          <h2 id="lobby-chapter-title">
-            {chapter?.title ??
-              (online ? 'Join your chapter' : 'Chapter 1: Matter')}
-          </h2>
-          <ChapterControls />
-          <div className="lobby-progress">
-            <PixelIcon name="check" size={20} />
-            <span>
-              {completed} of {total} quests cleared
-            </span>
-          </div>
-          <Meter value={total ? (completed / total) * 100 : 0} />
-        </section>
-
-        <section className="lobby-avatar" aria-label="Your character">
-          {character ? (
-            <CharacterIdleSprite
-              character={character}
-              className="lobby-character-sprite"
-              label={`${character.label} character`}
-            />
-          ) : (
-            <IdleCharacter label={`${profile.name || 'Your'} character`} />
-          )}
-        </section>
-
-        <nav className="lobby-shortcuts" aria-label="Game features">
-          <Link className="lobby-panel" to="/quests">
-            <PixelIcon name="flask" size={28} />
-            <div>
-              <h2>Quests</h2>
-              <p>
-                {chapter?.title ?? 'Your quest map'} · {completed}/{total}
-              </p>
-            </div>
-            <span aria-hidden="true">›</span>
-          </Link>
-          <Link className="lobby-panel" to="/leaderboard">
-            <PixelIcon name="podium" size={28} />
-            <div>
-              <h2>Leaderboard</h2>
-              <p>
-                {rank
-                  ? `Rank #${rank} this chapter`
-                  : 'Play a chapter to build your rank'}
-              </p>
-            </div>
-            <span aria-hidden="true">›</span>
-          </Link>
-          <Link className="lobby-panel" to="/inventory">
-            <PixelIcon name="star" size={28} />
-            <div>
-              <h2>Avatar & inventory</h2>
-              <p>
-                {unlocked} of {dashboard?.inventory.length ?? 3} accessories
-                unlocked
-              </p>
-            </div>
-            <span aria-hidden="true">›</span>
-          </Link>
-        </nav>
-      </div>
-
-      <div className="lobby-bottom">
-        <div className="lobby-next">
-          <span className="lobby-eyebrow">
-            {resume ? 'QUEST IN PROGRESS' : 'NEXT QUEST'}
+    <header className="lobby-hud">
+      <button
+        className="lobby-player"
+        onClick={() => navigate('/hero')}
+        title={xp}
+        aria-label={`${name}, level ${level}, ${xp}. Hero details`}
+      >
+        <Portrait character={hero.character} />
+        <span className="lobby-info">
+          <span className="lobby-byline">
+            <strong>{name}</strong>
+            <b>Lv. {level}</b>
           </span>
-          <h2>
-            {resume
-              ? (play.title ?? QUEST_TITLES[play.n - 1])
-              : (nextTitle ??
-                (total && completed === total
-                  ? 'Chapter cleared!'
-                  : 'Your next adventure awaits'))}
-          </h2>
-          {!resume && !nextTitle && (
+          <span className="lobby-xp">
+            <i style={{ width: levelPct(profile.exp) + '%' }} />
+          </span>
+        </span>
+      </button>
+      <div className="lobby-wallet">
+        {(['gold', 'gems'] as const).map((currency) => (
+          <button
+            key={currency}
+            type="button"
+            className="lobby-balance"
+            aria-label={
+              (dashboard?.bag?.[currency].toLocaleString('en-US') ?? '—') +
+              ' ' +
+              currency +
+              '. Open shop'
+            }
+            onClick={() => navigate('/shop')}
+          >
+            <DashboardIcon name={currency === 'gold' ? 'coin' : 'gem'} />{' '}
+            {dashboard?.bag?.[currency].toLocaleString('en-US') ?? '—'}{' '}
+            <span>+</span>
+          </button>
+        ))}
+        <button
+          className="lobby-tool"
+          onClick={toggleTheme}
+          disabled={busy}
+          aria-label={theme === 'dark' ? 'Switch to day' : 'Switch to night'}
+        >
+          <DashboardIcon name={theme === 'dark' ? 'moon' : 'sun'} />
+        </button>
+        <button className="lobby-tool" onClick={settings} aria-label="Settings">
+          <DashboardIcon name="gear" />
+        </button>
+      </div>
+    </header>
+  )
+}
+
+function DashboardPanel({
+  panel,
+  dismiss,
+  hero,
+}: {
+  panel: Panel
+  dismiss: () => void
+  hero: Hero
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const { profile, dashboard, busy, toggleMute, logout } = useGame()
+  useEffect(() => {
+    const dialog = ref.current
+    dialog?.showModal()
+    dialog?.scrollTo(0, 0)
+    dialog?.querySelector('button')?.focus({ preventScroll: true })
+  }, [])
+  const close = () => ref.current?.close()
+  return (
+    <dialog
+      className="lobby-panel"
+      ref={ref}
+      onClose={dismiss}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          close()
+      }}
+      aria-labelledby="panel-title"
+    >
+      <h2 id="panel-title">{titles[panel]}</h2>
+      <button className="lobby-close" aria-label="Close" onClick={close}>
+        <DashboardIcon name="cross" />
+      </button>
+      {panel === 'hero' && (
+        <HeroPanel hero={hero} blade={Boolean(dashboard?.bag?.equipped)} />
+      )}
+      {(panel === 'inventory' || panel === 'shop') && (
+        <BackpackPanel shop={panel === 'shop'} />
+      )}
+      {panel === 'leaderboard' && <LeaderboardPanel />}
+      {panel === 'quests' && <QuestMapPanel dismiss={dismiss} />}
+      {panel === 'profile' && (
+        <ProfilePanel
+          portrait={<Portrait character={hero.character} />}
+          badge={`Lv. ${levelOf(profile.exp)}`}
+        />
+      )}
+      {panel === 'chapters' && (
+        <>
+          {dashboard && (
             <p>
-              {total
-                ? 'Check the quest map or ask your Quest Master for support.'
-                : 'Enter an enrollment code to begin.'}
+              Enter the enrollment code from your Quest Master to join a
+              chapter.
             </p>
           )}
-        </div>
-        <AppVersion placement="dashboard" />
-      </div>
-      <footer className="lobby-footer">
-        <nav className="lobby-nav" aria-label="Main">
-          <Link to="/dashboard" aria-current="page">
-            <span aria-hidden="true">⌂</span> Home
-          </Link>
-          <Link to="/quests">
-            <span aria-hidden="true">▤</span> Quests
-          </Link>
-          <Link to="/inventory">
-            <span aria-hidden="true">♙</span> Inventory
-          </Link>
-          <Link to="/settings">
-            <span aria-hidden="true">⚙</span> Settings
-          </Link>
-        </nav>
-        {resume ? (
-          <Link className="lobby-play btn gold" to="/play">
-            Resume quest <span aria-hidden="true">▶</span>
-          </Link>
-        ) : (
+          <ChapterControls onSuccess={close} />
+        </>
+      )}
+      {panel === 'settings' && (
+        <>
           <button
-            className="lobby-play btn gold"
-            type="button"
-            disabled={busy || !nextTitle}
-            onClick={() => openQuest(nextIndex + 1)}
+            className="lobby-button"
+            onClick={toggleMute}
+            aria-pressed={profile.mute}
+            aria-label="Mute sound"
+            disabled={busy}
           >
-            Play <span aria-hidden="true">▶</span>
+            Sound {profile.mute ? 'off' : 'on'}
           </button>
-        )}
-      </footer>
-    </div>
+          <Link className="lobby-button" to="/settings">
+            Profile settings
+          </Link>
+          <button
+            className="lobby-button"
+            disabled={busy}
+            onClick={() => void logout()}
+          >
+            Log out
+          </button>
+          <AppVersion placement="dashboard" />
+        </>
+      )}
+    </dialog>
+  )
+}
+
+export function StudentDashboardPage({ panel }: { panel: LobbyPanel }) {
+  const { dashboard, profile } = useGame()
+  const player = dashboard?.userId ?? 'demo.' + profile.email
+  return <Lobby key={player} panel={panel} />
+}
+
+function Lobby({ panel }: { panel: LobbyPanel }) {
+  const [utility, setUtility] = useState<'chapters' | 'settings' | null>(null)
+  const active = panel ?? utility
+  const navigate = useNavigate()
+  const hero = useHero()
+  const showChapters = () => setUtility('chapters')
+  function dismiss() {
+    setUtility(null)
+    if (panel) navigate('/dashboard', { replace: true })
+  }
+  return (
+    <main id="main" className="student-lobby" aria-label="Game dashboard">
+      <DashboardSky />
+      <PlayerBar hero={hero} settings={() => setUtility('settings')} />
+      <div className="lobby-stage">
+        <div className="lobby-intro">
+          <img alt="Sci-Q" src="/landing/crest.webp" />
+          <h1>Choose a chapter</h1>
+        </div>
+        <ChapterCarousel
+          showChapters={showChapters}
+          character={hero.character}
+        />
+      </div>
+      <nav className="lobby-nav" aria-label="Main">
+        <button
+          onClick={() => navigate('/hero')}
+          aria-current={panel === 'hero' ? 'page' : undefined}
+        >
+          <DashboardIcon name="hero" />
+          Hero
+        </button>
+        <Link
+          to="/inventory"
+          aria-current={panel === 'inventory' ? 'page' : undefined}
+        >
+          <DashboardIcon name="inventory" />
+          Inventory
+        </Link>
+        <button
+          aria-current={!panel ? 'page' : undefined}
+          onClick={showChapters}
+        >
+          <DashboardIcon name="journey" />
+          Journey
+        </button>
+        <Link
+          to="/quests"
+          aria-current={panel === 'quests' ? 'page' : undefined}
+        >
+          <img src={books} alt="" />
+          Quests
+        </Link>
+        <Link to="/shop" aria-current={panel === 'shop' ? 'page' : undefined}>
+          <DashboardIcon name="shop" />
+          Shop
+        </Link>
+      </nav>
+      {active && (
+        <DashboardPanel
+          key={active}
+          panel={active}
+          hero={hero}
+          dismiss={dismiss}
+        />
+      )}
+    </main>
   )
 }

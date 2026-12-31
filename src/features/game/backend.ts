@@ -1,3 +1,4 @@
+import type { Bag } from './shop'
 import { supabase } from '../../lib/supabase'
 import type { EqKey, Role } from './content'
 import type { PlayState } from './types'
@@ -45,6 +46,7 @@ export interface Dashboard {
   quests: Quest[]
   chapterXp: number
   inventory: InventoryItem[]
+  bag?: Bag
   leaderboard: Ranking[]
   overall: Ranking[]
   play: PlayState | null

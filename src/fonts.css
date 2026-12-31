@@ -1,0 +1,40 @@
+/* The Latin subsets and their SIL Open Font Licenses live in public/fonts. */
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/pixelify-sans/pixelify-sans-latin-500-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/pixelify-sans/pixelify-sans-latin-700-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/nunito-sans/nunito-sans-latin-400-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/nunito-sans/nunito-sans-latin-600-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/nunito-sans/nunito-sans-latin-800-normal.woff2')
+    format('woff2');
+}

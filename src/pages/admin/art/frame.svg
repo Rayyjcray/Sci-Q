@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="#b58b5d" stroke-width="1.5">
+  <defs>
+    <g id="corner">
+      <path d="M6 15l9-9 9 9-9 9zM6 24l4 4-4 4-4-4zM24 6l4-4 4 4-4 4z"/>
+      <path fill="#b58b5d" stroke="none" d="M11 15l4-4 4 4-4 4zM21 24l3-3 3 3-3 3z"/>
+    </g>
+  </defs>
+  <path d="M6 6h68v68H6z"/>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(80 0) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 80) scale(1 -1)"/>
+  <use href="#corner" transform="translate(80 80) scale(-1 -1)"/>
+</svg>
