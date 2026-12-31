@@ -31,7 +31,7 @@ export function Campaigns() {
           p_id: item.id,
           p_publish: !item.published,
         })
-        await refresh()
+        await refresh('admin_campaigns')
       } catch (reason) {
         setError(
           reason instanceof Error

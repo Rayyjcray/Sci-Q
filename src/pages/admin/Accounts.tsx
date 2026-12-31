@@ -207,7 +207,7 @@ export function Accounts() {
     setSearch('')
     setNotice('')
     setError('')
-    void refresh()
+    void refresh('admin_accounts')
   }
 
   async function change(account: Account, role?: string) {
@@ -235,7 +235,7 @@ export function Accounts() {
         await gameRpc('admin_delete_test_account', { p_user_id: account.id })
         if (offset && query.data?.rows.length === 1) setOffset(offset - 20)
       }
-      await refresh()
+      await refresh('admin_accounts')
       setNotice(account.email + (role ? ' role updated.' : ' deleted.'))
     } catch (reason) {
       setError(

@@ -20,8 +20,11 @@ export type Account = {
 
 export type Page<T> = { total: number; rows: T[] }
 
+type AdminQuery =
+  'admin_overview' | 'admin_activity' | 'admin_accounts' | 'admin_campaigns'
+
 export function useAdminQuery<T>(
-  rpc: string,
+  rpc: AdminQuery,
   args: Record<string, unknown> = {},
 ) {
   const { session } = useAuth()
@@ -30,13 +33,33 @@ export function useAdminQuery<T>(
     queryFn: () => gameRpc<T>(rpc, args),
     enabled: Boolean(session),
     retry: false,
-    gcTime: 0,
+    staleTime: 60_000,
+    gcTime: 120_000,
   })
 }
 
 export function useRefreshAdmin() {
   const client = useQueryClient()
-  return () => client.invalidateQueries({ queryKey: ['admin'] })
+  const { session } = useAuth()
+  return (
+    resource: 'admin_accounts' | 'admin_campaigns' | 'admin_activity',
+  ) => {
+    const scope = ['admin', session?.user.id]
+    // A refresh from a later audit page returns to the latest events.
+    if (resource === 'admin_activity') {
+      return client.invalidateQueries({
+        queryKey: [...scope, resource],
+        refetchType: 'none',
+      })
+    }
+    return client.invalidateQueries({
+      queryKey: scope,
+      predicate: ({ queryKey }) =>
+        queryKey[2] === resource ||
+        queryKey[2] === 'admin_activity' ||
+        queryKey[2] === 'admin_overview',
+    })
+  }
 }
 
 export async function createTestAccount(body: {

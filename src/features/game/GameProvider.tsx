@@ -1,11 +1,12 @@
 import {
   useEffect,
+  memo,
   useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate, type NavigateFunction } from 'react-router-dom'
 import { useAuth } from '../auth/hooks/useAuth'
 import { GameModal } from '../../components/ui/GameModal'
 import { cx } from '../../lib/cx'
@@ -55,12 +56,25 @@ function pageEntrance(path: string) {
   return next
 }
 
-export function GameProvider({ children }: { children: ReactNode }) {
-  const { session, signOut } = useAuth()
+interface GameProviderProps {
+  children: ReactNode
+  location: Pick<Location, 'pathname'>
+}
+
+export function GameProvider(props: GameProviderProps) {
   const navigate = useNavigate()
-  const location = useLocation()
+  return <GameSession {...props} navigate={navigate} />
+}
+
+const GameSession = memo(function GameSession({
+  children,
+  location,
+  navigate,
+}: GameProviderProps & { navigate: NavigateFunction }) {
+  const { session, signOut } = useAuth()
   const entrancePath = useRef(location.pathname)
-  const entrance = pageEntrance(location.pathname)
+  const entrance =
+    location.pathname === '/admin' ? undefined : pageEntrance(location.pathname)
   const [profile, setProfile] = useState(loadProfile)
   const configured = isSupabaseConfigured()
   const queryClient = useQueryClient()
@@ -177,8 +191,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [profile, configured])
 
   useLayoutEffect(() => {
+    const previous = accountRef.current
+    if (previous && previous !== userId) {
+      queryClient.removeQueries({ queryKey: ['admin', previous] })
+    }
     accountRef.current = userId
-  }, [userId])
+  }, [userId, queryClient])
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -750,4 +768,4 @@ export function GameProvider({ children }: { children: ReactNode }) {
       />
     </GameContext.Provider>
   )
-}
+})

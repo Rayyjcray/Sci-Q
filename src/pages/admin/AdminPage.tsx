@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Activity, memo, useState } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { SkyLandscape } from '../../features/landing/Sky'
 import books from './art/books.svg'
 import keyArt from './art/key.svg'
 import hat from './art/hat.svg'
 import { useGame } from '../../features/game/useGame'
 import { useAuth } from '../../features/auth/hooks/useAuth'
-import { useAdminQuery, type Page } from './adminApi'
+import { useAdminQuery, useRefreshAdmin, type Page } from './adminApi'
 import { Accounts } from './Accounts'
 import { Campaigns } from './Campaigns'
 import { Icon, Pager, QueryState } from './Controls'
@@ -39,7 +39,7 @@ function activityIcon(action: string) {
   return 'campaigns'
 }
 
-function Activity({
+function ActivityList({
   rows,
   detailed = false,
 }: {
@@ -83,14 +83,18 @@ function Audit() {
   const query = useAdminQuery<Page<Event>>('admin_activity', {
     p_offset: offset,
   })
+  const refresh = useRefreshAdmin()
+  async function refreshAudit() {
+    if (offset) {
+      await refresh('admin_activity')
+      setOffset(0)
+    } else await query.refetch()
+  }
   return (
     <section className="sa-panel">
       <div className="sa-line">
         <h2>Audit</h2>
-        <button
-          disabled={query.isFetching}
-          onClick={() => (offset ? setOffset(0) : void query.refetch())}
-        >
+        <button disabled={query.isFetching} onClick={() => void refreshAudit()}>
           <Icon name="refresh" />
           Refresh audit
         </button>
@@ -98,7 +102,7 @@ function Audit() {
       <QueryState query={query} />
       {query.data && !query.error && (
         <>
-          <Activity detailed rows={query.data.rows} />
+          <ActivityList detailed rows={query.data.rows} />
           <Pager offset={offset} total={query.data.total} change={setOffset} />
         </>
       )}
@@ -176,7 +180,7 @@ function Overview() {
                 View audit <Icon name="arrow" />
               </Link>
             </div>
-            <Activity rows={data.recent} />
+            <ActivityList rows={data.recent} />
           </section>
         </>
       )}
@@ -185,18 +189,64 @@ function Overview() {
 }
 
 const sections = [
-  ['overview', 'Overview', Overview],
-  ['accounts', 'Accounts', Accounts],
-  ['campaigns', 'Campaigns', Campaigns],
-  ['audit', 'Audit', Audit],
+  ['overview', 'Overview', <Overview />],
+  ['accounts', 'Accounts', <Accounts />],
+  ['campaigns', 'Campaigns', <Campaigns />],
+  ['audit', 'Audit', <Audit />],
 ] as const
 
-export function AdminPage() {
+function AdminTabs() {
+  const { section = 'overview' } = useParams()
+  const { search } = useLocation()
+  const [visited, setVisited] = useState<Record<string, string>>({})
+  if (!sections.some(([key]) => key === section))
+    return <Navigate to="/admin" replace />
+
+  // Remember the last URL for visited panels, including the accounts filter.
+  // Activity keeps form and pagination state but suspends hidden query observers.
+  const filter =
+    section === 'accounts' && new URLSearchParams(search).get('tests') === '1'
+      ? '?tests=1'
+      : ''
+  if (visited[section] !== filter) setVisited({ ...visited, [section]: filter })
+  return (
+    <div className="sa-paper">
+      <nav aria-label="Superadmin">
+        {sections.map(([key, label]) => (
+          <Link
+            key={key}
+            aria-current={section === key ? 'page' : undefined}
+            to={
+              key === 'overview'
+                ? '/admin'
+                : '/admin/' + key + (visited[key] ?? '')
+            }
+          >
+            <Icon name={key} />
+            {label}
+          </Link>
+        ))}
+        <Link to="/class">
+          <Icon name="teacher" />
+          Teaching tools <Icon name="outward" />
+        </Link>
+      </nav>
+      <main id="main">
+        {sections.map(([key, , panel]) =>
+          visited[key] !== undefined ? (
+            <Activity key={key} mode={key === section ? 'visible' : 'hidden'}>
+              <div className="sa-stack sa-tab">{panel}</div>
+            </Activity>
+          ) : null,
+        )}
+      </main>
+    </div>
+  )
+}
+
+export const AdminPage = memo(function AdminPage() {
   const { session } = useAuth()
   const { theme, toggleTheme, logout } = useGame()
-  const { section = 'overview' } = useParams()
-  const Panel = sections.find(([key]) => key === section)?.[2]
-  if (!Panel) return <Navigate to="/admin" replace />
   if (!session) return <Navigate to="/login" replace />
   return (
     <div className="sa">
@@ -236,28 +286,8 @@ export function AdminPage() {
             </button>
           </div>
         </header>
-        <div className="sa-paper">
-          <nav aria-label="Superadmin">
-            {sections.map(([key, label]) => (
-              <Link
-                key={key}
-                aria-current={section === key ? 'page' : undefined}
-                to={key === 'overview' ? '/admin' : '/admin/' + key}
-              >
-                <Icon name={key} />
-                {label}
-              </Link>
-            ))}
-            <Link to="/class">
-              <Icon name="teacher" />
-              Teaching tools <Icon name="outward" />
-            </Link>
-          </nav>
-          <main id="main" key={session.user.id}>
-            <Panel />
-          </main>
-        </div>
+        <AdminTabs key={session.user.id} />
       </div>
     </div>
   )
-}
+})

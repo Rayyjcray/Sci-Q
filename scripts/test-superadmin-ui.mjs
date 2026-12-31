@@ -68,6 +68,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     action,
     actor: admin.email,
   }))
+  const requests = {}
   let theme = 'dark',
     current = admin,
     issued,
@@ -109,6 +110,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     const req = route.request()
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204 })
     const rpc = new URL(req.url()).pathname.split('/').at(-1)
+    requests[rpc] = (requests[rpc] ?? 0) + 1
     const args = req.postDataJSON() ?? {}
     const reply = (json) => route.fulfill({ json })
     if (rpc === 'token') {
@@ -195,7 +197,10 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
       return reply({})
     }
     if (rpc === 'admin_activity')
-      return reply({ rows: events, total: events.length })
+      return reply({
+        rows: events.slice(args.p_offset, args.p_offset + 20),
+        total: events.length,
+      })
     if (rpc === 'admin_campaigns')
       return reply([
         {
@@ -282,13 +287,87 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     'pointer-events',
     'none',
   )
+  // Exercise the real router with motion enabled. Keep references to the
+  // original elements so a visually identical remount fails this test.
+  const shell = await page.evaluateHandle(() => ({
+    nodes: [
+      '.sa',
+      '.sa-header',
+      '.sa nav',
+      '.sa-paper',
+      '.skyLandscape',
+      '.skyClouds',
+      '.canopyBreeze',
+      '#main',
+    ].map((selector) => document.querySelector(selector)),
+    clouds: document
+      .querySelector('.sa .skyClouds')
+      .getAnimations({ subtree: true })
+      .find((animation) => animation.animationName === 'clouds-west'),
+  }))
+  const visiblePanel = page.locator('.sa-tab:visible')
+  const checkShell = async () => {
+    expect(
+      await shell.evaluate(
+        ({ nodes, clouds }) =>
+          nodes.every((node) => node?.isConnected) &&
+          clouds !== undefined &&
+          document
+            .querySelector('.sa .skyClouds')
+            .getAnimations({ subtree: true })
+            .includes(clouds),
+      ),
+    ).toBe(true)
+    await expect(visiblePanel).toHaveCount(1)
+  }
+  const tabs = [
+    ['Accounts', '4 accounts'],
+    ['Campaigns', 'Motion and Energy'],
+    ['Audit', admin.email],
+    ['Overview', 'Recent admin activity'],
+  ]
+  expect(requests.admin_accounts).toBeUndefined()
+  expect(requests.admin_campaigns).toBeUndefined()
+  expect(requests.admin_activity).toBeUndefined()
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 960 })
+    const header = await page.locator('.sa-header').boundingBox()
+    const nav = await page.locator('.sa nav').boundingBox()
+    for (const [name, text] of tabs) {
+      await link(name).click()
+      await expect(link(name)).toHaveAttribute('aria-current', 'page')
+      await expect(visiblePanel).toContainText(text)
+      await checkShell()
+      expect(await page.locator('.sa-header').boundingBox()).toEqual(header)
+      expect(await page.locator('.sa nav').boundingBox()).toEqual(nav)
+    }
+  }
+  await page.goBack()
+  await expect(link('Audit')).toHaveAttribute('aria-current', 'page')
+  await page.goForward()
+  await expect(link('Overview')).toHaveAttribute('aria-current', 'page')
+  await checkShell()
+  for (const rpc of [
+    'game_dashboard',
+    'admin_overview',
+    'admin_accounts',
+    'admin_campaigns',
+    'admin_activity',
+  ]) {
+    expect(requests[rpc], rpc).toBe(1)
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width: 1440, height: 960 })
+  await expect(visiblePanel).toHaveCSS('animation-name', 'none')
   await button('Dark mode').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await link('2 test accounts').click()
   await expect(field('Test accounts only')).toBeChecked()
   await expect(page.getByText('2 accounts', { exact: true })).toBeVisible()
+  await link('Campaigns').click()
+  await link('Accounts').click()
+  await expect(field('Test accounts only')).toBeChecked()
+  await expect(page).toHaveURL(/accounts\?tests=1$/)
+  expect(requests.admin_accounts).toBe(2)
   // The checkbox follows the router's search params after navigation.
   await field('Test accounts only').click()
   await expect(field('Test accounts only')).not.toBeChecked()
@@ -307,6 +386,20 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await field('Display name').fill('Test Explorer')
   await username.fill('alex@sciq.test')
   await expect(username).toHaveValue('alex')
+  await field('Search accounts').fill('Maya')
+  await button('Search').click()
+  await expect(visiblePanel).toContainText('1 account')
+  const accountCalls = requests.admin_accounts
+  await link('Audit').click()
+  await link('Accounts').click()
+  await expect(field('Display name')).toHaveValue('Test Explorer')
+  await expect(username).toHaveValue('alex')
+  await expect(field('Search accounts')).toHaveValue('Maya')
+  await expect(visiblePanel).toContainText('Maya Santos')
+  expect(requests.admin_accounts).toBe(accountCalls)
+  await field('Search accounts').clear()
+  await button('Search').click()
+  await expect(visiblePanel).toContainText('4 accounts')
   await screenshot('Sci-Q-admin-accounts')
   for (const width of [900, 768, 320, 390]) {
     await checkWidth(width)
@@ -349,12 +442,33 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await field('Search accounts').fill('alex')
   await button('Search').click()
   await expect(page.getByText('1 account', { exact: true })).toBeVisible()
-  await expect(page.getByText('Test Explorer')).toBeVisible()
+  await expect(visiblePanel.getByText('Test Explorer')).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 960 })
+  const auditCalls = requests.admin_activity
   await link('Audit').click()
+  await expect(visiblePanel.getByText('Test Explorer')).toBeVisible()
+  expect(requests.admin_activity).toBe(auditCalls + 1)
   await button('Refresh audit').click()
-  await expect(page.getByText('Test Explorer')).toBeVisible()
+  await expect(button('Refresh audit')).toBeEnabled()
+  expect(requests.admin_activity).toBe(auditCalls + 2)
+  expect(requests.admin_campaigns).toBe(1)
   await screenshot('Sci-Q-admin-audit')
+  for (let i = events.length; i < 21; i++) {
+    events.push({ ...events[0], id: i + 100, name: 'Archived event ' + i })
+  }
+  await button('Refresh audit').click()
+  await button('Next').click()
+  await expect(visiblePanel).toContainText('Archived event 20')
+  const pageTwoCalls = requests.admin_activity
+  await link('Overview').click()
+  await expect(visiblePanel).toContainText('Test Explorer')
+  await link('Audit').click()
+  await expect(visiblePanel).toContainText('Page 2')
+  expect(requests.admin_activity).toBe(pageTwoCalls)
+  await button('Refresh audit').click()
+  await expect(visiblePanel).toContainText('Page 1')
+  await expect(button('Refresh audit')).toBeEnabled()
+  expect(requests.admin_activity).toBe(pageTwoCalls + 1)
   await checkWidth(390)
   await link('Campaigns').click()
   await expect(button('Publish campaign')).toBeVisible()
@@ -377,7 +491,7 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     .filter({ hasText: 'maya@sciq.test' })
     .getByText('Delete test')
     .click()
-  await expect(page.getByText('Maya Santos')).toHaveCount(0)
+  await expect(visiblePanel.getByText('Maya Santos')).toHaveCount(0)
   await expect(button('Delete test')).toHaveCount(2)
   await button('Log out').click()
   await expect(page).toHaveURL(base)

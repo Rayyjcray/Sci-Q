@@ -796,3 +796,28 @@
     width: 48px;
   }
 }
+
+/* Keep the shell centered when the next panel needs a vertical scrollbar. */
+html:has(.sa) {
+  overflow-y: scroll;
+}
+.sa main {
+  align-content: start;
+  min-height: min(360px, 48svh);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sa-tab {
+    animation: sa-reveal 120ms ease-out;
+  }
+  .sa nav a {
+    transition:
+      background-color 100ms,
+      border-color 100ms;
+  }
+}
+@keyframes sa-reveal {
+  from {
+    opacity: 0.88;
+    transform: translateY(2px);
+  }
+}
