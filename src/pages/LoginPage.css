@@ -26,43 +26,8 @@
   padding-bottom: 5svh;
 }
 
-.authLandscape {
-  --trees: clamp(172px, 23svh + 6vw, 24vw);
-  --canopy-space: max(28vw, 205px);
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    url('../features/landing/art/sky-bands.svg') center / 100% 115% no-repeat,
-    linear-gradient(var(--sky) 0 52%, #1298d1 80%, #ddf5ff 100%);
-}
-.authLandscape .skyClouds::before {
-  height: 118%;
-  filter: brightness(1.2) saturate(0.75);
-}
-.authLandscape::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--trees);
-  background: url('/landing/canopy.webp') center top / max(108%, 780px) auto
-    no-repeat;
-}
-.authLandscape .canopyBreeze {
-  inset: auto 0 calc(var(--trees) - var(--canopy-space) * 0.47);
-}
-@media (min-width: 960px) {
-  .authLandscape .canopyBreeze svg {
-    width: 51%;
-  }
-}
 [data-theme='dark'] .login-page {
   --sky: #142444;
-}
-[data-theme='dark'] .authLandscape {
-  filter: brightness(0.78) saturate(0.9);
 }
 
 .login-page .skyControls {
@@ -273,13 +238,6 @@
 @media (max-width: 959px) {
   .login-page[data-signup] {
     padding-bottom: 90px;
-  }
-  .authLandscape .canopyBreeze {
-    bottom: 2px;
-  }
-  .authLandscape .skyClouds::before {
-    width: 480%;
-    left: -33%;
   }
 }
 @media (min-width: 960px) and (max-height: 810px) {

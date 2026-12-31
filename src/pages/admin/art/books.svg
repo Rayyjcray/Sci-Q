@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" shape-rendering="crispEdges">
+  <!-- Clothbound school books -->
+  <path fill="#442721" d="M6 23h25v1h2v2h1v5h-2v2H5v-1H3v-8h3z"/>
+  <path fill="#2861a5" d="M5 25h26v1h1v5H5z"/>
+  <path fill="#6bbfea" d="M6 25h23v1H6zM27 27h3v3h-3z"/>
+  <path fill="#462f33" d="M5 26h19v1h1v3h-1v1H5z"/>
+  <path fill="#e8bd7d" d="M5 27h18v3H5z"/>
+  <path fill="#fff3c6" d="M5 27h17v2H5z"/>
+  <path fill="#9d663a" d="M7 28h7v1H7zm11 1h5v1h-5z"/>
+  <path fill="#ffce54" d="M26 26h1v5h-1zm4 0h1v5h-1z"/>
+  <path fill="#442721" d="M5 15h26v10H4v-1H2v-7h1v-1h2z"/>
+  <path fill="#518b51" d="M5 17h24v6H4v-5h1z"/>
+  <path fill="#92ca5a" d="M5 17h20v1H5zm1 2h2v3H6z"/>
+  <path fill="#513328" d="M11 18h18v5H10v-4h1z"/>
+  <path fill="#e2ac6b" d="M12 19h17v3H12z"/>
+  <path fill="#fff3cd" d="M12 19h17v2H12z"/>
+  <path fill="#b78356" d="M14 20h9v1h-9z"/>
+  <path fill="#ffd165" d="M5 18h1v5H5zm4 0h1v5H9z"/>
+  <path fill="#452324" d="M21 20h6v8h-2v-1h-2v1h-2z"/>
+  <path fill="#e44938" d="M22 20h4v6h-1v-1h-2v1h-1z"/>
+  <!-- Red apple -->
+  <path fill="#492229" d="M12 6h4V3h-1V2h3v1h1v4h6v1h2v2h1v4h-1v2h-2v2h-6v-1h-2v1h-6v-1H9v-2H8V9h1V7h3z"/>
+  <path fill="#aa2d36" d="M11 8h5v1h4V8h5v2h1v4h-1v2h-6v-1h-2v1h-5v-1h-1v-1h-1V9h1z"/>
+  <path fill="#ec4535" d="M11 8h4v1h5V8h3v2h1v3h-2v1h-8v1h-2v-1h-1V9z"/>
+  <path fill="#ff8461" d="M11 9h5v1h-2v1h-1v2h-2zM20 9h3v1h-3z"/>
+  <path fill="#fff0c9" d="M12 9h2v2h-2z"/>
+  <path fill="#34341d" d="M18 7V4h2V3h2V2h6v3h-2v2h-3v1h-5z"/>
+  <path fill="#78a63c" d="M20 5h2V4h4v1h-2v1h-4z"/>
+  <path fill="#badb60" d="M23 3h3v1h-3z"/>
+  <path fill="#da9332" d="M31 9h1v2h2v1h-2v2h-1v-2h-2v-1h2zM4 5h1v2h2v1H5v2H4V8H2V7h2z"/>
+</svg>

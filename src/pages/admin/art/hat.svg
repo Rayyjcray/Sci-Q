@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" shape-rendering="crispEdges">
+  <!-- Quest Master's indigo hat -->
+  <path fill="#352039" d="M18 4h3V3h9v1h2v2h1v4h-3V9h-4v1h-2v5h1v3h2v3h3v1h3v2h2v4h-2v2h-4v1h-5v1H11v-1H6v-1H3v-2H1v-4h2v-2h3v-1h3v-4h2v-4h2v-3h2V7h2V5h1z"/>
+  <path fill="#4b3177" d="M3 25h2v-2h6v-5h2v-4h2v-3h2V8h2V6h3V5h7v1h2v2h-2V7h-4v1h-2v1h-1v7h1v3h2v4h4v1h3v1h1v2h-2v1h-3v1h-6v1H12v-1H7v-1H4v-1H3z"/>
+  <path fill="#7252b1" d="M4 25h3v-2h4v-5h2v-4h2v-3h2V8h2V6h3V5h6v1h-4v2h-3v3h-1v4h1v2h-4v2h4v4h4v1h5v2h-4v1h-5v1h-9v-1H6v-1H4z"/>
+  <path fill="#a887dc" d="M13 17v-3h2v-3h2V8h2V6h4v1h-2v2h-2v2h-2v4h-2v2zM4 25h2v-1h4v1H8v1H4zm7 1h9v1h-9z"/>
+  <path fill="#372036" d="M9 19h6v1h4v-1h5v-2h2v4h2v3h-4v1H12v-1H8v-2h1z"/>
+  <path fill="#bc6228" d="M11 20h4v1h5v-1h4v-1h1v3h-2v1H11z"/>
+  <path fill="#ffb537" d="M11 20h5v2h-5zm9 0h3v-1h2v1h-1v1h-4z"/>
+  <path fill="#47263b" d="M14 19h1v-1h6v1h1v5h-1v1h-6v-1h-1z"/>
+  <path fill="#ffce47" d="M15 20h1v-1h4v1h1v3h-1v1h-4v-1h-1z"/>
+  <path fill="#63314a" d="M17 20h2v3h-2z"/>
+  <path fill="#fff49d" d="M15 20h2v1h-2zm3-8h1v2h2v1h-2v2h-1v-2h-2v-1h2zM25 25h2v1h-2z"/>
+  <path fill="#e39827" d="M8 4h1v3h1v1h2v1h-2v1H9v3H8v-3H7V9H5V8h2V7h1zM30 13h1v2h2v1h-2v2h-1v-2h-2v-1h2zM3 15h2v2H3z"/>
+  <path fill="#ffda53" d="M7 8h3v1H7zm23 7h1v1h-1z"/>
+</svg>

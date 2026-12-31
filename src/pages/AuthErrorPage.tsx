@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
+import { publicAuthMessage } from '../features/auth/emailPolicy'
 
 export function AuthErrorPage() {
   const [params] = useSearchParams()
@@ -8,7 +9,9 @@ export function AuthErrorPage() {
         <p className="eyebrow">AUTHENTICATION ERROR</p>
         <h1 style={{ fontSize: '1.8rem' }}>That quest was interrupted.</h1>
         <p className="muted" style={{ marginBottom: '1.2rem' }}>
-          {params.get('error_description') ?? 'Please try again.'}
+          {publicAuthMessage(
+            params.get('error_description') ?? 'Please try again.',
+          )}
         </p>
         <Link className="btn pri" to="/login">
           Return to sign in

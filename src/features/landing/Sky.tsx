@@ -1,8 +1,18 @@
 import { useGame } from '../game/useGame'
+import { CanopyBreeze } from './CanopyBreeze'
 import './sky.css'
 
 export function SkyClouds() {
   return <div className="skyClouds" aria-hidden="true" />
+}
+
+export function SkyLandscape() {
+  return (
+    <div className="skyLandscape" aria-hidden="true">
+      <SkyClouds />
+      <CanopyBreeze />
+    </div>
+  )
 }
 
 export function SkyControls() {
