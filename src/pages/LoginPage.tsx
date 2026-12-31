@@ -17,7 +17,10 @@ import {
 } from '../features/auth/services/auth.service'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { type Role } from '../features/game/content'
-import { loginDestination } from '../features/auth/loginDestination'
+import {
+  clearPendingLogin,
+  loginDestination,
+} from '../features/auth/loginDestination'
 import { useGame } from '../features/game/useGame'
 import { isSupabaseConfigured } from '../lib/env'
 import './LoginPage.css'
@@ -164,12 +167,15 @@ export function LoginPage() {
     setBusy(true)
     try {
       remember(role, '')
+      clearPendingLogin()
+      const next = params.get('next')
+      if (next) sessionStorage.setItem('sciq-next', next)
       if (signup && student)
         sessionStorage.setItem('sciq-enrollment', code.trim())
       const result = await signInWithGoogle()
       if (result.error) throw result.error
     } catch (error) {
-      sessionStorage.removeItem('sciq-enrollment')
+      clearPendingLogin()
       setErrors({
         form: error instanceof Error ? error.message : 'Google sign-in failed.',
       })
@@ -190,6 +196,7 @@ export function LoginPage() {
         navigate(loginDestination(role, params.get('next')), { replace: true })
         return
       }
+      clearPendingLogin()
       const result = signup
         ? await signUpWithPassword({
             displayName: name.trim(),

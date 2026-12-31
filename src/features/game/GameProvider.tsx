@@ -83,7 +83,9 @@ const GameSession = memo(function GameSession({
   const serverQuery = useQuery({
     queryKey: ['game', userId],
     queryFn: () => fetchDashboard(),
-    enabled: configured && Boolean(userId),
+    // The callback fetches and caches the dashboard after processing enrollment.
+    enabled:
+      configured && Boolean(userId) && location.pathname !== '/auth/callback',
     staleTime: 15_000,
     retry: 1,
   })

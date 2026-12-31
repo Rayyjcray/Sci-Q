@@ -113,6 +113,18 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
     requests[rpc] = (requests[rpc] ?? 0) + 1
     const args = req.postDataJSON() ?? {}
     const reply = (json) => route.fulfill({ json })
+    if (rpc === 'authorize') {
+      const callback = new URL(req.url()).searchParams.get('redirect_to')
+      expect(callback).toBe(base + 'auth/callback')
+      return route.fulfill({
+        status: 302,
+        headers: { location: callback + '?code=school-approval' },
+      })
+    }
+    if (rpc === 'token' && args.auth_code === 'school-approval') {
+      current = admin
+      return reply(session())
+    }
     if (rpc === 'token') {
       current = accounts.find((a) => a.email === args.email)
       if (current.test) expect(args.password).toBe(issued.password)
@@ -495,6 +507,29 @@ test('superadmin navigation, test account lifecycle, audit, teaching tools and p
   await expect(button('Delete test')).toHaveCount(2)
   await button('Log out').click()
   await expect(page).toHaveURL(base)
+  // A protected link should reopen the selected panel and its filter after login.
+  await page.goto(base + 'admin/accounts?tests=1&ignored=1')
+  await expect(page).toHaveURL(/login\?/)
+  await login(admin.email, 'school-pass')
+  await expect(page).toHaveURL(base + 'admin/accounts?tests=1')
+  await expect(field('Test accounts only')).toBeChecked()
+  await button('Log out').click()
+  await expect(page).toHaveURL(base)
+
+  // Run the Google round trip locally, including the Supabase PKCE callback.
+  const chapterLink = 'class/new?chapter=' + crypto.randomUUID()
+  await page.goto(base + chapterLink)
+  await expect(page).toHaveURL(/login\?/)
+  const dashboards = requests.game_dashboard
+  await button('Continue with Google').click()
+  await expect(page).toHaveURL(base + chapterLink)
+  await expect(
+    page.getByRole('heading', { name: 'Create a quest' }),
+  ).toBeVisible()
+  expect(requests.game_dashboard).toBe(dashboards + 1)
+  await button('Log out').click()
+  await expect(page).toHaveURL(base)
+
   await page.goto(base + 'login?next=/admin')
   const count = adminCalls
   await login(issued.email, password)

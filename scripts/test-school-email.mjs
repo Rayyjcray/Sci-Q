@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
+import { homeFor } from '../src/features/game/content.ts'
+import * as lobbyRoutes from '../src/features/game/lobbyRoutes.ts'
 import * as emailPolicy from '../src/features/auth/emailPolicy.ts'
 import { emailError, isSchoolEmail, requireSchoolEmail, SCHOOL_EMAIL_REQUIRED } from '../src/features/auth/emailPolicy.ts'
 
@@ -42,6 +44,32 @@ function loadModule(filename, dependencies, globals = {}) {
   })
   return exports
 }
+
+function loadDestinations(sessionStorage) {
+  return loadModule('../src/features/auth/loginDestination.ts', {
+    '../game/content': { homeFor },
+    '../game/lobbyRoutes': lobbyRoutes,
+  }, { URLSearchParams, sessionStorage })
+}
+
+test('login resumes only permitted destinations and dashboard filters', () => {
+  const { loginDestination } = loadDestinations()
+  for (const path of ['/class', '/class/chapters', '/class/new']) {
+    const chapterLink = path + '?chapter=chapter-2'
+    assert.equal(loginDestination('master', chapterLink + '&other=1'), chapterLink)
+    assert.equal(loginDestination('super_admin', chapterLink), chapterLink)
+    assert.equal(loginDestination('student', chapterLink), '/dashboard')
+  }
+  assert.equal(loginDestination('master', '/class/new?chapter=bad%26value'), '/class/new')
+  assert.equal(loginDestination('master', '/admin/accounts?tests=1'), '/class')
+  assert.equal(loginDestination('student', '/admin/audit'), '/dashboard')
+  assert.equal(loginDestination('super_admin', '/admin/accounts?tests=1&other=1'), '/admin/accounts?tests=1')
+  assert.equal(loginDestination('super_admin', '/admin/audit?tests=1'), '/admin/audit')
+  assert.equal(loginDestination('student', '/inventory?tests=1'), '/inventory')
+  for (const path of [null, '//example.org', 'https://example.org', '/login', '/admin/unknown']) {
+    assert.equal(loginDestination('super_admin', path), '/admin')
+  }
+})
 
 test('password services reject personal accounts before any SDK request', async () => {
   const requests = []
@@ -145,7 +173,8 @@ for (const email of ['personal@gmail.com', 'student@aup.edu.ph']) {
   test(`Google callback checks ${email} and exchanges its code only once`, async () => {
     const effects = []
     const redirects = []
-    const storage = new Map([['sciq-enrollment', 'SCI-7A']])
+    const storage = new Map([['sciq-enrollment', 'SCI-7A'], ['sciq-next', '/quests']])
+    const sessionStorage = { getItem: key => storage.get(key), removeItem: key => storage.delete(key) }
     const user = { id: 'test-user', email }
     const dashboard = { role: 'student', chapterId: 'chapter-1' }
     const calls = { exchange: 0, signOut: 0, update: [], enrollment: [], dashboard: 0, canceled: [], cached: [] }
@@ -169,7 +198,7 @@ for (const email of ['personal@gmail.com', 'student@aup.edu.ph']) {
       'react/jsx-runtime': { jsx: () => null },
       'react-router-dom': { useNavigate: () => url => redirects.push(url), useSearchParams: () => [new URLSearchParams('code=test-code')] },
       '@tanstack/react-query': { useQueryClient: () => queryClient },
-      '../features/game/content': { homeFor: () => '/quests' },
+      '../features/auth/loginDestination': loadDestinations(sessionStorage),
       '../features/game/backend': {
         fetchDashboard: async () => {
           calls.dashboard++
@@ -185,7 +214,7 @@ for (const email of ['personal@gmail.com', 'student@aup.edu.ph']) {
     }, {
       URLSearchParams,
       window: { location: { hash: '' } },
-      sessionStorage: { getItem: key => storage.get(key), removeItem: key => storage.delete(key) },
+      sessionStorage,
     })
     AuthCallbackPage()
     const cleanup = effects[0]()
@@ -193,7 +222,7 @@ for (const email of ['personal@gmail.com', 'student@aup.edu.ph']) {
     const finalCleanup = effects[0]()
     await new Promise(resolve => setImmediate(resolve))
     assert.equal(calls.exchange, 1)
-    assert.equal(storage.has('sciq-enrollment'), false)
+    assert.equal(storage.size, 0)
     if (isSchoolEmail(email)) {
       assert.equal(calls.signOut, 0)
       assert.equal(calls.dashboard, 1)

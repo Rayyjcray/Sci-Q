@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { homeFor } from '../features/game/content'
+import {
+  clearPendingLogin,
+  loginDestination,
+} from '../features/auth/loginDestination'
 import {
   fetchDashboard,
   gameRpc,
@@ -24,7 +27,7 @@ export function AuthCallbackPage() {
     const code = params.get('code')
     const client = supabase
     const fail = (message: string) => {
-      sessionStorage.removeItem('sciq-enrollment')
+      clearPendingLogin()
       navigate(`/auth/error?error_description=${encodeURIComponent(message)}`, {
         replace: true,
       })
@@ -61,12 +64,17 @@ export function AuthCallbackPage() {
           if (active) fail(SCHOOL_EMAIL_REQUIRED)
           return
         }
+        const next = sessionStorage.getItem('sciq-next')
         const enrollment =
           sessionStorage.getItem('sciq-enrollment') ||
           (data.user?.user_metadata.enrollment_code as string | undefined)
-        sessionStorage.removeItem('sciq-enrollment')
+        clearPendingLogin()
         let dashboard = await fetchDashboard()
-        if (typeof enrollment === 'string' && enrollment.trim()) {
+        if (
+          dashboard.role === 'student' &&
+          typeof enrollment === 'string' &&
+          enrollment.trim()
+        ) {
           dashboard = await gameRpc<Dashboard>('game_join_chapter', {
             p_code: enrollment,
           })
@@ -75,7 +83,7 @@ export function AuthCallbackPage() {
         if (active) {
           await queryClient.cancelQueries({ queryKey: ['game', data.user.id] })
           queryClient.setQueryData(['game', data.user.id], dashboard)
-          navigate(homeFor(dashboard.role), { replace: true })
+          navigate(loginDestination(dashboard.role, next), { replace: true })
         }
       })
       .catch((error: unknown) => {

@@ -3,6 +3,7 @@ import { useAuth } from '../../features/auth/hooks/useAuth'
 import { homeFor, type Role } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { isSupabaseConfigured } from '../../lib/env'
+import { loginDestination } from '../../features/auth/loginDestination'
 import { isSchoolEmail } from '../../features/auth/emailPolicy'
 import { getCharacter } from '../../features/game/characters/character'
 import { CharacterSetupPage } from '../../pages/student/CharacterSetupPage'
@@ -26,7 +27,9 @@ export function RequireRole({ role }: { role: Role }) {
     ? Boolean(session)
     : Boolean(profile.role) && isSchoolEmail(profile.email)
   if (!authed) {
-    const next = encodeURIComponent(location.pathname)
+    const next = encodeURIComponent(
+      loginDestination(role, location.pathname + location.search),
+    )
     return <Navigate to={`/login?role=${role}&next=${next}`} replace />
   }
   if (backendLoading) return <Loading />
