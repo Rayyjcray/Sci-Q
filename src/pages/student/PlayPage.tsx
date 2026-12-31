@@ -11,6 +11,9 @@ import {
 } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { cx } from '../../lib/cx'
+import { ItemIcon } from './BackpackPanel'
+import { DashboardSky } from './StudentDashboardPage'
+import { RouteMap } from './QuestMapPanel'
 
 function QuestTimer({ deadline }: { deadline: string }) {
   const [seconds, setSeconds] = useState(() =>
@@ -91,6 +94,8 @@ export function PlayPage() {
     nextQuestion,
     pickPower,
     usePower,
+    consumeItem,
+    dashboard,
     requestLeave,
     fx,
     busy,
@@ -125,40 +130,37 @@ export function PlayPage() {
           .filter((index) => index !== question.a)
           .slice(0, 2)
 
+  const maxHearts = play.maxHearts ?? 3
+  const bag = dashboard?.bag
+  const canHint =
+    !play.hint &&
+    (question.t === 'sa' || (question.t === 'mc' && question.o.length > 2))
   return (
-    <>
-      <header className="top">
-        <div className="wrap">
-          <button
-            className="btn sm"
-            type="button"
-            disabled={busy}
-            onClick={requestLeave}
-          >
+    <main id="main" className="student-lobby lobby-playing">
+      <DashboardSky />
+      <section className="lobby-panel lobby-quiz">
+        <header className="lobby-links">
+          <button type="button" disabled={busy} onClick={requestLeave}>
             Leave quest
           </button>
-          <span className="grow">
-            <b>{play.title ?? QUEST_TITLES[play.n - 1]}</b>
-          </span>
           <SoundButton />
-          <Hearts filled={play.h} shake={play.hit} />
-        </div>
-      </header>
-      <main id="main" className="auth" style={{ maxWidth: 640 }}>
-        <div
-          className="bar b"
-          role="progressbar"
-          aria-valuenow={play.i}
-          aria-valuemax={play.qs.length}
-          aria-label="Quest progress"
-        >
-          <i style={{ width: `${(play.i / play.qs.length) * 100}%` }} />
-        </div>
-        <div className="row" style={{ margin: '.8rem 0' }}>
-          <span className="muted grow">
+        </header>
+        <h2>{play.title ?? QUEST_TITLES[play.n - 1]}</h2>
+        <RouteMap
+          steps={play.qs.map((_, i) =>
+            i < play.i ? 'done' : i === play.i ? 'now' : 'lock',
+          )}
+          active={play.i}
+          boss={play.boss ?? play.n === 11}
+        />
+        <div className="lobby-quiz-stats">
+          <span>
             Question {play.i + 1} of {play.qs.length} ·{' '}
             {QUESTION_LABEL[question.t]}
           </span>
+          <Hearts filled={play.h} maximum={maxHearts} shake={play.hit} />
+        </div>
+        <div className="row">
           {play.sh && <span className="chip ok">Shield on</span>}
           {play.deadline && (
             <QuestTimer key={play.sessionId} deadline={play.deadline} />
@@ -167,7 +169,12 @@ export function PlayPage() {
             <button
               className="btn sm gold"
               type="button"
-              disabled={answered || busy}
+              disabled={
+                answered ||
+                busy ||
+                (play.pu === 'hint' && !canHint) ||
+                (play.pu === 'heal' && play.h >= maxHearts)
+              }
               onClick={usePower}
             >
               Use {POWERS[play.pu][0]}
@@ -182,20 +189,7 @@ export function PlayPage() {
             </span>
           )}
         </div>
-        <div
-          className={cx('card', !answered && 'fi')}
-          style={{ marginBottom: '1rem' }}
-        >
-          <h1
-            style={{
-              fontSize: '1.35rem',
-              fontFamily: 'var(--f)',
-              fontWeight: 800,
-            }}
-          >
-            {question.q}
-          </h1>
-        </div>
+        <h1>{question.q}</h1>
         {question.t === 'sa' ? (
           <ShortAnswer
             key={play.i}
@@ -218,7 +212,7 @@ export function PlayPage() {
               <button
                 key={option}
                 className={cx(
-                  'opt',
+                  'opt lobby-answer',
                   answered && index === question.a && 'right',
                   answered && index === play.ans && !play.ok && 'wrong',
                   hidden && 'gone',
@@ -232,6 +226,26 @@ export function PlayPage() {
               </button>
             )
           })
+        )}
+        {!answered && bag && (
+          <div className="lobby-choices">
+            <button
+              type="button"
+              className="lobby-button"
+              disabled={busy || play.h >= maxHearts || !bag.potion}
+              onClick={() => consumeItem('potion')}
+            >
+              <ItemIcon id="potion" /> Heal ({bag.potion})
+            </button>
+            <button
+              type="button"
+              className="lobby-button"
+              disabled={busy || !canHint || !bag.leaf}
+              onClick={() => consumeItem('leaf')}
+            >
+              <ItemIcon id="leaf" /> Clue ({bag.leaf})
+            </button>
+          </div>
         )}
         {answered && (
           <>
@@ -286,7 +300,7 @@ export function PlayPage() {
             )}
           </>
         )}
-      </main>
-    </>
+      </section>
+    </main>
   )
 }

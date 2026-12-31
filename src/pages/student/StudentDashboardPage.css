@@ -750,7 +750,10 @@
 .lobby-panel {
   margin: auto;
   padding: clamp(24px, 5.6vw, 34px);
-  width: min(93vw, 460px);
+  width: min(93vw, 484px);
+  max-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brown) transparent;
   max-height: calc(94dvh - var(--top) - var(--safe));
   color: var(--ink);
   background:
@@ -766,6 +769,7 @@
   overflow-wrap: anywhere;
 }
 .lobby-panel[open] {
+  animation: lobby-open 0.24s cubic-bezier(0.18, 0.78, 0.23, 1);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
@@ -790,6 +794,10 @@
 }
 .lobby-panel .lobby-button {
   background: var(--cream);
+  padding: 9px 12px;
+  min-height: 46px;
+  font-size: 17px;
+  box-shadow: 0 3px var(--brown);
 }
 .lobby-panel .muted {
   color: var(--brown);
@@ -989,7 +997,7 @@
   }
   .lobby-balance {
     gap: 3px;
-    padding: 0 6px;
+    padding: 0 4px;
     height: 31px;
     font-size: clamp(13px, 3.48vw, 16px);
     border-radius: 8px;
@@ -1072,8 +1080,8 @@
     gap: 2px;
   }
   .lobby-balance {
-    font-size: 12px;
-    padding: 0 3px;
+    font-size: 11px;
+    padding: 0 2px;
   }
   .lobby-player {
     gap: 7px;

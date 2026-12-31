@@ -83,13 +83,37 @@ test('dashboard backend: migrations, access control, enrollment, scoring and rew
     }
     await as(null)
     await assert.rejects(rpc('game_dashboard'), /permission denied/)
+    await assert.rejects(rpc('game_shop', ['potion', 0]), /permission denied/)
     await as('teacher')
+    await assert.rejects(rpc('game_shop', ['potion', 0]), /student account/)
     assert.equal((await rpc('game_teacher_chapters')).length, 2)
     const code = await rpc('game_chapter_code', [ids.chapter])
     assert.equal(code.length, 10)
     await as('alice')
     let dashboard = await rpc('game_dashboard')
     assert.equal(dashboard.name, 'alice')
+    const bag = async () => (await rpc('game_dashboard')).bag
+    const initial = dashboard.bag
+    const shop = async (item) =>
+      (await rpc('game_shop', [item, (await bag()).version])).bag
+    assert.equal(initial.version, 0)
+    await assert.rejects(
+      db.exec('UPDATE private.village_bags SET gold=9999'),
+      /permission denied/,
+    )
+    await assert.rejects(shop('equip'), /Purchase/)
+    await assert.rejects(shop('invalid'), /Unknown/)
+    assert.deepEqual(initial, {
+      gold: 0,
+      gems: 0,
+      potion: 0,
+      leaf: 0,
+      blade: 0,
+      equipped: false,
+      version: 0,
+    })
+    await assert.rejects(shop('potion'), /Not enough gold/)
+    await assert.rejects(shop('blade'), /Not enough gems/)
     assert.equal(dashboard.chapters.length, 0)
     assert.equal(dashboard.inventory.filter((x) => x.owned).length, 1)
     await assert.rejects(rpc('game_join_chapter', ['INVALID']), /invalid/)
@@ -183,15 +207,95 @@ test('dashboard backend: migrations, access control, enrollment, scoring and rew
       }
       return run
     }
+    assert.deepEqual(await bag(), initial)
     await clear(ids.quest)
     assert.equal(run.result.gain, 7.5)
+    assert.equal(run.result.gold, 250)
+    assert.equal(run.result.gems, 0)
+    const firstClear = await bag()
+    assert.equal(firstClear.gold, initial.gold + 250)
     dashboard = await rpc('game_dashboard')
     assert.equal(dashboard.quests[1].status, 'now')
     await clear(ids.quest)
     assert.equal(run.result.gain, 0, 'Replay must never grant duplicate EXP')
+    assert.deepEqual(await bag(), firstClear, 'Replay must not award currency')
     assert.equal((await rpc('game_dashboard')).chapterXp, 7.5)
     await assert.rejects(rpc('game_start_quest', [ids.quest]), /No attempts/)
     await clear(ids.boss)
+    assert.equal(run.maxHearts, 3)
+    assert.equal(run.result.gems, 30)
+    assert.equal((await bag()).gems, firstClear.gems + 30)
+    const earned = await bag()
+    assert.equal(earned.gold, 500)
+    const bought = await shop('potion')
+    assert.equal(bought.potion, 1)
+    assert.equal(bought.gold, 420)
+    await assert.rejects(
+      rpc('game_shop', ['potion', earned.version]),
+      /Inventory changed/,
+    )
+    assert.deepEqual(await bag(), bought)
+    const leaves = await shop('leaf')
+    assert.equal(leaves.leaf, 1)
+    assert.equal(leaves.gold, bought.gold - 30)
+    await assert.rejects(shop('blade'), /Not enough gems/)
+    // Simulate a returning student with another four first boss clears.
+    await db.exec('RESET ROLE')
+    await db.query(
+      'UPDATE private.village_bags SET gems=150 WHERE student_id=$1',
+      [ids.alice],
+    )
+    await as('alice')
+    const blade = await shop('blade')
+    assert.equal(blade.gems, 0)
+    await assert.rejects(shop('blade'), /already own/)
+    await shop('equip')
+    assert.equal((await bag()).equipped, true)
+    await as('bob')
+    assert.deepEqual(await bag(), initial)
+    await as('alice')
+    run = await rpc('game_start_quest', [ids.boss])
+    assert.equal(run.h, 4)
+    await shop('unequip')
+    assert.equal((await rpc('game_dashboard')).play.maxHearts, 4)
+    await assert.rejects(action('item', 'potion'), /full/)
+    await assert.rejects(action('item', 'blade'), /Unknown/)
+    await action('answer', 0)
+    await assert.rejects(action('item', 'potion'), /before answering/)
+    await action('next')
+    assert.equal(run.h, 3)
+    const itemVersion = run.version
+    await action('item', 'potion')
+    assert.equal(run.h, 4)
+    const retryItem = await rpc('game_action', [
+      run.sessionId,
+      itemVersion,
+      'item',
+      '"potion"',
+    ])
+    assert.equal(retryItem.version, run.version)
+    assert.equal((await bag()).potion, initial.potion)
+    await action('item', 'leaf')
+    assert.equal(run.hint, true)
+    assert.equal(run.hiddenOptions.length, 1)
+    assert(!run.hiddenOptions.includes(1))
+    assert.equal(run.qs[1].a, -1)
+    await assert.rejects(action('item', 'leaf'), /already active/)
+    assert.equal((await bag()).leaf, initial.leaf)
+    await action('leave')
+    run = await rpc('game_start_quest', [ids.boss])
+    assert.equal(run.h, 3)
+    await assert.rejects(action('item', 'leaf'), /no more/)
+    const beforeReplay = await bag()
+    await clear(ids.boss)
+    assert.equal(run.result.win, true)
+    assert.equal(run.result.gold, 0)
+    assert.equal(run.result.gems, 0)
+    assert.deepEqual(
+      await bag(),
+      beforeReplay,
+      'Boss replays cannot grant gems or gold',
+    )
     dashboard = await rpc('game_dashboard')
     assert.equal(dashboard.exp, 32.5)
     assert.equal(dashboard.inventory.filter((x) => x.owned).length, 2)

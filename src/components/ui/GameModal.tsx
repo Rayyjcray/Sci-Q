@@ -56,6 +56,7 @@ export function GameModal({
   quests,
   busy = false,
   resultBoss,
+  blade,
 }: {
   modal: ModalState
   attempts: Record<string, number>
@@ -65,6 +66,7 @@ export function GameModal({
   quests?: Quest[]
   busy?: boolean
   resultBoss?: boolean
+  blade?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -116,6 +118,7 @@ export function GameModal({
   } else if (modal.kind === 'quest') {
     const quest = quests?.[modal.n - 1]
     const boss = quest?.boss ?? modal.n === 11
+    const hearts = boss && blade ? 4 : 3
     const maximum = quest?.maxAttempts ?? 3
     const left = Math.max(0, maximum - (attempts[modal.n] ?? 0))
     const replay = modal.replay
@@ -134,11 +137,11 @@ export function GameModal({
           </span>
         </div>
         <p className="muted">
-          You get 3 hearts. A wrong answer costs one. Answer 2 in a row to earn
-          a Power-Up.
+          You get {hearts} hearts{hearts === 4 ? ' with the Azure blade' : ''}.
+          A wrong answer costs one. Answer 2 in a row to earn a Power-Up.
         </p>
         <div>
-          <Hearts filled={3} />
+          <Hearts filled={hearts} maximum={hearts} />
         </div>
         <div className="muted">
           Attempts left: <b>{left}</b> of {maximum}
@@ -181,6 +184,12 @@ export function GameModal({
             <span className="chip g">
               +<ExpCount to={gain} /> EXP
             </span>
+            {Boolean(modal.gold) && (
+              <strong>
+                +{modal.gold} gold
+                {modal.gems ? ' · +' + modal.gems + ' gems' : ''}
+              </strong>
+            )}
             <p className="muted">
               {quests
                 ? first
@@ -223,7 +232,12 @@ export function GameModal({
   }
 
   return (
-    <div id="m" className="open" role="dialog" aria-modal="true">
+    <div
+      id="m"
+      className={modal.kind === 'forgot' ? 'open' : 'open lobby-confirm'}
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="gp gold" style={{ width: 'min(430px, 100%)' }}>
         <div
           className="gp-in mod"

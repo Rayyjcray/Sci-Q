@@ -12,6 +12,9 @@ type IconName =
   | 'journey'
   | 'ranks'
   | 'lock'
+  | 'shop'
+  | 'potion'
+  | 'blade'
 
 export function DashboardIcon({ name }: { name: IconName }) {
   return (

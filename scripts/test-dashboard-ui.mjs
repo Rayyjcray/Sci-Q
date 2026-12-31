@@ -5,7 +5,7 @@ import { expect } from '@playwright/test'
 import { createServer } from 'vite'
 import { launchBrowser } from './launch-browser.mjs'
 
-test('student lobby: character setup, enrollment, chapter carousel, play, refresh recovery, inventory and settings', async () => {
+test('student lobby: character setup, enrollment, chapter carousel, shop, items, play, refresh recovery, inventory and settings', async () => {
   process.env.VITE_SUPABASE_URL = 'http://127.0.0.1:54399'
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'test-public-key'
   const server = await createServer({
@@ -38,6 +38,15 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
       quests: [],
       chapterXp: 0,
       play: null,
+      bag: {
+        gold: id === alice ? 12450 : 0,
+        gems: id === alice ? 320 : 0,
+        potion: id === alice ? 3 : 0,
+        leaf: id === alice ? 8 : 0,
+        blade: 0,
+        equipped: false,
+        version: 0,
+      },
       inventory: [
         {
           id: 'cap',
@@ -142,7 +151,7 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
           })
           return
         }
-        assert.equal(args.data.character, id === alice ? 'girl' : 'boy')
+        assert(['girl', 'boy'].includes(args.data.character))
         characters[id] = args.data.character
         await route.fulfill({ json: session(id, state.name).user })
         return
@@ -164,7 +173,7 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
           xp: index === 2 ? 25 : 7.5,
           maxAttempts: 3,
           attempts: 0,
-          questionCount: 3,
+          questionCount: 4,
           supported: true,
           status: index ? 'lock' : 'now',
         }))
@@ -172,6 +181,20 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
           { id, name: state.name, score: 0, rank: 1, you: true },
         ]
         state.overall = state.leaderboard
+      } else if (rpc === 'game_shop') {
+        const bag = state.bag
+        assert.equal(args.p_version, bag.version)
+        if (args.p_item === 'potion') {
+          bag.gold -= 80
+          bag.potion++
+        } else if (args.p_item === 'blade') {
+          bag.gems -= 150
+          bag.blade = 1
+        } else if (args.p_item === 'equip') {
+          assert.equal(bag.blade, 1)
+          bag.equipped = true
+        } else throw new Error('Unexpected shop action')
+        bag.version++
       } else if (rpc === 'game_start_quest') {
         state.quests[0].attempts++
         response = state.play = {
@@ -190,7 +213,7 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
           pick: false,
           end: false,
           hit: false,
-          qs: Array.from({ length: 3 }, (_, i) => ({
+          qs: Array.from({ length: 4 }, (_, i) => ({
             id: 'question-' + i,
             t: 'mc',
             q: 'Matter question ' + (i + 1),
@@ -202,19 +225,31 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
       } else if (rpc === 'game_action') {
         const play = state.play
         assert.equal(args.p_version, play.version)
-        if (args.p_action === 'answer') {
+        if (args.p_action === 'item') {
+          const id = args.p_value
+          assert(state.bag[id] > 0)
+          state.bag[id]--
+          state.bag.version++
+          if (id === 'potion') play.h++
+          if (id === 'leaf') {
+            play.hint = true
+            play.hiddenOptions = [0]
+          }
+        } else if (args.p_action === 'answer') {
           play.ans = args.p_value
           play.ok = args.p_value === 1
           play.qs[play.i].a = 1
-          play.st++
+          if (!play.ok) play.h--
+          play.st = play.ok ? play.st + 1 : 0
           play.pick = play.st >= 2 && !play.pu
           if (play.pick) play.st = 0
         } else if (args.p_action === 'pick') {
           play.pick = false
           play.pu = args.p_value
         } else if (args.p_action === 'next') {
-          if (play.i < 2) {
+          if (play.i < 3) {
             play.i++
+            play.hint = false
             play.ans = null
             play.ok = null
           } else {
@@ -223,6 +258,8 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
               kind: 'result',
               win: true,
               gain: 7.5,
+              gold: 250,
+              gems: 0,
               first: true,
               n: 1,
               leveled: false,
@@ -230,6 +267,8 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
               accessory: '',
               attemptsLeft: 2,
             }
+            state.bag.gold += 250
+            state.bag.version++
             state.exp = 7.5
             state.chapterXp = 7.5
             state.quests[0].status = 'done'
@@ -338,9 +377,10 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
     await expect(
       page.getByRole('button', { name: 'Switch to night' }),
     ).toBeVisible()
-    await expect(
-      page.getByRole('button', { name: 'Buy coins (coming soon)' }),
-    ).toBeDisabled()
+    const dialog = page.getByRole('dialog')
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    const link = (name) => page.getByRole('link', { name, exact: true })
+    await expect(button('12,450 gold. Open shop')).toBeEnabled()
     for (const viewport of [
       { width: 1366, height: 768 },
       { width: 1363, height: 936 },
@@ -450,9 +490,50 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
     await expect(chapterHeading).toHaveText(chapter.title)
     assert.equal(accounts[alice].chapterId, chapter.id)
     await page.getByRole('button', { name: 'Hero', exact: true }).click()
-    await expect(page.getByRole('dialog')).toContainText('Chapter rank #1')
+    await expect(dialog).toContainText('Chapter rank #1')
+    await button('Boy').click()
+    await expect(button('Boy')).toHaveAttribute('aria-pressed', 'true')
+    await page.reload()
+    await expect(button('Boy')).toHaveAttribute('aria-pressed', 'true')
+    assert.equal(characters[alice], 'boy')
+    await button('Close').click()
+    await expect(page.getByRole('img', { name: 'Boy character' })).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await link('Shop').click()
+    await expect(dialog).toHaveAccessibleName('Village shop')
+    await button('Buy Healing draught for 80 gold').click()
+    await expect(dialog).toContainText('12,370')
+    await button('Buy Azure blade for 150 gems').click()
+    await expect(button('Azure blade owned')).toBeDisabled()
+    await expect(dialog).toContainText('170')
+    await link('View inventory').click()
+    await expect(dialog).toHaveAccessibleName('Inventory')
+    await expect(dialog).toContainText('× 4')
+    await button('Equip').click()
+    await expect(button('Unequip')).toBeVisible()
+    await page.reload()
+    await expect(button('Unequip')).toBeVisible()
+    assert.equal(accounts[alice].exp, 0)
+    assert.equal(accounts[alice].quests[0].attempts, 0)
+    await button('Close').click()
+    await button('12,370 gold. Open shop').click()
+    await expect(button('Azure blade owned')).toBeDisabled()
+    await button('Close').click()
+    await button('Hero').click()
+    await expect(dialog).toContainText('Azure blade')
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(dialog).toHaveCount(0)
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await link('Quests').click()
+    await expect(dialog).toHaveAccessibleName('Quests')
+    await expect(dialog.locator('.lobby-step')).toHaveCount(3)
+    await button('All quests').click()
+    await expect(
+      dialog.getByRole('button', { name: /States of Matter.*Locked/ }),
+    ).toBeDisabled()
+    await button('Continue quest').click()
+    await expect(button('Start quest')).toBeEnabled()
+    await button('Not now').click()
     await page.getByRole('button', { name: 'Play', exact: true }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: 'Start quest', exact: true }).click()
@@ -469,6 +550,17 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
       page.getByRole('heading', { name: 'Matter question 1' }),
     ).toBeVisible()
     assert.equal(accounts[alice].quests[0].attempts, 1)
+    await expect(button('Heal (4)')).toBeDisabled()
+    await page.getByRole('button', { name: /Solid/ }).click()
+    await page.getByRole('button', { name: /Next question/ }).click()
+    await button('Heal (4)').click()
+    await expect(button('Heal (3)')).toBeDisabled()
+    await button('Clue (8)').click()
+    await expect(button('Clue (7)')).toBeDisabled()
+    await expect(page.getByRole('button', { name: /Solid/ })).toBeDisabled()
+    await page.reload()
+    await expect(button('Clue (7)')).toBeDisabled()
+    await expect(button('Heal (3)')).toBeDisabled()
     for (let i = 0; i < 3; i++) {
       await page.getByRole('button', { name: /Liquid/ }).click()
       if (i === 1)
@@ -480,14 +572,14 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
     await expect(
       page.getByRole('heading', { name: 'Quest cleared!' }),
     ).toBeVisible()
+    await expect(dialog).toContainText('+250 gold')
     await page.getByRole('button', { name: 'Back to quest map' }).click()
+    await button('All quests').click()
     await expect(
       page.getByRole('button', { name: /Meet the Matter.*Cleared/ }),
     ).toBeVisible()
     await page.goto('http://127.0.0.1:4174/inventory')
-    await expect(
-      page.getByRole('heading', { name: 'Avatar inventory' }),
-    ).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Inventory' })).toBeVisible()
     await page.getByRole('button', { name: 'Equipped', exact: true }).click()
     await expect(
       page.getByRole('button', { name: 'Equip', exact: true }),
@@ -569,11 +661,12 @@ test('student lobby: character setup, enrollment, chapter carousel, play, refres
       .getByRole('link', { name: 'Quests', exact: true })
       .click()
     await expect(page).toHaveURL('http://127.0.0.1:4174/quests')
-    await page
-      .getByRole('navigation', { name: 'Main', exact: true })
-      .filter({ visible: true })
-      .getByRole('link', { name: 'Home', exact: true })
-      .click()
+    await expect(dialog).toContainText('Join a chapter')
+    await button('Back to chapters').click()
+    await expect(button('0 gold. Open shop')).toBeVisible()
+    await button('0 gems. Open shop').click()
+    await expect(button('Buy Azure blade for 150 gems')).toBeDisabled()
+    await button('Close').click()
     await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     accounts[bob].role = 'master'
     delete characters[bob]

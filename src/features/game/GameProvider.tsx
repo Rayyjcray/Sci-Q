@@ -1,3 +1,5 @@
+import type { ShopAction } from './shop'
+import { isLobbyPath } from './lobbyRoutes'
 import {
   useEffect,
   useLayoutEffect,
@@ -255,6 +257,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
     await backendTask(() => updateDashboard(() => fetchDashboard(id)))
   }
 
+  async function shopAction(item: ShopAction) {
+    if (!dashboard?.bag || busyRef.current)
+      throw new Error('Shop unavailable. Please try again.')
+    const version = dashboard.bag.version
+    try {
+      await backendTask(() =>
+        updateDashboard(() =>
+          gameRpc<Dashboard>('game_shop', { p_item: item, p_version: version }),
+        ),
+      )
+      fx('tap')
+    } catch (error) {
+      // Another tab may have spent some of this balance, or the reply may
+      // have been lost. Refresh the revision before allowing a new purchase.
+      await queryClient.invalidateQueries({ queryKey: ['game', userId] })
+      throw error
+    }
+  }
+
   async function remoteAction(
     action: string,
     value: number | string | null = null,
@@ -278,6 +299,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
           setModal(next.result)
           fx(next.result.win ? 'win' : 'lose')
         }
+        await updateDashboard(() => fetchDashboard())
+      } else if (action === 'item') {
+        fx('pu')
         await updateDashboard(() => fetchDashboard())
       }
     })
@@ -719,6 +743,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     openForgot,
     setBoardTab,
     toggleEquip,
+    shopAction,
+    consumeItem: (item) => void remoteAction('item', item).catch(() => {}),
     updateDraft,
     addQuest,
   }
@@ -728,7 +754,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div key={location.pathname} className={entrance}>
+      <div
+        key={isLobbyPath(location.pathname) ? '/dashboard' : location.pathname}
+        className={isLobbyPath(location.pathname) ? undefined : entrance}
+      >
         {children}
       </div>
       <div id="t" aria-live="polite">
@@ -743,6 +772,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         attempts={activeProfile.att}
         quests={dashboard?.quests}
         resultBoss={play?.boss}
+        blade={dashboard?.bag?.equipped}
         busy={busy}
         onClose={closeModal}
         onStart={startQuest}

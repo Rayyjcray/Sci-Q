@@ -1,3 +1,4 @@
+import { lobbyRoutes } from '../game/lobbyRoutes'
 import { homeFor, type Role } from '../game/content'
 
 // Resume only known routes belonging to the account's server-assigned role.
@@ -13,14 +14,6 @@ export function loginDestination(role: Role, next: string | null) {
   const paths =
     role !== 'student'
       ? ['/class', '/class/chapters', '/class/new', '/class/settings']
-      : [
-          '/dashboard',
-          '/quests',
-          '/play',
-          '/leaderboard',
-          '/avatar',
-          '/inventory',
-          '/settings',
-        ]
+      : [...Object.keys(lobbyRoutes), '/play', '/leaderboard', '/settings']
   return next && paths.includes(next) ? next : homeFor(role)
 }

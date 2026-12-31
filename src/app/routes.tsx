@@ -7,10 +7,9 @@ import { AuthErrorPage } from '../pages/AuthErrorPage'
 import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
-import { AvatarPage } from '../pages/student/AvatarPage'
+import { lobbyRoutes } from '../features/game/lobbyRoutes'
 import { LeaderboardPage } from '../pages/student/LeaderboardPage'
 import { PlayPage } from '../pages/student/PlayPage'
-import { QuestMapPage } from '../pages/student/QuestMapPage'
 import { CreateQuestPage } from '../pages/teacher/CreateQuestPage'
 import { RosterPage } from '../pages/teacher/RosterPage'
 import { StudentDashboardPage } from '../pages/student/StudentDashboardPage'
@@ -34,14 +33,14 @@ export const router = createBrowserRouter([
         element: <RequireRole role="student" />,
         children: [
           { path: '/play', element: <PlayPage /> },
+          ...Object.entries(lobbyRoutes).map(([path, panel]) => ({
+            path,
+            element: <StudentDashboardPage panel={panel} />,
+          })),
           {
             element: <AppShell />,
             children: [
-              { path: '/dashboard', element: <StudentDashboardPage /> },
-              { path: '/quests', element: <QuestMapPage /> },
               { path: '/leaderboard', element: <LeaderboardPage /> },
-              { path: '/avatar', element: <AvatarPage /> },
-              { path: '/inventory', element: <AvatarPage /> },
               { path: '/settings', element: <SettingsPage /> },
             ],
           },

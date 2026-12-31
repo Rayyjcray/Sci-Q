@@ -1,12 +1,9 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../../features/auth/hooks/useAuth'
 import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
-import {
-  getCharacter,
-  CHARACTERS,
-} from '../../features/game/characters/character'
-import { QUEST_TITLES } from '../../features/game/content'
+import type { Character } from '../../features/game/characters/character'
+import { accessoryArt } from '../../features/landing/art/accessories'
+import { ACCESSORIES, QUEST_TITLES } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { DashboardIcon } from './DashboardIcon'
 
@@ -85,23 +82,34 @@ function CurrentQuest() {
   )
 }
 
-function Explorer() {
-  const { session } = useAuth()
-  const character =
-    getCharacter(session?.user.user_metadata.character) ?? CHARACTERS[1]
+function Explorer({ character }: { character: Character }) {
+  const { profile } = useGame()
   return (
-    <CharacterIdleSprite
-      character={character}
-      className="lobby-sprite"
-      label={`${character.label} character`}
-    />
+    <span className="lobby-sprite">
+      <CharacterIdleSprite
+        character={character}
+        className="lobby-character"
+        label={`${character.label} character`}
+      />
+      {ACCESSORIES.map(({ key }) =>
+        profile.eq[key] ? (
+          <img
+            key={key}
+            data-item={key}
+            className="lobby-overlay"
+            alt=""
+            src={accessoryArt[key]}
+          />
+        ) : null,
+      )}
+    </span>
   )
 }
 
 const demoChapter = { id: 'demo', title: 'Matter' }
 
-type Props = { showChapters: () => void }
-export function ChapterCarousel({ showChapters }: Props) {
+type Props = { showChapters: () => void; character: Character }
+export function ChapterCarousel({ showChapters, character }: Props) {
   const { dashboard, busy, selectChapter } = useGame()
   const chapters = dashboard ? dashboard.chapters : [demoChapter]
   const count = chapters.length
@@ -177,7 +185,7 @@ export function ChapterCarousel({ showChapters }: Props) {
           {count === 0 && (
             <article className="lobby-card" data-pos="0">
               <div className="lobby-scene" data-scene="matter">
-                <Explorer />
+                <Explorer character={character} />
               </div>
               <div className="lobby-details">
                 <span className="lobby-number">Chapter access</span>
@@ -207,7 +215,7 @@ export function ChapterCarousel({ showChapters }: Props) {
                   className="lobby-scene"
                   data-scene={sceneFor(item.title, index)}
                 >
-                  {current && <Explorer />}
+                  {current && <Explorer character={character} />}
                 </div>
                 <div className="lobby-details">
                   <span className="lobby-number">
