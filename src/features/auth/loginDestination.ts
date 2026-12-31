@@ -14,6 +14,6 @@ export function loginDestination(role: Role, next: string | null) {
   const paths =
     role !== 'student'
       ? ['/class', '/class/chapters', '/class/new', '/class/settings']
-      : [...Object.keys(lobbyRoutes), '/play', '/leaderboard']
+      : [...Object.keys(lobbyRoutes), '/play']
   return next && paths.includes(next) ? next : homeFor(role)
 }

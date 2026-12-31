@@ -40,7 +40,7 @@ export function HeroPanel({
   hero: ReturnType<typeof useHero>
   blade: boolean
 }) {
-  const { profile, dashboard } = useGame()
+  const { profile, dashboard, setBoardTab } = useGame()
   const level = levelOf(profile.exp)
   const rank = dashboard?.leaderboard.find((row) => row.you)?.rank
   const total = dashboard?.quests.length ?? QUEST_TITLES.length
@@ -96,10 +96,15 @@ export function HeroPanel({
       <Link className="lobby-button" replace to="/inventory">
         View inventory
       </Link>
+      <Link
+        className="lobby-button lobby-rank-link"
+        to="/leaderboard"
+        onClick={() => setBoardTab('c')}
+      >
+        <DashboardIcon name="ranks" /> Leaderboard
+        <small>Chapter rank {rank ? '#' + rank : '—'}</small>
+      </Link>
       <div className="lobby-links">
-        <Link to="/leaderboard" title="Leaderboard">
-          <DashboardIcon name="ranks" /> Chapter rank {rank ? '#' + rank : '—'}
-        </Link>
         <Link to="/settings">Profile picture settings</Link>
       </div>
     </>

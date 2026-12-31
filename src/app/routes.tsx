@@ -8,7 +8,6 @@ import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { lobbyRoutes } from '../features/game/lobbyRoutes'
-import { LeaderboardPage } from '../pages/student/LeaderboardPage'
 import { PlayPage } from '../pages/student/PlayPage'
 import { CreateQuestPage } from '../pages/teacher/CreateQuestPage'
 import { RosterPage } from '../pages/teacher/RosterPage'
@@ -37,10 +36,6 @@ export const router = createBrowserRouter([
             path,
             element: <StudentDashboardPage panel={panel} />,
           })),
-          {
-            element: <AppShell />,
-            children: [{ path: '/leaderboard', element: <LeaderboardPage /> }],
-          },
         ],
       },
       {

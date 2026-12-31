@@ -4,6 +4,7 @@ import { AppVersion } from '../../components/ui/AppVersion'
 import type { LobbyPanel } from '../../features/game/lobbyRoutes'
 import { ChapterControls } from '../../features/game/ChapterControls'
 import { HeroPanel, Portrait } from './HeroPanel'
+import { LeaderboardPanel } from './LeaderboardPanel'
 import { ProfilePanel } from './ProfilePanel'
 import { useHero } from './useHero'
 import { expToNext, fmt, levelOf, levelPct } from '../../features/game/content'
@@ -19,6 +20,7 @@ import './LobbyPanels.css'
 
 const titles = {
   hero: 'Hero',
+  leaderboard: 'Leaderboard',
   settings: 'Settings',
   profile: 'Profile settings',
   chapters: 'My chapters',
@@ -168,6 +170,7 @@ function DashboardPanel({
       {(panel === 'inventory' || panel === 'shop') && (
         <BackpackPanel shop={panel === 'shop'} />
       )}
+      {panel === 'leaderboard' && <LeaderboardPanel />}
       {panel === 'quests' && <QuestMapPanel dismiss={dismiss} />}
       {panel === 'profile' && <ProfilePanel character={hero.character} />}
       {panel === 'chapters' && (

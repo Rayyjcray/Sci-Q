@@ -2,6 +2,7 @@
 export const lobbyRoutes = {
   '/dashboard': null,
   '/hero': 'hero',
+  '/leaderboard': 'leaderboard',
   '/inventory': 'inventory',
   '/avatar': 'inventory',
   '/quests': 'quests',

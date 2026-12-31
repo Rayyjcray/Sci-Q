@@ -5,7 +5,7 @@ import { expect } from '@playwright/test'
 import { createServer } from 'vite'
 import { launchBrowser } from './launch-browser.mjs'
 
-test('student lobby: character setup, enrollment, chapter carousel, shop, items, play, refresh recovery, inventory and settings', async () => {
+test('student lobby: character setup, enrollment, chapter carousel, shop, items, play, refresh recovery, inventory, settings and leaderboard', async () => {
   process.env.VITE_SUPABASE_URL = 'http://127.0.0.1:54399'
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'test-public-key'
   const server = await createServer({
@@ -293,7 +293,7 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
           state.chapterId = args.p_chapter
         }
         if (state.chapterId && state.chapterId !== chapter.id)
-          response = { ...state, quests: [] }
+          response = { ...state, quests: [], leaderboard: [] }
       } else {
         throw new Error('Unexpected RPC: ' + rpc)
       }
@@ -467,6 +467,12 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     await expect(
       activeCard.getByRole('link', { name: 'View quests' }),
     ).toBeVisible()
+    await button('Hero').click()
+    await dialog.getByRole('link', { name: /Leaderboard/ }).click()
+    await expect(dialog).toHaveAccessibleName('Leaderboard')
+    await expect(dialog).toContainText('Forces and Motion')
+    await expect(dialog).toContainText('No scores yet')
+    await button('Close').click()
     await page.getByRole('button', { name: 'Journey', exact: true }).click()
     await page.getByLabel('Enrollment code', { exact: true }).press('ArrowLeft')
     await expect(chapterHeading).toHaveText('Forces and Motion')
@@ -608,10 +614,50 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await button('Close').click()
     await expect(page).toHaveURL(/\/dashboard$/)
+    accounts[alice].overall = Array.from({ length: 24 }, (_, i) => ({
+      id: i === 23 ? alice : 'student-' + i,
+      name:
+        i === 23
+          ? 'Alice'
+          : i === 2
+            ? 'VeryLongStudentNameWithoutSpaces'
+            : 'Student ' + (i + 1),
+      score: i === 23 ? 17.5 : i < 2 ? 100 : 100 - i,
+      rank: i === 1 ? 1 : i + 1,
+      you: i === 23,
+    }))
     await page.goto('http://127.0.0.1:4174/leaderboard')
-    await expect(page.getByText('Alice (you)', { exact: true })).toBeVisible()
-    await expect(page.getByText('7.5 EXP', { exact: true })).toBeVisible()
-    await page.goto('http://127.0.0.1:4174/dashboard')
+    await expect(dialog).toHaveAccessibleName('Leaderboard')
+    await expect(page.locator('.lobby-sky')).toBeVisible()
+    await expect(button('This chapter')).toHaveAttribute('aria-pressed', 'true')
+    await expect(dialog).toContainText(chapter.title)
+    await expect(dialog.getByText('Alice (you)', { exact: true })).toBeVisible()
+    await expect(dialog.getByText('7.5 EXP', { exact: true })).toBeVisible()
+    await button('Overall').click()
+    await expect(button('Overall')).toHaveAttribute('aria-pressed', 'true')
+    await expect(dialog).toContainText('Cumulative EXP')
+    await expect(dialog.locator('[data-rank="1"]')).toHaveCount(2)
+    await expect(dialog.locator('[data-rank="2"]')).toHaveCount(0)
+    await page.setViewportSize({ width: 320, height: 568 })
+    const rankings = dialog.getByRole('list', { name: 'All chapters rankings' })
+    assert(
+      await rankings.evaluate(
+        (list) =>
+          list.scrollWidth <= list.clientWidth &&
+          list.scrollHeight > list.clientHeight,
+      ),
+    )
+    const myScore = rankings.locator('li[aria-current="true"]')
+    await expect(myScore).not.toBeInViewport()
+    await button('Your rank #24').click()
+    await expect(myScore).toBeFocused()
+    await expect(myScore).toBeInViewport({ ratio: 1 })
+    await expect(myScore).toContainText('17.5 EXP')
+    await button('This chapter').click()
+    await expect(dialog.getByRole('listitem')).toHaveCount(1)
+    await expect(dialog).toContainText('7.5 EXP')
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     await page.setViewportSize({ width: 390, height: 844 })
     await page.screenshot({
       path: 'test-results/dashboard-mobile.png',
@@ -669,6 +715,12 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
       await page.goto('http://127.0.0.1:4174/login' + next)
       await expect(page).toHaveURL('http://127.0.0.1:4174/dashboard')
     }
+    await page.goto('http://127.0.0.1:4174/login?next=/leaderboard')
+    await expect(page).toHaveURL('http://127.0.0.1:4174/leaderboard')
+    await expect(dialog).toContainText('Join a chapter to see its leaderboard.')
+    await expect(dialog.getByLabel('Enrollment code')).toBeVisible()
+    await expect(dialog).not.toContainText('Alice')
+    await button('Close').click()
     await page.goto('http://127.0.0.1:4174/login?next=/quests')
     await expect(page).toHaveURL('http://127.0.0.1:4174/quests')
     await page.goto('http://127.0.0.1:4174/dashboard')

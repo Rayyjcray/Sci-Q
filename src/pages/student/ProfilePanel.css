@@ -19,21 +19,8 @@
 }
 .profile-identity {
   --portrait-size: clamp(76px, 10dvh, 94px);
-  position: relative;
+  --banner-height: calc(var(--portrait-size) + 4px);
   padding-top: 32px;
-}
-.profile-identity::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--portrait-size) + 4px);
-  border: 2px solid var(--brown);
-  border-radius: 8px;
-  background: url('/dashboard/chapters/motion.webp') center 14% / cover;
-}
-[data-theme='dark'] .profile-identity::before {
-  background-image: url('/dashboard/chapters/waves.webp');
-  background-position: center top;
 }
 .lobby-profile .profile-identity .lobby-portrait {
   position: relative;

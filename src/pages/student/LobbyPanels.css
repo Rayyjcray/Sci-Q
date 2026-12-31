@@ -27,6 +27,22 @@
 .lobby-panel [role='alert'] {
   color: #902c18;
 }
+.lobby-banner {
+  position: relative;
+}
+.lobby-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--banner-height);
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  background: url('/dashboard/chapters/motion.webp') center 14% / cover;
+}
+[data-theme='dark'] .lobby-banner::before {
+  background-image: url('/dashboard/chapters/waves.webp');
+  background-position: center top;
+}
 .lobby-panel .lobby-portrait {
   width: 64px;
 }

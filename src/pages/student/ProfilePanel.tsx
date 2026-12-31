@@ -14,7 +14,7 @@ export function ProfilePanel({ character }: { character: Character }) {
     <div className="lobby-profile">
       <ProfilePictureSettings
         preview={
-          <header className="profile-identity">
+          <header className="lobby-banner profile-identity">
             <Portrait character={character} />
             <h3>
               {profile.name || 'Explorer'}{' '}
