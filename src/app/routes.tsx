@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
-import { AppShell } from '../components/layout/AppShell'
+import { QuestMasterDashboard } from '../pages/teacher/QuestMasterDashboard'
 import { RequireRole } from '../components/layout/RequireRole'
 import { RootLayout } from '../components/layout/RootLayout'
 import { AuthCallbackPage } from '../pages/AuthCallbackPage'
@@ -12,7 +12,7 @@ import { PlayPage } from '../pages/student/PlayPage'
 import { CreateQuestPage } from '../pages/teacher/CreateQuestPage'
 import { RosterPage } from '../pages/teacher/RosterPage'
 import { StudentDashboardPage } from '../pages/student/StudentDashboardPage'
-import { SettingsPage } from '../pages/student/SettingsPage'
+import { SettingsPage } from '../pages/teacher/SettingsPage'
 import { ChapterAccessPage } from '../pages/teacher/ChapterAccessPage'
 
 export const router = createBrowserRouter([
@@ -42,7 +42,7 @@ export const router = createBrowserRouter([
         element: <RequireRole role="master" />,
         children: [
           {
-            element: <AppShell />,
+            element: <QuestMasterDashboard />,
             children: [
               { path: '/class', element: <RosterPage /> },
               { path: '/class/chapters', element: <ChapterAccessPage /> },

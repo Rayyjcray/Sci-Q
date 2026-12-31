@@ -82,6 +82,7 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     }
     const characters = {}
     let rejectCharacterSave = true
+    let rejectFirstCode = true
     const session = (id, name) => {
       const exp = Math.floor(Date.now() / 1000) + 3600
       const encode = (value) =>
@@ -291,6 +292,24 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
         const item = state.inventory.find((item) => item.key === args.p_key)
         assert(item.owned)
         item.equipped = !item.equipped
+      } else if (rpc === 'game_teacher_chapters') {
+        assert.equal(state.role, 'master')
+        response = [
+          { ...chapter, questCount: 2, published: true },
+          { id: 'chapter-2', title: 'Motion', questCount: 0, published: false },
+        ]
+      } else if (rpc === 'game_chapter_code') {
+        assert.equal(state.role, 'master')
+        assert.equal(args.p_chapter, chapter.id)
+        if (rejectFirstCode) {
+          rejectFirstCode = false
+          await route.fulfill({
+            status: 400,
+            json: { message: 'Could not get code.' },
+          })
+          return
+        }
+        response = 'SCIQ123456'
       } else if (rpc === 'game_settings') {
         state.theme = args.p_theme
         state.mute = args.p_mute
@@ -853,11 +872,162 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     await expect(
       page.getByRole('heading', { name: 'Chapter 1 students' }),
     ).toBeVisible()
+    await checkTeacherDashboard(page)
+    assert.equal(accounts[bob].theme, 'light')
+    assert.equal(accounts[bob].mute, true)
     assert.equal(errors.length, 0, errors.join('\n'))
     console.log(
-      'Verified character setup, dashboard enrollment, play, refresh, rewards, inventory, settings, mobile layout and account switch.',
+      'Verified character setup, dashboard enrollment, play, refresh, rewards, inventory, settings, mobile layout, account switch and Quest Master tools.',
     )
     await context.close()
+  } finally {
+    await browser?.close()
+    await server.close()
+  }
+})
+
+async function checkTeacherDashboard(page) {
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const link = (name) => page.getByRole('link', { name, exact: true })
+  const main = page.getByRole('main')
+  const checkLayout = async () => {
+    for (const viewport of [
+      { width: 1366, height: 768 },
+      { width: 768, height: 1024 },
+      { width: 844, height: 390 },
+      { width: 320, height: 568 },
+    ]) {
+      await page.setViewportSize(viewport)
+      for (const selector of ['.master-scroll', '.lobby-nav']) {
+        assert(
+          await page
+            .locator(selector)
+            .evaluate((el) => el.scrollWidth <= el.clientWidth),
+          selector + ' overflow at ' + viewport.width,
+        )
+      }
+    }
+  }
+
+  await expect(link('Admin')).toHaveCount(0)
+  await expect(link('Students')).toHaveAttribute('aria-current', 'page')
+  const rows = main.getByRole('table').locator('tbody tr')
+  await expect(rows).toHaveCount(6)
+  await checkLayout()
+  await button('Review support list').click()
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText('Ken T.')
+  await expect(rows.last()).toContainText('35%')
+  await button('Show all students').click()
+  await expect(rows).toHaveCount(6)
+  await button('Switch to day').click()
+  await expect(button('Switch to night')).toBeEnabled()
+
+  await link('Chapter access').click()
+  await expect(main.getByText('Not published yet')).toBeVisible()
+  const showCode = button('Show enrollment code')
+  await expect(showCode).toHaveCount(1)
+  await showCode.click()
+  await expect(main.getByRole('alert')).toHaveText('Could not get code.')
+  await expect(showCode).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(main.getByLabel('Enrollment code')).toHaveText('SCIQ123456')
+  await checkLayout()
+  await expect(button('Hide enrollment code')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('SCIQ123456')).toHaveCount(0)
+
+  await link('Create quest').click()
+  await button('Add quest').click()
+  await expect(main.getByRole('alert')).toContainText('at least 3 characters')
+  const title = page.getByLabel('Quest title')
+  await expect(title).toBeFocused()
+  await title.fill('Gravity')
+  await page.getByLabel('Quest type').selectOption('Image identification')
+  await button('Hard').click()
+  await page.getByLabel('Attempts').fill('2')
+  await page.getByLabel('Time limit').selectOption('10 minutes')
+  await page.getByLabel('Show feedback after each answer').uncheck()
+  for (const npc of ['Slime', 'Golem', 'Wisp']) {
+    await button(npc).click()
+    await expect(button(npc)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByAltText(npc + ' preview')).toBeVisible()
+  }
+  await checkLayout()
+  await button('Add quest').click()
+  await expect(page.getByText(/Publish chapter quests through/)).toBeVisible()
+  await expect(main).toContainText('2 of 10 regular quests')
+  await expect(title).toHaveValue('Gravity')
+
+  await link('Settings').click()
+  await expect(main).toContainText('bob@aup.edu.ph')
+  await expect(main).toContainText('Quest Master')
+  await checkLayout()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles('public/landing/student.webp')
+  await expect(
+    page.getByRole('dialog', { name: 'Crop profile picture' }),
+  ).toBeVisible()
+  await button('Cancel').click()
+  await main.getByRole('button', { name: 'Sound effects' }).click()
+  await link('Students').click()
+  await expect(link('Students')).toHaveAttribute('aria-current', 'page')
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: 'Sound effects' }),
+  ).toHaveAttribute('aria-pressed', 'false')
+  await link('Profile picture settings').click()
+  await expect(page).toHaveURL(/class\/settings$/)
+  await main.getByRole('button', { name: 'Log out' }).click()
+  await expect(page).toHaveURL('http://127.0.0.1:4174/')
+}
+
+test('Quest Master demo adds quests before the boss and respects the chapter limit', async () => {
+  process.env.VITE_SUPABASE_URL = ''
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY = ''
+  const server = await createServer({
+    server: { host: '127.0.0.1', port: 4174, strictPort: true },
+  })
+  let browser
+  try {
+    await server.listen()
+    browser = await launchBrowser()
+    const page = await browser.newPage({ reducedMotion: 'reduce' })
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'sciq',
+        JSON.stringify({
+          role: 'master',
+          email: 'teacher@aup.edu.ph',
+          name: 'Demo',
+        }),
+      ),
+    )
+    await page.goto('http://127.0.0.1:4174/class/new')
+    await page.getByLabel('Quest type').selectOption('Short answer')
+    await page.getByRole('button', { name: 'Medium' }).click()
+    const title = page.getByLabel('Quest title')
+    const add = page.getByRole('button', { name: 'Add quest' })
+    for (let i = 3; i <= 10; i++) {
+      await title.fill('Test quest ' + i)
+      await add.click()
+      await expect(title).toHaveValue('')
+    }
+    const quests = page.getByRole('listitem')
+    await expect(quests).toHaveCount(11)
+    await expect(quests.nth(9)).toContainText('Test quest 10')
+    await expect(quests.nth(9)).toContainText('Short answer · Medium')
+    await expect(quests.last()).toContainText('Boss')
+    await title.fill('Extra quest')
+    await add.click()
+    await expect(
+      page.getByText('Chapter 1 already has 10 quests.'),
+    ).toBeVisible()
+    await expect(quests).toHaveCount(11)
+    await page.getByRole('link', { name: 'Chapter access' }).click()
+    await expect(
+      page.getByText(/Sign in with a Quest Master account/),
+    ).toBeVisible()
   } finally {
     await browser?.close()
     await server.close()

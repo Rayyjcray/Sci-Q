@@ -1,4 +1,4 @@
-import { lobbyRoutes } from '../game/lobbyRoutes'
+import { lobbyRoutes, masterRoutes } from '../game/lobbyRoutes'
 import { homeFor, type Role } from '../game/content'
 
 // Resume only known routes belonging to the account's server-assigned role.
@@ -13,7 +13,7 @@ export function loginDestination(role: Role, next: string | null) {
   if (role === 'super_admin' && next && adminPaths.includes(next)) return next
   const paths =
     role !== 'student'
-      ? ['/class', '/class/chapters', '/class/new', '/class/settings']
+      ? Object.keys(masterRoutes)
       : [...Object.keys(lobbyRoutes), '/play']
   return next && paths.includes(next) ? next : homeFor(role)
 }

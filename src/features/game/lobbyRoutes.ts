@@ -12,6 +12,13 @@ export const lobbyRoutes = {
 
 export type LobbyPanel = (typeof lobbyRoutes)[keyof typeof lobbyRoutes]
 
+export const masterRoutes = {
+  '/class': 'Students',
+  '/class/chapters': 'Chapter access',
+  '/class/new': 'Create quest',
+  '/class/settings': 'Settings',
+} as const
+
 export function isLobbyPath(path: string) {
-  return Object.hasOwn(lobbyRoutes, path)
+  return Object.hasOwn(lobbyRoutes, path) || Object.hasOwn(masterRoutes, path)
 }

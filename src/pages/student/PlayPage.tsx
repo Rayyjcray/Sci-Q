@@ -13,7 +13,8 @@ import { useGame } from '../../features/game/useGame'
 import { cx } from '../../lib/cx'
 import { ItemIcon } from './BackpackPanel'
 import { DashboardIcon } from './DashboardIcon'
-import { DashboardSky } from './StudentDashboardPage'
+import { DashboardSky } from '../../components/layout/DashboardSky'
+import { ThemeControls } from '../../components/ui/ThemeControls'
 import { QuestScene } from './QuestScene'
 import './PlayPage.css'
 
@@ -41,8 +42,7 @@ function QuestTimer({ deadline }: { deadline: string }) {
 }
 
 function QuestHeader({ play, boss }: { play: PlayState; boss: boolean }) {
-  const { busy, requestLeave, toggleMute, profile, toggleTheme, theme } =
-    useGame()
+  const { busy, requestLeave } = useGame()
   return (
     <header className="quest-header">
       <button
@@ -59,29 +59,7 @@ function QuestHeader({ play, boss }: { play: PlayState; boss: boolean }) {
         </span>
         <h2>{play.title ?? QUEST_TITLES[play.n - 1]}</h2>
       </div>
-      <div className="quest-tools">
-        <button
-          type="button"
-          className="lobby-balance"
-          disabled={busy}
-          onClick={toggleMute}
-          aria-label="Sound effects"
-          aria-pressed={!profile.mute}
-          title={profile.mute ? 'Sound off' : 'Sound on'}
-        >
-          <DashboardIcon name="speaker" />
-          <span>Sound {profile.mute ? 'off' : 'on'}</span>
-        </button>
-        <button
-          type="button"
-          className="lobby-tool"
-          disabled={busy}
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to day' : 'Switch to night'}
-        >
-          <DashboardIcon name={theme === 'dark' ? 'moon' : 'sun'} />
-        </button>
-      </div>
+      <ThemeControls />
     </header>
   )
 }

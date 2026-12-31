@@ -1,12 +1,16 @@
-import type { Character } from '../../features/game/characters/character'
-import { levelOf } from '../../features/game/content'
+import type { ReactNode } from 'react'
 import { useGame } from '../../features/game/useGame'
 import { ProfilePictureSettings } from '../../features/profile/ProfilePictureSettings'
 import { DashboardIcon } from './DashboardIcon'
-import { Portrait } from './HeroPanel'
 import './ProfilePanel.css'
 
-export function ProfilePanel({ character }: { character: Character }) {
+export function ProfilePanel({
+  portrait,
+  badge,
+}: {
+  portrait: ReactNode
+  badge: string
+}) {
   const { profile, theme, toggleMute, toggleTheme, dashboard, busy, logout } =
     useGame()
 
@@ -15,10 +19,9 @@ export function ProfilePanel({ character }: { character: Character }) {
       <ProfilePictureSettings
         preview={
           <header className="lobby-banner profile-identity">
-            <Portrait character={character} />
+            {portrait}
             <h3>
-              {profile.name || 'Explorer'}{' '}
-              <span>Lv. {levelOf(profile.exp)}</span>
+              {profile.name || 'Explorer'} <span>{badge}</span>
             </h3>
             <p>{profile.email}</p>
           </header>

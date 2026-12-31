@@ -38,24 +38,6 @@
   color: var(--ink);
   font-size: inherit;
 }
-.quest-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: end;
-}
-.quest-tools [aria-pressed='false'] svg {
-  filter: grayscale(1);
-}
-.quest-tools [aria-pressed='false']:after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  width: 26px;
-  height: 3px;
-  background: var(--ink);
-  transform: rotate(-45deg);
-}
 .quest-title {
   text-align: center;
   text-shadow: 0 3px #133856;
@@ -338,15 +320,6 @@
   font-weight: 600;
 }
 @media (max-width: 960px) {
-  .quest-tools .lobby-balance span {
-    display: none;
-  }
-  .quest-tools .lobby-balance {
-    padding: 0 8px;
-  }
-  .quest-tools [aria-pressed='false']:after {
-    left: 8px;
-  }
   .quest-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }

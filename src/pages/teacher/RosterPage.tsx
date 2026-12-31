@@ -1,52 +1,96 @@
-import { ROSTER } from '../../features/game/content'
+import { useState } from 'react'
+import { PixelIcon } from '../../components/pixel/sprites'
+import { ROSTER, QUEST_TITLES } from '../../features/game/content'
+
+const needingSupport = ROSTER.filter((student) => student[3])
+const quests = QUEST_TITLES.length
 
 export function RosterPage() {
-  const need = ROSTER.filter((student) => student[3]).length
+  const [supportOnly, setSupportOnly] = useState(false)
+  const students = supportOnly ? needingSupport : ROSTER
   return (
     <>
-      <h1 style={{ fontSize: '1.6rem', marginBottom: '.2rem' }}>Chapter 1 students</h1>
-      <p className="muted" style={{ marginBottom: '1rem' }}>
-        {need ? `${need} students may need support. Their average score is below 40%.` : 'Everyone is on track.'}
-      </p>
-      <div className="card tw">
-        <table>
-          <caption className="sr-only">Student progress</caption>
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Quests cleared</th>
-              <th>Average score</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ROSTER.map(([name, cleared, score, support]) => (
-              <tr key={name}>
-                <td>
-                  <b>{name}</b>
-                </td>
-                <td style={{ minWidth: 150 }}>
-                  <div className="bar b">
-                    <i style={{ width: `${(cleared / 11) * 100}%` }} />
-                  </div>
-                  <span className="muted" style={{ fontSize: '.8rem' }}>
-                    {cleared} of 11
-                  </span>
-                </td>
-                <td>{cleared ? `${score}%` : 'Not started'}</td>
-                <td>
-                  {support ? (
-                    <span className="chip bad">Needs support</span>
-                  ) : cleared ? (
-                    <span className="chip ok">On track</span>
-                  ) : (
-                    <span className="chip">Not started</span>
-                  )}
-                </td>
+      <h1>Chapter 1 students</h1>
+      <div className="master-roster">
+        <aside className="lobby-panel master-overview">
+          <div className="master-landscape" aria-hidden="true" />
+          <div className="master-summary">
+            <span className="lobby-number">Sample roster</span>
+            <h2>{ROSTER.length} students</h2>
+            <p>
+              {needingSupport.length
+                ? `${needingSupport.length} students are flagged for support with average scores below 40%.`
+                : 'Everyone is on track.'}
+            </p>
+          </div>
+          {needingSupport.length > 0 && (
+            <button
+              type="button"
+              className="lobby-button primary"
+              aria-controls="student-progress"
+              onClick={() => setSupportOnly(!supportOnly)}
+            >
+              {supportOnly ? 'Show all students' : 'Review support list'}
+            </button>
+          )}
+        </aside>
+        <section className="lobby-panel master-progress" id="student-progress">
+          <h2 aria-live="polite">
+            {supportOnly ? 'Students needing support' : 'Student progress'}
+          </h2>
+          <table>
+            <caption className="sr-only">Student progress</caption>
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">Quests cleared</th>
+                <th scope="col">Average score</th>
+                <th scope="col">Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {students.map(([name, cleared, score, support]) => (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  <td className="master-cleared">
+                    <div className="master-meter" aria-hidden="true">
+                      {Array.from({ length: quests }, (_, i) => (
+                        <i key={i} data-done={i < cleared} />
+                      ))}
+                    </div>
+                    <span>
+                      {cleared} of {quests}
+                      <span className="sr-only"> quests cleared</span>
+                    </span>
+                  </td>
+                  <td className="master-score">
+                    {cleared ? (
+                      <>
+                        {score}%<span> avg.</span>
+                      </>
+                    ) : (
+                      'Not started'
+                    )}
+                  </td>
+                  <td>
+                    {support ? (
+                      <span className="master-tag warn">
+                        <b aria-hidden="true">!</b> Needs support
+                      </span>
+                    ) : cleared ? (
+                      <span className="master-tag good">
+                        <PixelIcon name="check" size={13} />
+                        On track
+                      </span>
+                    ) : (
+                      <span className="master-tag">Not started</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       </div>
     </>
   )
