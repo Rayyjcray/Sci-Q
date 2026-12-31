@@ -1,0 +1,167 @@
+.battleScene {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(transparent 57%, #163b2c88),
+    url('/landing/clearing.webp') center/cover;
+  min-height: clamp(460px, 52vw, 830px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: max(220px, 26vw) 4% 2%;
+  color: #432f28;
+  --enemy-x: 74%;
+  --enemy-y: 29%;
+  & #es {
+    top: var(--enemy-y);
+    left: var(--enemy-x);
+    translate: -50% -50%;
+    width: clamp(140px, 19%, 300px);
+    filter: drop-shadow(0 10px 3px #28234350);
+  }
+  & .fx {
+    top: var(--enemy-y);
+    left: var(--enemy-x);
+    translate: -50% -50%;
+  }
+  & .pj.go {
+    animation-name: quest-shot;
+  }
+  & .battlePrompt {
+    display: flex;
+    align-items: end;
+    gap: 3%;
+  }
+  & #ps {
+    width: 22%;
+    position: relative;
+    flex-shrink: 0;
+  }
+  & .spr img {
+    width: 100%;
+    image-rendering: pixelated;
+  }
+  & .dialogue {
+    flex: 1;
+    margin-bottom: 2%;
+  }
+  & .battleStats {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    padding: 0 4%;
+  }
+  & .battleStats b {
+    background: #f4e5bf;
+    clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+    padding: 4px 30px 4px 15px;
+    font: 700 clamp(16px, 1.5vw, 24px) var(--d);
+  }
+  & .life {
+    display: flex;
+    gap: 6px;
+    filter: drop-shadow(0 2px 1px #491f1f);
+    padding-bottom: 4px;
+  }
+  & .paper {
+    display: grid;
+    align-content: center;
+    min-height: clamp(90px, 10vw, 150px);
+    padding: 16px 5%;
+    font-size: clamp(16px, 1.45vw, 23px);
+    line-height: 1.4;
+  }
+  & #demo {
+    text-align: center;
+    margin-top: 1%;
+  }
+  & .answers,
+  & .mv,
+  & .battleActions {
+    display: flex;
+    gap: 2%;
+    justify-content: center;
+    max-width: 80%;
+    margin: auto;
+  }
+  & #demo button:not(.btn) {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    padding: 10px 4px;
+    margin: 0;
+    text-align: center;
+    border: 2px solid #dec597;
+    border-radius: 6px;
+    background: #faeecf;
+    color: #3e2d23;
+    box-shadow: 0 3px #57352288;
+    font: 700 clamp(17px, 1.5vw, 24px) var(--d);
+  }
+  & #demo button:not(.btn):disabled {
+    background: #eaa695;
+    opacity: 1;
+    text-decoration: line-through;
+  }
+  & #demo button:not(.btn):enabled:is(:hover, :focus-visible) {
+    background: #ffda76;
+    transform: translateY(-2px);
+  }
+  & #demo p {
+    color: white;
+    font-weight: 800;
+    text-shadow: 0 1px 4px #19331c;
+    font-size: clamp(13px, 1.1vw, 18px);
+    margin-top: 12px;
+  }
+}
+@keyframes quest-shot {
+  from {
+    left: 15%;
+    top: 72%;
+    opacity: 1;
+  }
+  to {
+    left: var(--enemy-x);
+    top: var(--enemy-y);
+    opacity: 1;
+  }
+}
+@media (max-width: 720px) {
+  .battleScene {
+    padding: 154px 3% 16px;
+    --enemy-y: 21%;
+    --enemy-x: 72%;
+    & #es {
+      width: 112px;
+    }
+    & #ps {
+      position: absolute;
+      width: 100px;
+      top: 30px;
+      left: 6%;
+    }
+    & .battleStats b {
+      font-size: 16px;
+    }
+    & .answers,
+    & .mv,
+    & .battleActions {
+      max-width: 100%;
+    }
+    & .mv {
+      display: grid;
+      gap: 8px;
+    }
+    & .battleActions {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    & .dialogue {
+      margin-bottom: 8px;
+    }
+    & #demo p {
+      font-size: 12px;
+    }
+  }
+}

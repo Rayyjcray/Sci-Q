@@ -1,0 +1,906 @@
+/* Scroll the lesson content independently of the sky and the game navigation. */
+.student-lobby.master-lobby {
+  min-height: 0;
+  --ln: #c49667;
+  --ln2: #9c7655;
+  --bad: #962f22;
+  --ok: #365719;
+  --br: var(--brown);
+  --ink2: #674528;
+  --s: var(--cream);
+  --s2: var(--paper);
+  --g2: var(--gold);
+}
+.master-scroll {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-color: #ffedb9 #183e5d;
+  padding: clamp(16px, 2.6dvh, 32px) max(4vw, env(safe-area-inset-right))
+    clamp(28px, 4dvh, 52px) max(4vw, env(safe-area-inset-left));
+}
+.master-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.master-header .lobby-player {
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+}
+.master-name {
+  color: #ffe99b;
+  min-width: 0;
+  font-size: 15px;
+}
+.master-name strong {
+  color: var(--cream);
+  display: block;
+  font: 700 clamp(22px, 3.2dvh, 32px)/1.15 var(--d);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.lobby-portrait .master-hat {
+  padding: 6%;
+}
+.master-crest {
+  width: clamp(95px, 14dvh, 142px);
+  filter: drop-shadow(0 3px #12345455);
+}
+.master-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.master-actions .lobby-balance {
+  min-height: 44px;
+  padding-inline: 12px;
+  white-space: nowrap;
+  font-size: 16px;
+}
+.master-actions .lobby-balance span {
+  font-size: inherit;
+  color: var(--ink);
+}
+.master-body {
+  width: min(100%, 1100px);
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.master-body > h1 {
+  font: 700 clamp(32px, 4.8dvh, 48px)/1.1 var(--d);
+  color: #fff4cd;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 3px #123e5b,
+    0 0 4px #084160;
+  text-align: center;
+  margin-bottom: clamp(20px, 3.6dvh, 40px);
+}
+.master-body .lobby-panel {
+  width: 100%;
+  overflow: visible;
+  max-height: none;
+  margin: 0;
+  padding: clamp(25px, 3vw, 40px);
+  min-width: 0;
+}
+.master-body .lobby-panel h2 {
+  margin: 0;
+  font-size: clamp(23px, 2.35vw, 30px);
+}
+.master-body .lobby-panel p {
+  font-size: 16px;
+}
+.master-body .lobby-button {
+  width: 100%;
+}
+.master-body .master-overview,
+.master-body .master-form,
+.master-body .master-settings {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 5px var(--brown),
+    0 6px 0 3px #573325,
+    0 17px 25px 3px #0b2c5057;
+}
+.master-lobby .lobby-nav > * {
+  text-align: center;
+  line-height: 1.1;
+}
+.master-lobby .lobby-nav [aria-current] img {
+  transform: scale(1.12);
+}
+.master-lobby .lobby-nav > a:last-child svg {
+  shape-rendering: auto;
+  width: clamp(22px, 3.6dvh, 37px);
+}
+
+/* Class overview and progress */
+.master-roster,
+.master-builder {
+  display: grid;
+  gap: clamp(22px, 2.6vw, 36px);
+  grid-template-columns: 31% minmax(0, 1fr);
+  align-items: start;
+}
+.master-body .master-overview,
+.master-body .master-chapter {
+  text-align: center;
+  padding: 14px;
+  padding-bottom: 32px;
+}
+.master-summary {
+  padding: 0 10px;
+}
+.master-landscape,
+.master-chapter .lobby-scene,
+.master-preview {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.62;
+  position: relative;
+  inset: auto;
+  border: 2px solid var(--brown);
+  border-radius: 7px;
+  margin-bottom: 20px;
+}
+.master-landscape {
+  background: url('/dashboard/chapters/motion.webp') center / cover;
+}
+[data-theme='dark'] .master-landscape {
+  background-image: url('/dashboard/chapters/waves.webp');
+}
+.master-body .lobby-number {
+  justify-content: center;
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+.master-overview p {
+  margin: 10px 0 20px;
+}
+.master-body .master-overview .lobby-button {
+  width: 90%;
+  margin: auto;
+}
+.master-progress table {
+  min-width: 0;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.master-progress :is(td, th) {
+  border-bottom: 1px solid #c29b73ab;
+  padding: clamp(10px, 1.5dvh, 18px) 6px;
+  vertical-align: middle;
+}
+.master-progress thead th {
+  font-size: 14px;
+  color: #694628;
+}
+.master-progress tbody th {
+  font-size: 17px;
+  font-weight: 800;
+}
+.master-progress :is(td, th):nth-child(3) {
+  text-align: center;
+}
+.master-progress :is(th, td):first-child {
+  padding-left: 0;
+}
+.master-progress :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+.master-progress tr:last-child td,
+.master-progress tbody tr:last-child th {
+  border: 0;
+}
+.master-cleared {
+  width: 32%;
+  font-size: 14px;
+  color: #664727;
+}
+.master-meter {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.master-meter i {
+  flex: 1;
+  height: 12px;
+  border-radius: 3px;
+  background: #fff8e6;
+  border: 1.5px solid #886343;
+}
+.master-meter [data-done='true'] {
+  background: #9acd5c;
+  border-color: #516932;
+  box-shadow: inset 0 2px #d3f59a;
+}
+.master-score {
+  font-weight: 800;
+}
+.master-score span {
+  display: none;
+}
+.master-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 4px 9px;
+  background: #ffe7bb;
+  border-radius: 6px;
+  border: 1px solid #ae8759;
+}
+.master-tag.good {
+  color: #2f501f;
+  border-color: #7a984d;
+  background: #d9edb1;
+}
+.master-tag.warn {
+  color: #872e1d;
+  border-color: #c07650;
+  background: #ffd6b6;
+}
+.master-tag b {
+  font: 700 16px/1 var(--d);
+}
+
+/* Assigned chapters */
+.master-intro {
+  color: var(--cream);
+  text-align: center;
+  text-shadow:
+    0 2px 2px #06334f,
+    0 0 5px #06334f;
+  margin: -8px auto 24px;
+  font-size: 17px;
+}
+.master-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+.master-body .master-chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 345px);
+}
+.master-chapter .lobby-scene {
+  margin-bottom: 18px;
+}
+.master-chapter .master-tag {
+  margin: 10px 0;
+}
+.master-chapter p {
+  margin-top: 5px;
+}
+.master-chapter [role='alert'] {
+  margin-bottom: 10px;
+}
+.master-chapter output {
+  user-select: all;
+  font: 700 25px/1.2 var(--d);
+  letter-spacing: 0.08em;
+  margin: 0 0 10px;
+}
+.master-chapter .lobby-button {
+  margin-top: auto;
+  width: 94%;
+  font-size: 16px;
+}
+.master-key {
+  width: 24px;
+}
+.master-body .master-message {
+  max-width: 540px;
+  margin: 20px auto;
+  text-align: center;
+}
+.master-message .lobby-button {
+  margin-top: 14px;
+}
+
+/* Quest editor and preview */
+.master-builder {
+  max-width: 975px;
+  margin: auto;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+}
+/* Keep the frame clear of text as questions and student rows are added. */
+.master-builder .master-form,
+.master-roster .master-progress {
+  background-size: 116% 130%;
+  outline: 1px solid #b0895e99;
+  outline-offset: -14px;
+}
+.master-form,
+.master-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+}
+.master-fields {
+  gap: inherit;
+}
+.master-form :is(label, .lab) {
+  font-size: 15px;
+}
+.master-form .lobby-picker {
+  min-height: 44px;
+  gap: 6px;
+}
+.master-form .in {
+  min-width: 0;
+}
+.master-form .in.err {
+  border-color: var(--bad);
+}
+.master-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 14px;
+}
+.master-feedback {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.master-feedback input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brown);
+  flex: none;
+}
+.master-preview {
+  display: grid;
+  place-items: center;
+  background: url('/landing/clearing.webp') center 60% / cover;
+  aspect-ratio: 2.45;
+}
+.master-creature {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.master-preview .master-creature {
+  position: absolute;
+  width: auto;
+  height: 60%;
+  bottom: 13%;
+  filter: drop-shadow(0 4px 1px #2c220877);
+}
+.master-quests p {
+  text-align: center;
+  margin: 7px 0 14px;
+}
+.master-quests .lobby-row {
+  padding-block: 11px;
+}
+.master-index {
+  background: var(--gold);
+  font: 700 19px var(--d);
+  width: 32px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 100%;
+  border: 2px solid var(--brown);
+}
+.master-note {
+  border-top: 1px solid var(--ln);
+  padding-top: 14px;
+  margin-top: 6px;
+}
+.master-body .master-settings {
+  max-width: 484px;
+  margin: auto;
+  padding-bottom: 24px;
+}
+.master-settings .app-version {
+  display: table;
+  margin: 16px auto 0;
+}
+@media (min-width: 761px) and (max-height: 960px) {
+  .master-scroll {
+    padding-block: 16px 26px;
+  }
+  .master-crest {
+    width: clamp(82px, 10dvh, 98px);
+  }
+  .master-header {
+    margin-bottom: 5px;
+  }
+  .master-body > h1 {
+    font-size: clamp(30px, 4.3dvh, 40px);
+    margin-bottom: 18px;
+  }
+  .master-body
+    :is(.master-form, .master-quests, .master-settings, .master-progress) {
+    padding-block: clamp(26px, 3.4dvh, 32px);
+  }
+  .master-form {
+    gap: clamp(9px, 6dvh - 37px, 15px);
+  }
+  .master-settings .lobby-profile {
+    gap: 12px;
+  }
+  .master-settings .profile-identity {
+    padding-top: 20px;
+  }
+  .master-settings .app-version {
+    margin-top: 10px;
+  }
+}
+@media (min-width: 1101px) and (max-height: 880px) {
+  .master-field {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 95px minmax(0, 1fr);
+  }
+  .master-field label {
+    margin-bottom: 0;
+  }
+  .master-field [role='alert'] {
+    grid-column: 1/-1;
+  }
+  .master-preview {
+    aspect-ratio: 3;
+    margin-bottom: 12px;
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .student-lobby.master-lobby {
+    --nav: clamp(52px, 12dvh, 72px);
+  }
+  .master-settings .profile-identity {
+    --portrait-size: 62px;
+    padding-top: 14px;
+  }
+  .master-settings .profile-preferences {
+    padding-top: 8px;
+  }
+  .master-settings .profile-preferences button {
+    min-height: 44px;
+  }
+  .master-settings .lobby-profile,
+  .master-settings .picture-settings-row {
+    gap: 8px;
+  }
+}
+@media (max-width: 1100px) {
+  .master-chapters {
+    gap: 18px;
+  }
+  .master-body .master-chapter {
+    width: min(100%, 318px);
+  }
+  .master-progress :is(td, th) {
+    padding-inline: 3px;
+  }
+  .master-body .master-progress {
+    padding-inline: clamp(26px, 3.4vw, 36px);
+  }
+  .master-actions .lobby-balance {
+    padding-inline: 9px;
+  }
+  .master-form .lobby-picker {
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px;
+  }
+}
+@media (max-width: 960px) {
+  .master-roster {
+    max-width: 720px;
+    margin: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .master-body .master-overview {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .master-landscape {
+    grid-row: span 2;
+    margin-bottom: 0;
+    height: 100%;
+    min-height: 120px;
+    aspect-ratio: auto;
+  }
+  .master-overview p {
+    margin: 5px 0;
+  }
+  .master-body .master-overview .lobby-button {
+    margin: 0 auto 6px;
+  }
+  .master-name {
+    font-size: 13px;
+  }
+  .master-actions {
+    gap: 6px;
+  }
+  .master-actions .dashboard-tools {
+    gap: 4px;
+  }
+  .master-actions .lobby-balance {
+    font-size: 15px;
+  }
+  .master-actions .dashboard-tools .lobby-balance {
+    padding-inline: 8px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .master-crest {
+    max-width: 95px;
+  }
+}
+@media (max-width: 760px) {
+  .master-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .master-crest {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: center;
+    width: 82px;
+  }
+  .master-lobby .lobby-nav {
+    padding-inline: 0;
+  }
+  .master-lobby .lobby-nav > * {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .master-lobby .lobby-nav [aria-current]:after {
+    inset-inline: 1%;
+  }
+  .master-builder {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 500px;
+  }
+  .master-pair {
+    gap: 8px;
+  }
+  .master-scroll {
+    padding-bottom: 34px;
+  }
+  .master-body .master-chapter {
+    width: min(100%, 360px);
+  }
+  .master-header .lobby-player {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .master-name {
+    font-size: 12px;
+  }
+  .master-name strong {
+    font-size: 19px;
+  }
+  .master-actions .lobby-balance {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  .master-actions,
+  .master-actions .dashboard-tools {
+    gap: 2px;
+  }
+  .master-actions > a {
+    margin-right: 5px;
+  }
+  .master-body > h1 {
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+  .master-lobby .lobby-nav {
+    --tab-size: clamp(11px, 3.2vw, 15px);
+  }
+  .master-lobby .lobby-nav > * {
+    font-size: var(--tab-size);
+    gap: 3px;
+  }
+  .master-lobby .lobby-nav span {
+    max-width: 92%;
+  }
+  .master-header[data-admin='true'] .master-name {
+    display: none;
+  }
+  .master-roster {
+    gap: 18px;
+  }
+  .master-body .master-overview {
+    grid-template-columns: 31% minmax(0, 1fr);
+    text-align: left;
+    padding: 12px;
+    gap: 8px 12px;
+  }
+  .master-body .master-summary {
+    padding: 0;
+  }
+  .master-summary h2 {
+    text-align: left;
+  }
+  .master-overview .lobby-number {
+    font-size: 10px;
+    justify-content: flex-start;
+    margin-bottom: 2px;
+  }
+  .master-body .master-overview p {
+    font-size: 14px;
+    margin: 3px 0;
+  }
+  .master-body .master-overview .lobby-button {
+    width: 100%;
+    font-size: 14px;
+    min-height: 42px;
+    padding: 6px;
+  }
+  .master-progress table,
+  .master-progress tbody {
+    display: block;
+  }
+  .master-progress thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .master-progress tbody tr {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    padding: 13px 0;
+    border-top: 1px solid #c29b73ab;
+  }
+  .master-progress tbody :is(th, td) {
+    border: 0;
+    padding: 0;
+  }
+  .master-progress tbody td:last-child {
+    grid-area: 1 / 2;
+  }
+  .master-progress .master-cleared {
+    grid-area: 2 / 1;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .master-meter {
+    flex: 1;
+    max-width: 130px;
+    margin: 0;
+  }
+  .master-meter i {
+    height: 10px;
+    border-width: 1px;
+  }
+  .master-progress tbody .master-score {
+    text-align: right;
+    font-size: 14px;
+    color: #674528;
+  }
+  .master-score span {
+    display: inline;
+  }
+  .master-progress .master-tag {
+    font-size: 13px;
+    padding: 2px 6px;
+  }
+  .master-form {
+    gap: 11px;
+  }
+  .master-form .lobby-choices {
+    gap: 6px;
+  }
+  .master-form .lobby-picker {
+    font-size: 14px;
+  }
+  .master-form .in {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .master-name {
+    font-size: 11px;
+  }
+  .master-name strong {
+    font-size: 17px;
+  }
+  .master-actions .lobby-balance {
+    font-size: 13px;
+  }
+  .master-body .master-progress {
+    padding-inline: 18px;
+  }
+  .master-overview .lobby-number {
+    letter-spacing: 0.08em;
+  }
+  .master-progress tbody tr {
+    gap: 4px 6px;
+  }
+  .master-form .lobby-picker {
+    font-size: 13px;
+  }
+}
+
+.master-selector {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  color: var(--cream);
+  font-size: 16px;
+  text-shadow: 0 2px #103751;
+}
+.master-selector select {
+  min-width: 0;
+  max-width: 440px;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  background: var(--cream);
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 8px;
+  min-height: 42px;
+  box-shadow: 0 3px var(--brown);
+}
+.master-body .master-toggle {
+  margin: 0 auto 24px;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.master-body .master-create {
+  margin: 0 auto 28px;
+  max-width: 500px;
+}
+.master-form fieldset,
+.master-form label {
+  min-width: 0;
+}
+.master-form label .in {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.master-form textarea {
+  resize: vertical;
+}
+.master-row,
+.master-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.master-row {
+  margin: 12px 0;
+}
+.master-row .lobby-picker,
+.master-questions .lobby-picker {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.master-questions {
+  border-top: 1px solid var(--ln);
+  padding-top: 14px;
+}
+.master-questions fieldset {
+  border: 1px solid var(--ln2);
+  background: #fff6df99;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 14px 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.master-questions legend {
+  padding-inline: 5px;
+  font-weight: 900;
+}
+.master-questions .master-choice label {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 6px;
+  cursor: pointer;
+  margin: 0;
+}
+.master-choice input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brown);
+}
+.master-choice {
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+.master-choice .in {
+  flex: 1;
+  font-size: 16px;
+}
+.master-questions .master-row {
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.master-questions small {
+  font-weight: 600;
+}
+.master-quests .master-note {
+  margin-block: 20px 8px;
+}
+.master-chapter .lobby-links {
+  margin-top: 14px;
+  justify-content: center;
+}
+.master-link {
+  display: block;
+  margin-top: 18px;
+  text-decoration: underline;
+  text-align: center;
+}
+.master-progress tbody th {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.master-progress .master-tag {
+  white-space: nowrap;
+}
+.master-message h2 + p {
+  margin-top: 12px;
+}
+.master-form .lobby-button:disabled {
+  opacity: 0.6;
+}
+@media (min-width: 761px) {
+  .master-builder .master-quests {
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - var(--nav) - var(--top) - var(--safe) - 70px);
+    overflow: auto;
+    overscroll-behavior: auto;
+  }
+}
+@media (max-width: 600px) {
+  .master-selector {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .master-row .lobby-button {
+    font-size: 15px;
+    padding-inline: 5px;
+  }
+  .master-questions fieldset {
+    padding: 10px;
+  }
+  .master-progress tbody th {
+    max-width: none;
+  }
+}

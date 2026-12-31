@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useGame } from './useGame'
 import { isSupabaseConfigured } from '../../lib/env'
 
-export function ChapterControls() {
+export function ChapterControls({ onSuccess }: { onSuccess?: () => void }) {
   const { dashboard, busy, joinChapter, selectChapter } = useGame()
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
@@ -12,6 +12,7 @@ export function ChapterControls() {
     try {
       await joinChapter(code)
       setCode('')
+      onSuccess?.()
     } catch (reason) {
       setError(
         reason instanceof Error ? reason.message : 'Unable to join chapter.',
@@ -35,13 +36,15 @@ export function ChapterControls() {
             disabled={busy}
             onChange={(event) => {
               setError('')
-              void selectChapter(event.target.value).catch((reason: unknown) =>
-                setError(
-                  reason instanceof Error
-                    ? reason.message
-                    : 'Unable to select chapter.',
-                ),
-              )
+              void selectChapter(event.target.value)
+                .then(onSuccess)
+                .catch((reason: unknown) =>
+                  setError(
+                    reason instanceof Error
+                      ? reason.message
+                      : 'Unable to select chapter.',
+                  ),
+                )
             }}
           >
             {dashboard.chapters.map((chapter) => (

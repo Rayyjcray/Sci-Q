@@ -125,10 +125,10 @@ export function PixelScene() {
   )
 }
 
-export function Hearts({ filled, shake = false, size = 20 }: { filled: number; shake?: boolean; size?: number }) {
+export function Hearts({ filled, shake = false, size = 20, maximum = 3 }: { filled: number; shake?: boolean; size?: number; maximum?: number }) {
   return (
     <span aria-label={`${filled} hearts left`}>
-      {Array.from({ length: 3 }, (_, index) => (
+      {Array.from({ length: maximum }, (_, index) => (
         <span key={index} className={shake && index === filled ? 'hit' : undefined} style={{ color: index < filled ? 'var(--bad)' : 'var(--ln2)' }}>
           <PixelIcon name="heart" size={size} />
         </span>

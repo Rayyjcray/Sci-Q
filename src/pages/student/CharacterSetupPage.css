@@ -1,0 +1,80 @@
+.character-setup {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at top, var(--s2), transparent 65%), var(--bg);
+  color: var(--ink);
+  padding: 1rem clamp(1rem, 4vw, 3rem) 2rem;
+}
+
+.character-setup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.character-setup-panel {
+  width: min(100%, 34rem);
+  margin: clamp(2rem, 8vh, 6rem) auto 0;
+  padding: clamp(1rem, 5vw, 2.25rem);
+  background: var(--s);
+  border: 2px solid var(--ln);
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 0 var(--dot);
+  text-align: center;
+}
+
+.character-setup-panel h1 {
+  font: 700 clamp(1.65rem, 5vw, 2.5rem) / 1.1 var(--d);
+}
+
+.character-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 3vw, 1rem);
+  margin: 1.5rem 0;
+  min-width: 0;
+}
+
+.character-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.character-option-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: clamp(0.35rem, 2vw, 0.65rem);
+  background: var(--bg);
+  border: 2px solid var(--ln2);
+  border-radius: 0.75rem;
+  font: 700 1.25rem var(--d);
+}
+
+.character-option input:checked + .character-option-card {
+  border-color: var(--g);
+  box-shadow: inset 0 0 0 1px var(--g);
+}
+
+.character-option input:focus-visible + .character-option-card {
+  outline: 2px solid var(--b);
+  outline-offset: 3px;
+}
+
+.character-option-backdrop {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, var(--s), var(--s2));
+  border-radius: 0.45rem;
+}
+
+.character-option-sprite {
+  width: min(100%, 10rem);
+}
+
+.character-setup-panel > .btn {
+  width: 100%;
+}
+
+.character-setup-panel .fb {
+  margin-bottom: 1rem;
+}

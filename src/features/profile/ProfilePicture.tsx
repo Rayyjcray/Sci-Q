@@ -1,14 +1,21 @@
 import { Avatar } from '../../components/pixel/sprites'
 import { useGame } from '../game/useGame'
 import { useProfilePicture } from './useProfilePicture'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
-export function ProfilePicture({ size = 84 }: { size?: number }) {
+export function ProfilePicture({
+  size = 84,
+  fallback,
+}: {
+  size?: number
+  fallback?: ReactNode
+}) {
   const { profile } = useGame()
   const { picture } = useProfilePicture()
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const url = picture.data?.url
-  if (!url || failedUrl === url) return <Avatar size={size} eq={profile.eq} />
+  if (!url || failedUrl === url)
+    return fallback ?? <Avatar size={size} eq={profile.eq} />
   return (
     <img
       src={url}

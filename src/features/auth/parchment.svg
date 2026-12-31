@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 650" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="paper" cx=".46" cy=".39" r=".76">
+      <stop stop-color="#f7e9cd"/>
+      <stop offset=".84" stop-color="#f1debc"/>
+      <stop offset="1" stop-color="#dfc49d"/>
+    </radialGradient>
+    <linearGradient id="fold" x2=".2" y2="1">
+      <stop stop-color="#e3c69c"/>
+      <stop offset=".6" stop-color="#f9eaca"/>
+      <stop offset="1" stop-color="#e7ceaa"/>
+    </linearGradient>
+    <pattern id="fibres" width="73" height="59" patternUnits="userSpaceOnUse">
+      <path fill="#ba8c58" d="M6 47h3v1H6zM27 12h2v1h-2zM38 38h1v2h-1zM65 21h2v1h-2zM53 49h2v1h-2zM12 32h1v1h-1z"/>
+      <path fill="#fff" d="M23 30h3v1h-3zM4 2h3v1H4zM48 19h2v1h-2zM59 54h4v1h-4z"/>
+    </pattern>
+    <path id="sheet" d="M10 6l45 1 3 3 3-4 77-3 63 3 155-2 101 4 95 14 3 56-2 99 2 81-2 24 2 95-1 122-8 5 8 4 1 94-2 35-49 6-107 2-27-1-6-4-8 4-85 2-3-7-4 7-168-2-87-2-3-58 1-47-2-6 2-89-2-82 2-75-2-5 2-7L6 132l4-5-4-6V14Z"/>
+    <g id="corner" fill="none" stroke="#ab8257" stroke-width="1.7">
+      <path d="M0 21V0H21M0 10l10-10 9 9-10 10zM0 22l5 5-5 5-5-5zM22 0l5-5 5 5-5 5z"/>
+      <path fill="#ab8257" stroke="none" d="M5 9l4-4 4 4-4 4zM18 18l3-3 3 3-3 3z"/>
+    </g>
+  </defs>
+  <use href="#sheet" fill="#af8056" stroke="#815940" stroke-width="2" transform="translate(0 3)"/>
+  <use href="#sheet" fill="url(#paper)" stroke="#c19e71" stroke-width="2"/>
+  <use href="#sheet" fill="url(#fibres)" opacity=".21"/>
+  <g opacity=".65">
+    <path d="M29 29H530V621H29Z" fill="none" stroke="#b0895e" stroke-width="1.5"/>
+    <use href="#corner" x="29" y="29"/>
+    <use href="#corner" transform="translate(29 621) scale(1 -1)"/>
+    <use href="#corner" transform="translate(530 621) scale(-1)"/>
+  </g>
+  <path fill="#996940" opacity=".26" d="M411 9L549 23l-20 51q-54-37-118-65"/>
+  <path fill="url(#fold)" stroke="#c1a074" stroke-width="2" d="M411 8l48 1 94 12-25 43Q475 26 411 8Z"/>
+  <path fill="none" stroke="#fff3d9" stroke-width="2" d="M437 14l24 1 84 10"/>
+</svg>

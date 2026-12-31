@@ -1,0 +1,105 @@
+.skyClouds {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.skyClouds::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -10%;
+  width: 250%;
+  height: 105%;
+  /* Two identical tiles let the sky loop after one tile passes. */
+  background: url('/landing/clouds.svg') left top / 50% 100% repeat-x;
+}
+
+@media (max-width: 700px) {
+  .skyClouds::before {
+    left: -23%;
+    width: 330%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skyClouds::before {
+    animation: clouds-west calc(180s / 1.15) linear infinite;
+  }
+}
+@keyframes clouds-west {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.skyControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff2ce;
+}
+.skyControls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.skyControls button:hover {
+  background: #ffffff24;
+}
+.skyControls svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skyLandscape {
+  --trees: clamp(172px, 23svh + 6vw, 24vw);
+  --canopy-space: max(28vw, 205px);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    url('./art/sky-bands.svg') center / 100% 115% no-repeat,
+    linear-gradient(var(--sky) 0 52%, #1298d1 80%, #ddf5ff 100%);
+}
+.skyLandscape .skyClouds::before {
+  height: 118%;
+  filter: brightness(1.2) saturate(0.75);
+}
+.skyLandscape::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--trees);
+  background: url('/landing/canopy.webp') center top / max(108%, 780px) auto
+    no-repeat;
+}
+.skyLandscape .canopyBreeze {
+  inset: auto 0 calc(var(--trees) - var(--canopy-space) * 0.47);
+}
+@media (min-width: 960px) {
+  .skyLandscape .canopyBreeze svg {
+    width: 51%;
+  }
+}
+[data-theme='dark'] .skyLandscape {
+  filter: brightness(0.78) saturate(0.9);
+}
+
+@media (max-width: 959px) {
+  .skyLandscape .canopyBreeze {
+    bottom: 2px;
+  }
+  .skyLandscape .skyClouds::before {
+    width: 480%;
+    left: -33%;
+  }
+}

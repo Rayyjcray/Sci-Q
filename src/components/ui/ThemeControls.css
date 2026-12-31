@@ -1,0 +1,29 @@
+.dashboard-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+.dashboard-tools [aria-pressed='false'] svg {
+  filter: grayscale(1);
+}
+.dashboard-tools [aria-pressed='false']:after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  width: 26px;
+  height: 3px;
+  background: var(--ink);
+  transform: rotate(-45deg);
+}
+@media (max-width: 960px) {
+  .dashboard-tools .lobby-balance span {
+    display: none;
+  }
+  .dashboard-tools .lobby-balance {
+    padding: 0 8px;
+  }
+  .dashboard-tools [aria-pressed='false']:after {
+    left: 8px;
+  }
+}

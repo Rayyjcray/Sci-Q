@@ -1,3 +1,5 @@
+import type { QuestNpc } from './questNpcs'
+import type { ShopAction } from './shop'
 import type { EqKey, PowerName, Question, Role } from './content'
 import type { Profile } from './profile'
 import type { SoundName } from './sound'
@@ -11,6 +13,8 @@ export type ModalState =
       kind: 'result'
       win: boolean
       gain: number
+      gold?: number
+      gems?: number
       first: boolean
       n: number
       leveled: boolean
@@ -26,6 +30,9 @@ export interface PlayState {
   version?: number
   title?: string
   boss?: boolean
+  npc?: QuestNpc | null
+  feedback?: boolean
+  maxHearts?: number
   hintLetter?: string
   hiddenOptions?: number[]
   result?: Extract<ModalState, { kind: 'result' }>
@@ -50,15 +57,6 @@ export interface MadeQuest {
   difficulty: string
 }
 
-export interface QuestDraft {
-  type: string
-  diff: 'Easy' | 'Medium' | 'Hard'
-  att: number
-  time: string
-  fb: boolean
-  npc: 'Slime' | 'Golem' | 'Wisp'
-}
-
 export interface GameContextValue {
   dashboard: Dashboard | null
   backendLoading: boolean
@@ -73,7 +71,6 @@ export interface GameContextValue {
   glow: number
   boardTab: 'c' | 'o'
   made: MadeQuest[]
-  draft: QuestDraft
   fx: (kind: SoundName) => void
   toast: (message: string, kind?: 'ok' | 'bad') => void
   toggleTheme: () => void
@@ -93,6 +90,7 @@ export interface GameContextValue {
   openForgot: () => void
   setBoardTab: (tab: 'c' | 'o') => void
   toggleEquip: (key: EqKey) => void
-  updateDraft: (patch: Partial<QuestDraft>) => void
-  addQuest: (title: string) => boolean
+  shopAction: (item: ShopAction) => Promise<void>
+  consumeItem: (item: 'potion' | 'leaf') => void
+  addDemoQuest: (quest: MadeQuest) => boolean
 }
