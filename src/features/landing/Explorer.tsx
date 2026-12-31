@@ -2,12 +2,8 @@ import { useLayoutEffect, useRef } from 'react'
 import explorer from '../game/characters/boy-idle.png'
 import movement from '../game/characters/movement/boy-movement.png'
 import { ACCESSORIES } from '../game/content'
-import hat from './art/red-cap.svg'
-import gl from './art/lab-goggles.svg'
-import cape from './art/gold-cape.svg'
+import { accessoryArt } from './art/accessories'
 import './explorer.css'
-
-const overlays = { hat, gl, cape }
 
 export function Explorer({ level, label }: { level: number; label: string }) {
   return (
@@ -18,7 +14,7 @@ export function Explorer({ level, label }: { level: number; label: string }) {
           <img
             key={item.key}
             className={item.key}
-            src={overlays[item.key]}
+            src={accessoryArt[item.key]}
             alt=""
             draggable={false}
           />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 import { ProfilePicture } from './ProfilePicture'
 import { useProfilePicture } from './useProfilePicture'
 import { cropRect, drawCrop, exportCrop } from './cropImage'
@@ -180,7 +180,7 @@ function CropEditor({
   )
 }
 
-export function ProfilePictureSettings() {
+export function ProfilePictureSettings({ preview }: { preview?: ReactNode }) {
   const { picture, change, canEdit } = useProfilePicture()
   const input = useRef<HTMLInputElement>(null)
   const currentImage = useRef<ImageBitmap | null>(null)
@@ -241,14 +241,21 @@ export function ProfilePictureSettings() {
   }
   const busy = change.isPending || decoding
   return (
-    <section className="card gap" aria-labelledby="profile-picture-title">
-      <h2 id="profile-picture-title">Profile picture</h2>
-      <p className="muted">
-        Choose and crop a photo for your profile. Your game character and
-        accessories stay separate.
-      </p>
+    <section
+      className={preview ? 'picture-settings' : 'card gap'}
+      aria-label="Profile picture"
+    >
+      {!preview && (
+        <>
+          <h2>Profile picture</h2>
+          <p className="muted">
+            Choose and crop a photo for your profile. Your game character and
+            accessories stay separate.
+          </p>
+        </>
+      )}
       <div className="picture-settings-row">
-        <ProfilePicture size={96} />
+        {preview ?? <ProfilePicture size={96} />}
         <div className="gap">
           <input
             ref={input}
@@ -332,7 +339,8 @@ export function ProfilePictureSettings() {
             )}
           </div>
           <p className="muted">
-            PNG, JPEG or WebP · Up to 10 MB · Saved as a 256 × 256 square
+            PNG, JPEG or WebP · Up to 10 MB
+            {!preview && ' · Saved as a 256 × 256 square'}
           </p>
         </div>
       </div>

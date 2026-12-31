@@ -1,8 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { CanopyBreeze } from '../features/landing/CanopyBreeze'
-import { SkyClouds, SkyControls } from '../features/landing/Sky'
-import { emailError, isSchoolEmail } from '../features/auth/emailPolicy'
+import { SkyLandscape, SkyControls } from '../features/landing/Sky'
+import {
+  emailError,
+  isSchoolEmail,
+  isTestEmail,
+  publicAuthMessage,
+  SCHOOL_EMAIL_REQUIRED,
+  signInEmailError,
+  TEST_ACCOUNT_UNVERIFIED,
+} from '../features/auth/emailPolicy'
 import {
   signInWithGoogle,
   signInWithPassword,
@@ -10,7 +17,10 @@ import {
 } from '../features/auth/services/auth.service'
 import { useAuth } from '../features/auth/hooks/useAuth'
 import { type Role } from '../features/game/content'
-import { loginDestination } from '../features/auth/loginDestination'
+import {
+  clearPendingLogin,
+  loginDestination,
+} from '../features/auth/loginDestination'
 import { useGame } from '../features/game/useGame'
 import { isSupabaseConfigured } from '../lib/env'
 import './LoginPage.css'
@@ -52,7 +62,10 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const formError = errors.form || authError
   const student = role === 'student'
+  const passwordLogin = !signup && isSupabaseConfigured()
+  const validateEmail = passwordLogin ? signInEmailError : emailError
   const score = strength(password)
 
   if (isSupabaseConfigured() && loading) {
@@ -72,7 +85,7 @@ export function LoginPage() {
       return (
         <main className="auth gap" id="main">
           <h1>Unable to load your game</h1>
-          <p role="alert">{backendError}</p>
+          <p role="alert">{publicAuthMessage(backendError)}</p>
           <button className="btn pri" type="button" onClick={retryBackend}>
             Try again
           </button>
@@ -113,7 +126,7 @@ export function LoginPage() {
     if (signup && name.trim().length < 2) next.n = 'Enter your full name.'
     if (signup && student && code.trim().length < 4)
       next.c = 'Enter the code from your Quest Master.'
-    const emailMessage = emailError(email)
+    const emailMessage = validateEmail(email)
     if (emailMessage) next.e = emailMessage
     if (
       signup
@@ -133,7 +146,7 @@ export function LoginPage() {
   function blurField(field: 'e' | 'p', value: string) {
     if (!value.trim()) return
     let message = ''
-    if (field === 'e') message = emailError(value)
+    if (field === 'e') message = validateEmail(value)
     if (field === 'p' && signup && !(value.length >= 8 && /\d/.test(value)))
       message = 'Use 8+ characters and at least one number.'
     setErrors((current) => ({ ...current, [field]: message }))
@@ -154,12 +167,15 @@ export function LoginPage() {
     setBusy(true)
     try {
       remember(role, '')
+      clearPendingLogin()
+      const next = params.get('next')
+      if (next) sessionStorage.setItem('sciq-next', next)
       if (signup && student)
         sessionStorage.setItem('sciq-enrollment', code.trim())
       const result = await signInWithGoogle()
       if (result.error) throw result.error
     } catch (error) {
-      sessionStorage.removeItem('sciq-enrollment')
+      clearPendingLogin()
       setErrors({
         form: error instanceof Error ? error.message : 'Google sign-in failed.',
       })
@@ -180,6 +196,7 @@ export function LoginPage() {
         navigate(loginDestination(role, params.get('next')), { replace: true })
         return
       }
+      clearPendingLogin()
       const result = signup
         ? await signUpWithPassword({
             displayName: name.trim(),
@@ -198,8 +215,15 @@ export function LoginPage() {
       // The authenticated render above waits for the server profile and routes
       // using its role, rather than the role selected on the login form.
     } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Authentication failed.'
       setErrors({
-        form: error instanceof Error ? error.message : 'Authentication failed.',
+        form:
+          passwordLogin &&
+          isTestEmail(email) &&
+          message.includes(SCHOOL_EMAIL_REQUIRED)
+            ? TEST_ACCOUNT_UNVERIFIED
+            : message,
       })
     } finally {
       setBusy(false)
@@ -208,10 +232,7 @@ export function LoginPage() {
 
   return (
     <main id="main" className="login-page" data-signup={signup}>
-      <div className="authLandscape" aria-hidden="true">
-        <SkyClouds />
-        <CanopyBreeze />
-      </div>
+      <SkyLandscape />
       <SkyControls />
       <section className="authPaper" aria-labelledby="auth-title">
         <Link
@@ -338,7 +359,14 @@ export function LoginPage() {
               aria-describedby="school-email-hint school-email-error"
               aria-invalid={Boolean(errors.e)}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                setEmail(value)
+                // Clear a corrected error before blur can move the submit button
+                // between pointer down and click.
+                if (errors.e || errors.form)
+                  setErrors({ ...errors, e: validateEmail(value), form: '' })
+              }}
               onBlur={(event) => blurField('e', event.target.value)}
             />
             <span className="sr-only" id="school-email-hint">
@@ -420,9 +448,9 @@ export function LoginPage() {
             </p>
             {caps && <p role="status">Caps Lock is on.</p>}
           </div>
-          {(errors.form || authError) && (
+          {formError && (
             <p className="er" role="alert">
-              {errors.form || authError}
+              {publicAuthMessage(formError)}
             </p>
           )}
           {notice && <p role="status">{notice}</p>}
