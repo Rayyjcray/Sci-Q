@@ -1,25 +1,10 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
+import { ChapterScene } from './ChapterScene'
 import type { Character } from '../../features/game/characters/character'
-import { accessoryArt } from '../../features/landing/art/accessories'
-import { ACCESSORIES, QUEST_TITLES } from '../../features/game/content'
+import { QUEST_TITLES } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { DashboardIcon } from './DashboardIcon'
-
-const scenes = [
-  ['matter', /matter|chemic|mixture|atom|element|density/i],
-  ['motion', /motion|force|speed|gravity|mechanic/i],
-  ['ecosystems', /ecosystem|life|plant|animal|cell|biolog/i],
-  ['earth', /earth|volcan|climate|weather|rock|geolog/i],
-  ['waves', /light|sound|wave|space|astronom/i],
-] as const
-
-// Teachers can name chapters freely. Give other subjects a scene by position.
-function sceneFor(title: string, index: number) {
-  return (scenes.find(([, topic]) => topic.test(title)) ??
-    scenes[index % scenes.length])[0]
-}
 
 function CurrentQuest() {
   const { profile, dashboard, play, busy, openQuest } = useGame()
@@ -79,30 +64,6 @@ function CurrentQuest() {
         </Link>
       )}
     </>
-  )
-}
-
-function Explorer({ character }: { character: Character }) {
-  const { profile } = useGame()
-  return (
-    <span className="lobby-sprite">
-      <CharacterIdleSprite
-        character={character}
-        className="lobby-character"
-        label={`${character.label} character`}
-      />
-      {ACCESSORIES.map(({ key }) =>
-        profile.eq[key] ? (
-          <img
-            key={key}
-            data-item={key}
-            className="lobby-overlay"
-            alt=""
-            src={accessoryArt[key]}
-          />
-        ) : null,
-      )}
-    </span>
   )
 }
 
@@ -184,9 +145,7 @@ export function ChapterCarousel({ showChapters, character }: Props) {
         <div className="lobby-cards">
           {count === 0 && (
             <article className="lobby-card" data-pos="0">
-              <div className="lobby-scene" data-scene="matter">
-                <Explorer character={character} />
-              </div>
+              <ChapterScene title="Matter" index={0} character={character} />
               <div className="lobby-details">
                 <span className="lobby-number">Chapter access</span>
                 <h2>Start your journey</h2>
@@ -211,12 +170,11 @@ export function ChapterCarousel({ showChapters, character }: Props) {
                 style={{ '--direction': Math.sign(offset) } as CSSProperties}
                 inert={Math.abs(offset) > 1}
               >
-                <div
-                  className="lobby-scene"
-                  data-scene={sceneFor(item.title, index)}
-                >
-                  {current && <Explorer character={character} />}
-                </div>
+                <ChapterScene
+                  title={item.title}
+                  index={index}
+                  character={current ? character : undefined}
+                />
                 <div className="lobby-details">
                   <span className="lobby-number">
                     Chapter {String(index + 1).padStart(2, '0')}

@@ -65,7 +65,7 @@ export function LeaderboardPanel() {
 
   return (
     <>
-      <div className="lobby-banner ranking-banner" aria-hidden="true">
+      <div className="lobby-banner lobby-emblem" aria-hidden="true">
         <span className="lobby-portrait">
           <DashboardIcon name="ranks" />
         </span>

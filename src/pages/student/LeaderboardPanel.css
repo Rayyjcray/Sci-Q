@@ -7,24 +7,6 @@
   width: 24px;
   height: 24px;
 }
-.ranking-banner {
-  --banner-height: clamp(68px, 10dvh, 94px);
-  display: grid;
-  justify-items: center;
-  padding-block: 19px 6px;
-}
-.lobby-panel .ranking-banner .lobby-portrait {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: calc(var(--banner-height) - 6px);
-  background: #194a70;
-}
-.ranking-banner .lobby-icon {
-  width: 84%;
-  height: 84%;
-  filter: drop-shadow(0 2px #102844);
-}
 .ranking-scope .lobby-picker {
   min-height: 44px;
   padding: 5px;

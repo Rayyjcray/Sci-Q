@@ -237,17 +237,25 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
           }
         } else if (args.p_action === 'answer') {
           play.ans = args.p_value
-          play.ok = args.p_value === 1
-          play.qs[play.i].a = 1
+          const question = play.qs[play.i]
+          question.a = question.t === 'sa' ? 'evaporation' : 1
+          play.ok = args.p_value === question.a
           if (!play.ok) play.h--
           play.st = play.ok ? play.st + 1 : 0
           play.pick = play.st >= 2 && !play.pu
           if (play.pick) play.st = 0
+        } else if (args.p_action === 'leave') {
+          play.end = true
+        } else if (args.p_action === 'use') {
+          assert.equal(play.pu, 'hint')
+          play.pu = null
+          play.hint = true
+          play.hintLetter = 'e'
         } else if (args.p_action === 'pick') {
           play.pick = false
           play.pu = args.p_value
         } else if (args.p_action === 'next') {
-          if (play.i < 3) {
+          if (play.i + 1 < play.qs.length) {
             play.i++
             play.hint = false
             play.ans = null
@@ -556,9 +564,53 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
       page.getByRole('heading', { name: 'Matter question 1' }),
     ).toBeVisible()
     assert.equal(accounts[alice].quests[0].attempts, 1)
+    const actor = page.getByRole('img', { name: 'Boy character' })
+    await expect(page.locator('.quest-art .lobby-scene')).toHaveAttribute(
+      'data-scene',
+      'matter',
+    )
+    await expect(page.locator('.quest-art [data-item="hat"]')).toBeVisible()
+    await expect(page.locator('.quest-trail [data-status="now"]')).toHaveText(
+      '1',
+    )
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 844, height: 390 },
+      { width: 320, height: 568 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport)
+      await expect(actor).toBeVisible()
+      assert((await actor.boundingBox()).width > 50)
+      assert(
+        await page
+          .locator('.quest-scroll')
+          .evaluate((el) => el.scrollWidth <= el.clientWidth),
+      )
+    }
+    await button('Sound effects').click()
+    await expect(button('Sound effects')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    await button('Sound effects').click()
+    await expect(button('Sound effects')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await button('Leave quest').click()
+    await expect(dialog).toHaveAccessibleName('Leave this quest?')
+    await button('Keep playing').click()
     await expect(button('Heal (4)')).toBeDisabled()
-    await page.getByRole('button', { name: /Solid/ }).click()
-    await page.getByRole('button', { name: /Next question/ }).click()
+    await page.keyboard.press('1')
+    await expect(page.getByRole('status')).toContainText('Not quite.')
+    await expect(
+      page.getByRole('button', { name: /Next question/ }),
+    ).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.quest-trail [data-status="now"]')).toHaveText(
+      '2',
+    )
     await button('Heal (4)').click()
     await expect(button('Heal (3)')).toBeDisabled()
     await button('Clue (8)').click()
@@ -567,10 +619,14 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     await page.reload()
     await expect(button('Clue (7)')).toBeDisabled()
     await expect(button('Heal (3)')).toBeDisabled()
+    await page.keyboard.press('1')
     for (let i = 0; i < 3; i++) {
       await page.getByRole('button', { name: /Liquid/ }).click()
-      if (i === 1)
-        await page.getByRole('button', { name: 'Heal', exact: true }).click()
+      await expect(page.getByRole('status')).toContainText('Correct!')
+      if (i === 1) {
+        await expect(button('Heal')).toBeInViewport()
+        await button('Heal').click()
+      }
       await page
         .getByRole('button', { name: i < 2 ? /Next question/ : /See results/ })
         .click()
@@ -584,6 +640,55 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     await expect(
       page.getByRole('button', { name: /Meet the Matter.*Cleared/ }),
     ).toBeVisible()
+    // Restore a timed boss run with the Azure blade's fourth heart.
+    accounts[alice].play = {
+      sessionId: 'boss-run',
+      version: 0,
+      title: 'Matter Boss',
+      boss: true,
+      n: 3,
+      i: 0,
+      h: 4,
+      maxHearts: 4,
+      st: 0,
+      pu: 'hint',
+      sh: false,
+      ans: null,
+      ok: null,
+      hint: false,
+      pick: false,
+      end: false,
+      hit: false,
+      deadline: new Date(Date.now() + 180000).toISOString(),
+      qs: [
+        { t: 'sa', q: 'Name the change from liquid to gas.', a: '', f: '' },
+        { t: 'tf', q: 'Ice is a gas.', o: ['True', 'False'], a: -1, f: '' },
+      ],
+    }
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('http://127.0.0.1:4174/play')
+    await expect(page.getByRole('img', { name: 'Crystal golem' })).toBeVisible()
+    await expect(page.getByLabel('4 hearts left')).toBeVisible()
+    await expect(page.getByRole('timer')).toContainText('Time left')
+    await button('Switch to night').click()
+    await expect(button('Switch to day')).toBeEnabled()
+    await button('Use Hint').click()
+    await expect(page.getByRole('status')).toContainText('Starts with "E"')
+    await page.getByLabel('Your answer').fill('evaporation')
+    await button('Check').click()
+    await expect(page.getByRole('status')).toContainText('Correct!')
+    await page.getByRole('button', { name: /Next question/ }).click()
+    await expect(button('Clue (7)')).toBeDisabled()
+    await page.getByRole('button', { name: /True/ }).click()
+    await expect(page.getByRole('status')).toContainText('Not quite.')
+    await expect(page.getByLabel('3 hearts left')).toBeVisible()
+    await button('Switch to day').click()
+    await expect(button('Switch to night')).toBeEnabled()
+    await button('Leave quest').click()
+    await dialog.getByRole('button', { name: 'Leave quest' }).click()
+    await expect(dialog).toHaveAccessibleName('Quests')
+    assert.equal(accounts[alice].play, null)
+    await page.setViewportSize({ width: 1440, height: 1000 })
     await page.goto('http://127.0.0.1:4174/inventory')
     await expect(page.getByRole('dialog', { name: 'Inventory' })).toBeVisible()
     await page.getByRole('button', { name: 'Equipped', exact: true }).click()

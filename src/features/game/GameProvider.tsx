@@ -110,7 +110,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const modalRef = useRef(modal)
   const madeRef = useRef(made)
   const draftRef = useRef(draft)
-  const answerRef = useRef<(value: number | string) => void>(() => {})
   const nextRef = useRef<() => void>(() => {})
 
   const meta = (session?.user.user_metadata ?? {}) as {
@@ -664,7 +663,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   useLayoutEffect(() => {
-    answerRef.current = answer
     nextRef.current = nextQuestion
   })
 
@@ -689,7 +687,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         /^[1-4]$/.test(event.key) &&
         Number(event.key) <= question.o.length
       ) {
-        answerRef.current(Number(event.key) - 1)
+        // Use the same disabled state as a tap, including options removed by a clue.
+        document
+          .querySelector<HTMLButtonElement>(
+            `button[data-answer-key="${event.key}"]`,
+          )
+          ?.click()
       } else if (
         currentPlay.ans !== null &&
         !currentPlay.pick &&
