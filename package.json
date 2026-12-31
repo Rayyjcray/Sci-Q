@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test --test-concurrency=1 \"scripts/test-*.mjs\"",
     "test:profile": "node --test scripts/test-profile-pictures.mjs",
-    "test:backend": "node --test --test-concurrency=1 scripts/test-game-backend.mjs scripts/test-superadmin.mjs",
+    "test:backend": "node --test --test-concurrency=1 scripts/test-game-backend.mjs scripts/test-quest-master.mjs scripts/test-superadmin.mjs",
     "test:ui": "node --test --test-concurrency=1 scripts/test-dashboard-ui.mjs scripts/test-landing-ui.mjs scripts/test-login-ui.mjs scripts/test-superadmin-ui.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",

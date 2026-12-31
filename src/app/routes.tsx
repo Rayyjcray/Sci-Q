@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
-import { AppShell } from '../components/layout/AppShell'
+import { QuestMasterDashboard } from '../pages/teacher/QuestMasterDashboard'
 import { RequireRole } from '../components/layout/RequireRole'
 import { RootLayout } from '../components/layout/RootLayout'
 import { AuthCallbackPage } from '../pages/AuthCallbackPage'
@@ -7,14 +7,12 @@ import { AuthErrorPage } from '../pages/AuthErrorPage'
 import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
-import { AvatarPage } from '../pages/student/AvatarPage'
-import { LeaderboardPage } from '../pages/student/LeaderboardPage'
+import { lobbyRoutes } from '../features/game/lobbyRoutes'
 import { PlayPage } from '../pages/student/PlayPage'
-import { QuestMapPage } from '../pages/student/QuestMapPage'
 import { CreateQuestPage } from '../pages/teacher/CreateQuestPage'
 import { RosterPage } from '../pages/teacher/RosterPage'
 import { StudentDashboardPage } from '../pages/student/StudentDashboardPage'
-import { SettingsPage } from '../pages/student/SettingsPage'
+import { SettingsPage } from '../pages/teacher/SettingsPage'
 import { ChapterAccessPage } from '../pages/teacher/ChapterAccessPage'
 
 export const router = createBrowserRouter([
@@ -34,24 +32,17 @@ export const router = createBrowserRouter([
         element: <RequireRole role="student" />,
         children: [
           { path: '/play', element: <PlayPage /> },
-          {
-            element: <AppShell />,
-            children: [
-              { path: '/dashboard', element: <StudentDashboardPage /> },
-              { path: '/quests', element: <QuestMapPage /> },
-              { path: '/leaderboard', element: <LeaderboardPage /> },
-              { path: '/avatar', element: <AvatarPage /> },
-              { path: '/inventory', element: <AvatarPage /> },
-              { path: '/settings', element: <SettingsPage /> },
-            ],
-          },
+          ...Object.entries(lobbyRoutes).map(([path, panel]) => ({
+            path,
+            element: <StudentDashboardPage panel={panel} />,
+          })),
         ],
       },
       {
         element: <RequireRole role="master" />,
         children: [
           {
-            element: <AppShell />,
+            element: <QuestMasterDashboard />,
             children: [
               { path: '/class', element: <RosterPage /> },
               { path: '/class/chapters', element: <ChapterAccessPage /> },

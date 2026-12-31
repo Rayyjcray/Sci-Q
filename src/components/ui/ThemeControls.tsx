@@ -1,35 +1,32 @@
 import { useGame } from '../../features/game/useGame'
-
-export function SoundButton() {
-  const { profile, toggleMute, busy } = useGame()
-  return (
-    <button
-      className="btn ghost sm"
-      type="button"
-      disabled={busy}
-      onClick={toggleMute}
-      aria-pressed={!profile.mute}
-      aria-label="Sound effects"
-    >
-      {profile.mute ? 'Sound off' : 'Sound on'}
-    </button>
-  )
-}
+import { DashboardIcon } from '../../pages/student/DashboardIcon'
+import './ThemeControls.css'
 
 export function ThemeControls() {
-  const { theme, toggleTheme, busy } = useGame()
+  const { busy, toggleMute, profile, toggleTheme, theme } = useGame()
   return (
-    <>
-      <SoundButton />
+    <div className="dashboard-tools">
       <button
-        className="btn ghost sm"
         type="button"
+        className="lobby-balance"
+        disabled={busy}
+        onClick={toggleMute}
+        aria-label="Sound effects"
+        aria-pressed={!profile.mute}
+        title={profile.mute ? 'Sound off' : 'Sound on'}
+      >
+        <DashboardIcon name="speaker" />
+        <span>Sound {profile.mute ? 'off' : 'on'}</span>
+      </button>
+      <button
+        type="button"
+        className="lobby-tool"
         disabled={busy}
         onClick={toggleTheme}
-        aria-label="Switch light or dark theme"
+        aria-label={theme === 'dark' ? 'Switch to day' : 'Switch to night'}
       >
-        {theme === 'dark' ? 'Light' : 'Dark'}
+        <DashboardIcon name={theme === 'dark' ? 'moon' : 'sun'} />
       </button>
-    </>
+    </div>
   )
 }

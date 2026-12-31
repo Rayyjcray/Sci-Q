@@ -1,3 +1,5 @@
+import type { ShopAction } from './shop'
+import { isLobbyPath } from './lobbyRoutes'
 import {
   useEffect,
   memo,
@@ -25,7 +27,6 @@ import type {
   MadeQuest,
   ModalState,
   PlayState,
-  QuestDraft,
 } from './types'
 import { GameContext } from './useGame'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -104,25 +105,27 @@ const GameSession = memo(function GameSession({
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [glow, setGlow] = useState(0)
   const [boardTab, setBoardTab] = useState<'c' | 'o'>('c')
-  const [made, setMade] = useState<MadeQuest[]>([
-    { title: 'Meet the Matter', type: 'Multiple choice', difficulty: 'Easy' },
-    { title: 'States of Matter', type: 'True or false', difficulty: 'Easy' },
-  ])
-  const [draft, setDraft] = useState<QuestDraft>({
-    type: 'Multiple choice',
-    diff: 'Easy',
-    att: 3,
-    time: '5 minutes',
-    fb: true,
-    npc: 'Slime',
-  })
+  const [made, setMade] = useState<MadeQuest[]>(
+    configured
+      ? []
+      : [
+          {
+            title: 'Meet the Matter',
+            type: 'Multiple choice',
+            difficulty: 'Easy',
+          },
+          {
+            title: 'States of Matter',
+            type: 'True or false',
+            difficulty: 'Easy',
+          },
+        ],
+  )
   const toastId = useRef(0)
   const profileRef = useRef(profile)
   const playRef = useRef(play)
   const modalRef = useRef(modal)
   const madeRef = useRef(made)
-  const draftRef = useRef(draft)
-  const answerRef = useRef<(value: number | string) => void>(() => {})
   const nextRef = useRef<() => void>(() => {})
 
   const meta = (session?.user.user_metadata ?? {}) as {
@@ -207,7 +210,6 @@ const GameSession = memo(function GameSession({
     playRef.current = play
     modalRef.current = modal
     madeRef.current = made
-    draftRef.current = draft
   })
 
   useLayoutEffect(() => {
@@ -273,6 +275,25 @@ const GameSession = memo(function GameSession({
     await backendTask(() => updateDashboard(() => fetchDashboard(id)))
   }
 
+  async function shopAction(item: ShopAction) {
+    if (!dashboard?.bag || busyRef.current)
+      throw new Error('Shop unavailable. Please try again.')
+    const version = dashboard.bag.version
+    try {
+      await backendTask(() =>
+        updateDashboard(() =>
+          gameRpc<Dashboard>('game_shop', { p_item: item, p_version: version }),
+        ),
+      )
+      fx('tap')
+    } catch (error) {
+      // Another tab may have spent some of this balance, or the reply may
+      // have been lost. Refresh the revision before allowing a new purchase.
+      await queryClient.invalidateQueries({ queryKey: ['game', userId] })
+      throw error
+    }
+  }
+
   async function remoteAction(
     action: string,
     value: number | string | null = null,
@@ -296,6 +317,9 @@ const GameSession = memo(function GameSession({
           setModal(next.result)
           fx(next.result.win ? 'win' : 'lose')
         }
+        await updateDashboard(() => fetchDashboard())
+      } else if (action === 'item') {
+        fx('pu')
         await updateDashboard(() => fetchDashboard())
       }
     })
@@ -632,33 +656,18 @@ const GameSession = memo(function GameSession({
     }))
   }
 
-  function updateDraft(patch: Partial<QuestDraft>) {
-    setDraft((current) => ({ ...current, ...patch }))
-  }
-
-  function addQuest(title: string) {
-    if (configured) {
-      toast(
-        'Publish chapter quests through your school content administrator. Local demo quests are not saved to your class.',
-        'bad',
-      )
-      return false
-    }
+  function addDemoQuest(quest: MadeQuest) {
+    if (configured) return false
     if (madeRef.current.length >= 10) {
       toast('Chapter 1 already has 10 quests.', 'bad')
       return false
     }
-    const current = draftRef.current
-    setMade((list) => [
-      ...list,
-      { title, type: current.type, difficulty: current.diff },
-    ])
-    toast(`Quest added: ${title}`, 'ok')
+    setMade((list) => [...list, quest])
+    toast(`Quest added: ${quest.title}`, 'ok')
     return true
   }
 
   useLayoutEffect(() => {
-    answerRef.current = answer
     nextRef.current = nextQuestion
   })
 
@@ -683,7 +692,12 @@ const GameSession = memo(function GameSession({
         /^[1-4]$/.test(event.key) &&
         Number(event.key) <= question.o.length
       ) {
-        answerRef.current(Number(event.key) - 1)
+        // Use the same disabled state as a tap, including options removed by a clue.
+        document
+          .querySelector<HTMLButtonElement>(
+            `button[data-answer-key="${event.key}"]`,
+          )
+          ?.click()
       } else if (
         currentPlay.ans !== null &&
         !currentPlay.pick &&
@@ -717,7 +731,6 @@ const GameSession = memo(function GameSession({
     glow,
     boardTab,
     made,
-    draft,
     fx,
     toast,
     toggleTheme,
@@ -737,8 +750,9 @@ const GameSession = memo(function GameSession({
     openForgot,
     setBoardTab,
     toggleEquip,
-    updateDraft,
-    addQuest,
+    shopAction,
+    consumeItem: (item) => void remoteAction('item', item).catch(() => {}),
+    addDemoQuest,
   }
 
   return (
@@ -746,7 +760,10 @@ const GameSession = memo(function GameSession({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <div key={location.pathname} className={entrance}>
+      <div
+        key={isLobbyPath(location.pathname) ? '/dashboard' : location.pathname}
+        className={isLobbyPath(location.pathname) ? undefined : entrance}
+      >
         {children}
       </div>
       <div id="t" aria-live="polite">
@@ -761,6 +778,7 @@ const GameSession = memo(function GameSession({
         attempts={activeProfile.att}
         quests={dashboard?.quests}
         resultBoss={play?.boss}
+        blade={dashboard?.bag?.equipped}
         busy={busy}
         onClose={closeModal}
         onStart={startQuest}
