@@ -104,7 +104,7 @@
 .quest-art [data-scene='boss'] {
   --scene: url('/landing/clearing.webp');
 }
-.quest-art [data-scene='boss'] .lobby-sprite {
+.quest-art :is([data-scene='boss'], [data-npc]) .lobby-sprite {
   width: min(34%, var(--art-height) * 0.49);
   left: 25%;
 }

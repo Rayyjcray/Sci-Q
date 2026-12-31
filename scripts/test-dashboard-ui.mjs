@@ -83,6 +83,28 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     const characters = {}
     let rejectCharacterSave = true
     let rejectFirstCode = true
+    const library = { drafts: [], published: [] }
+    const classes = [
+      {
+        ...chapter,
+        campaign: 'Grade 7 Science',
+        campaignId: 'campaign',
+        campaignPublished: true,
+        owned: true,
+        questCount: 2,
+        published: true,
+      },
+      {
+        id: 'chapter-2',
+        title: 'Motion',
+        campaign: 'Grade 7 Science',
+        campaignId: 'campaign',
+        campaignPublished: true,
+        owned: true,
+        questCount: 0,
+        published: false,
+      },
+    ]
     const session = (id, name) => {
       const exp = Math.floor(Date.now() / 1000) + 3600
       const encode = (value) =>
@@ -294,10 +316,82 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
         item.equipped = !item.equipped
       } else if (rpc === 'game_teacher_chapters') {
         assert.equal(state.role, 'master')
-        response = [
-          { ...chapter, questCount: 2, published: true },
-          { id: 'chapter-2', title: 'Motion', questCount: 0, published: false },
-        ]
+        response = classes
+      } else if (rpc === 'game_teacher_roster') {
+        assert.equal(state.role, 'master')
+        response =
+          args.p_chapter === chapter.id
+            ? {
+                total: 2,
+                students: [
+                  {
+                    id: '1',
+                    name: 'Classmate A',
+                    score: 0,
+                    cleared: 0,
+                    started: true,
+                    test: true,
+                  },
+                  {
+                    id: '2',
+                    name: 'Classmate B',
+                    score: null,
+                    cleared: 0,
+                    started: false,
+                    test: false,
+                  },
+                  {
+                    id: '3',
+                    name: 'Classmate C',
+                    score: 88,
+                    cleared: 2,
+                    started: true,
+                    test: false,
+                  },
+                ],
+              }
+            : { total: 0, students: [] }
+      } else if (rpc === 'game_create_chapter') {
+        assert.equal(state.role, 'master')
+        assert.equal(args.p_campaign_title, 'Grade 8')
+        classes.push({
+          id: args.p_id,
+          title: args.p_title,
+          campaign: args.p_campaign_title,
+          campaignId: 'new',
+          published: true,
+          owned: true,
+          campaignPublished: true,
+          questCount: 0,
+        })
+        response = args.p_id
+      } else if (rpc === 'game_teacher_quests') {
+        assert.equal(state.role, 'master')
+        response = library
+      } else if (rpc === 'game_save_quest') {
+        assert.equal(args.p_chapter, classes.at(-1).id)
+        assert.equal(state.role, 'master')
+        const content = args.p_content
+        assert.equal(content.npc, 'Wisp')
+        assert.equal(content.maxAttempts, 2)
+        assert.equal(content.difficulty, 3)
+        assert.equal(content.timeLimit, 600)
+        assert.equal(content.feedback, false)
+        assert.equal(content.questions[0].correct, 0)
+        if (args.p_publish) {
+          assert.equal(args.p_id, library.drafts[0].id)
+          assert.equal(args.p_revision, 1)
+          library.drafts = []
+          library.published.push({
+            id: args.p_id,
+            title: content.title,
+            type: content.type,
+            questionCount: content.questions.length,
+            boss: content.boss,
+          })
+          classes.at(-1).questCount++
+        } else library.drafts = [{ id: args.p_id, revision: 1, content }]
+        response = args.p_revision + 1
       } else if (rpc === 'game_chapter_code') {
         assert.equal(state.role, 'master')
         assert.equal(args.p_chapter, chapter.id)
@@ -870,7 +964,7 @@ test('student lobby: character setup, enrollment, chapter carousel, shop, items,
     await page.goto('http://127.0.0.1:4174/login?role=student&next=/quests')
     await expect(page).toHaveURL('http://127.0.0.1:4174/class')
     await expect(
-      page.getByRole('heading', { name: 'Chapter 1 students' }),
+      page.getByRole('heading', { name: 'Students', exact: true }),
     ).toBeVisible()
     await checkTeacherDashboard(page)
     assert.equal(accounts[bob].theme, 'light')
@@ -912,14 +1006,22 @@ async function checkTeacherDashboard(page) {
   await expect(link('Admin')).toHaveCount(0)
   await expect(link('Students')).toHaveAttribute('aria-current', 'page')
   const rows = main.getByRole('table').locator('tbody tr')
-  await expect(rows).toHaveCount(6)
+  await expect(rows).toHaveCount(3)
+  await expect(rows.first()).toContainText('Test account')
+  await expect(rows.nth(1)).toContainText('Not started')
+  await expect(rows.last()).toContainText('2 of 2')
   await checkLayout()
   await button('Review support list').click()
-  await expect(rows).toHaveCount(2)
-  await expect(rows.first()).toContainText('Ken T.')
-  await expect(rows.last()).toContainText('35%')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Classmate A')
+  await expect(rows.first()).toContainText('0%')
   await button('Show all students').click()
-  await expect(rows).toHaveCount(6)
+  await expect(rows).toHaveCount(3)
+  const picker = main.getByRole('combobox', { name: 'Chapter', exact: true })
+  await picker.selectOption('chapter-2')
+  await expect(main).toContainText('No students have joined')
+  await picker.selectOption('chapter-1')
+  await expect(rows).toHaveCount(3)
   await button('Switch to day').click()
   await expect(button('Switch to night')).toBeEnabled()
 
@@ -937,13 +1039,35 @@ async function checkTeacherDashboard(page) {
   await page.keyboard.press('Enter')
   await expect(main.getByText('SCIQ123456')).toHaveCount(0)
 
+  await button('+ New chapter').click()
+  await page.getByLabel('Campaign title').fill('Grade 8')
+  await page.getByLabel('Chapter title').fill('Gravity and motion')
+  await button('Create and publish chapter').click()
+  await expect(
+    main.getByRole('heading', { name: 'Gravity and motion' }),
+  ).toBeVisible()
   await link('Create quest').click()
-  await button('Add quest').click()
+  await expect(picker.locator('option:checked')).toContainText(
+    'Gravity and motion',
+  )
+  await button('Publish quest').click()
   await expect(main.getByRole('alert')).toContainText('at least 3 characters')
   const title = page.getByLabel('Quest title')
   await expect(title).toBeFocused()
   await title.fill('Gravity')
-  await page.getByLabel('Quest type').selectOption('Image identification')
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await link('Students').click()
+  await expect(title).toHaveValue('Gravity')
+  await button('Publish quest').click()
+  await expect(main.getByRole('alert')).toContainText('needs a prompt')
+  await page
+    .getByLabel('Prompt')
+    .fill('Which force pulls objects towards Earth?')
+  await page.getByLabel('Choice 1', { exact: true }).fill('Gravity')
+  await page.getByLabel('Choice 2', { exact: true }).fill('Friction')
+  await page.getByLabel('Mark choice 1 correct').check()
+  await button('+ Add question').click()
+  await button('Remove question 2').click()
   await button('Hard').click()
   await page.getByLabel('Attempts').fill('2')
   await page.getByLabel('Time limit').selectOption('10 minutes')
@@ -954,11 +1078,20 @@ async function checkTeacherDashboard(page) {
     await expect(page.getByAltText(npc + ' preview')).toBeVisible()
   }
   await checkLayout()
-  await button('Add quest').click()
-  await expect(page.getByText(/Publish chapter quests through/)).toBeVisible()
-  await expect(main).toContainText('2 of 10 regular quests')
+  await button('Save draft').click()
+  await expect(button('Edit Gravity')).toBeVisible()
+  await page.reload()
+  await button('Edit Gravity').click()
   await expect(title).toHaveValue('Gravity')
-
+  await expect(page.getByLabel('Choice 1', { exact: true })).toHaveValue(
+    'Gravity',
+  )
+  await button('Publish quest').click()
+  await expect(main.getByRole('listitem')).toContainText('Gravity')
+  await expect(button('Edit Gravity')).toHaveCount(0)
+  await expect(title).toHaveValue('')
+  await picker.selectOption('chapter-2')
+  await expect(button('Publish quest')).toBeDisabled()
   await link('Settings').click()
   await expect(main).toContainText('bob@aup.edu.ph')
   await expect(main).toContainText('Quest Master')

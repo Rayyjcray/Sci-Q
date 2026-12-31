@@ -91,23 +91,6 @@ export const ACCESSORIES: { key: EqKey; name: string; level: number }[] = [
   { key: 'cape', name: 'Gold cape', level: 3 },
 ]
 
-export const QUEST_TYPES = [
-  'Multiple choice',
-  'True or false',
-  'Short answer',
-  'Image identification',
-  'Drawing activity',
-]
-
-export const ROSTER = [
-  ['Maya K.', 10, 92, 0],
-  ['Leo P.', 8, 81, 0],
-  ['Noor S.', 6, 64, 0],
-  ['Ken T.', 4, 38, 1],
-  ['Ivy R.', 3, 35, 1],
-  ['Omar D.', 1, 0, 0],
-] as const
-
 export function fmt(n: number) {
   return Number.isInteger(n) ? String(n) : n.toFixed(1)
 }

@@ -1,5 +1,6 @@
 import { CharacterIdleSprite } from '../../features/game/characters/CharacterIdleSprite'
 import type { Character } from '../../features/game/characters/character'
+import { questNpcs, type QuestNpc } from '../../features/game/questNpcs'
 import { ACCESSORIES } from '../../features/game/content'
 import { useGame } from '../../features/game/useGame'
 import { accessoryArt } from '../../features/landing/art/accessories'
@@ -47,23 +48,26 @@ export function ChapterScene({
   index,
   character,
   boss = false,
+  npc,
 }: {
   title: string
   index: number
   character?: Character
   boss?: boolean
+  npc?: QuestNpc | null
 }) {
   return (
     <div
       className="lobby-scene"
       data-scene={boss ? 'boss' : sceneFor(title, index)}
+      data-npc={npc}
     >
       {character && <Explorer character={character} />}
-      {boss && (
+      {(boss || npc) && (
         <img
           className="quest-boss"
-          src="/landing/golem.webp"
-          alt="Crystal golem"
+          src={questNpcs[npc ?? 'Golem']}
+          alt={npc ?? 'Crystal golem'}
         />
       )}
     </div>

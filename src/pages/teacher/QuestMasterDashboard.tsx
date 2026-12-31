@@ -20,7 +20,7 @@ const tabs = {
 
 export function QuestMasterDashboard() {
   const { profile, busy, logout } = useGame()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const admin = profile.role === 'super_admin'
   return (
     <div className="student-lobby master-lobby">
@@ -63,7 +63,7 @@ export function QuestMasterDashboard() {
       </div>
       <nav className="lobby-nav" aria-label="Main">
         {(Object.keys(tabs) as (keyof typeof masterRoutes)[]).map((path) => (
-          <NavLink key={path} to={path} end>
+          <NavLink key={path} to={{ pathname: path, search }} end>
             {tabs[path]}
             <span>{masterRoutes[path]}</span>
           </NavLink>

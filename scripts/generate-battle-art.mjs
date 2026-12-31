@@ -156,7 +156,7 @@ const HERO = raster(16, 22, (x, y) => HERO_COLORS[HERO_ROWS[y][x]] ?? null)
 const output = new URL('../src/features/landing/art/', import.meta.url)
 mkdirSync(output, { recursive: true })
 
-function save(name, width, height, rects) {
+function save(name, width, height, rects, folder = output) {
   // One path per color preserves every pixel without thousands of DOM nodes.
   const colors = new Map()
   for (const { x, y, w, fill } of rects) {
@@ -166,7 +166,7 @@ function save(name, width, height, rects) {
     .map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`)
     .join('')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${paths}</svg>\n`
-  writeFileSync(new URL(name + '.svg', output), svg)
+  writeFileSync(new URL(name + '.svg', folder), svg)
   console.log(
     `${name}: ${rects.length} rectangles -> 1 image (${colors.size} paths)`,
   )
@@ -175,5 +175,5 @@ function save(name, width, height, rects) {
 save('battle-field', 90, 66, FIELD)
 save('battle-platform-30', 30, 9, PLATFORMS[30])
 save('battle-platform-36', 36, 9, PLATFORMS[36])
-save('battle-slime', 24, 18, SLIME)
+save('slime', 24, 18, SLIME, new URL('../public/dashboard/', import.meta.url))
 save('battle-hero', 16, 22, HERO)

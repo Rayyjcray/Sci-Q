@@ -52,6 +52,7 @@ export function QuestScene({
           index={chapterIndex}
           character={character}
           boss={boss}
+          npc={play.npc}
         />
         <div className="quest-hud">
           <div className="quest-health">

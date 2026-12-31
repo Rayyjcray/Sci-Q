@@ -142,8 +142,10 @@ function AnswerChoices({
           !answered &&
           question.o.length > 2 &&
           wrongIndexes.includes(index)
-        const right = answered && index === question.a
-        const wrong = answered && index === play.ans && !play.ok
+        const right =
+          answered && play.feedback !== false && index === question.a
+        const wrong =
+          answered && play.feedback !== false && index === play.ans && !play.ok
         return (
           <button
             key={index}
@@ -196,14 +198,20 @@ function AnswerFeedback({
   }, [busy, play.pick, play.end])
   return (
     <div ref={feedback} className="quest-response">
-      <div
-        className={cx('quest-feedback', play.ok ? 'ok' : 'bad')}
-        role="status"
-      >
-        <b>{play.ok ? 'Correct!' : 'Not quite.'}</b>{' '}
-        {!play.ok && question.t === 'sa' ? `The answer is ${question.a}. ` : ''}
-        {question.f}
-      </div>
+      {play.feedback === false ? (
+        <p role="status">Answer recorded.</p>
+      ) : (
+        <div
+          className={cx('quest-feedback', play.ok ? 'ok' : 'bad')}
+          role="status"
+        >
+          <b>{play.ok ? 'Correct!' : 'Not quite.'}</b>{' '}
+          {!play.ok && question.t === 'sa'
+            ? `The answer is ${question.a}. `
+            : ''}
+          {question.f}
+        </div>
+      )}
       {play.pick ? (
         <section className="quest-powers">
           <h3>Choose a Power-Up</h3>

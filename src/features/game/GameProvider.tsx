@@ -26,7 +26,6 @@ import type {
   MadeQuest,
   ModalState,
   PlayState,
-  QuestDraft,
 } from './types'
 import { GameContext } from './useGame'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -92,24 +91,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [glow, setGlow] = useState(0)
   const [boardTab, setBoardTab] = useState<'c' | 'o'>('c')
-  const [made, setMade] = useState<MadeQuest[]>([
-    { title: 'Meet the Matter', type: 'Multiple choice', difficulty: 'Easy' },
-    { title: 'States of Matter', type: 'True or false', difficulty: 'Easy' },
-  ])
-  const [draft, setDraft] = useState<QuestDraft>({
-    type: 'Multiple choice',
-    diff: 'Easy',
-    att: 3,
-    time: '5 minutes',
-    fb: true,
-    npc: 'Slime',
-  })
+  const [made, setMade] = useState<MadeQuest[]>(
+    configured
+      ? []
+      : [
+          {
+            title: 'Meet the Matter',
+            type: 'Multiple choice',
+            difficulty: 'Easy',
+          },
+          {
+            title: 'States of Matter',
+            type: 'True or false',
+            difficulty: 'Easy',
+          },
+        ],
+  )
   const toastId = useRef(0)
   const profileRef = useRef(profile)
   const playRef = useRef(play)
   const modalRef = useRef(modal)
   const madeRef = useRef(made)
-  const draftRef = useRef(draft)
   const nextRef = useRef<() => void>(() => {})
 
   const meta = (session?.user.user_metadata ?? {}) as {
@@ -190,7 +192,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     playRef.current = play
     modalRef.current = modal
     madeRef.current = made
-    draftRef.current = draft
   })
 
   useLayoutEffect(() => {
@@ -637,28 +638,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }))
   }
 
-  function updateDraft(patch: Partial<QuestDraft>) {
-    setDraft((current) => ({ ...current, ...patch }))
-  }
-
-  function addQuest(title: string) {
-    if (configured) {
-      toast(
-        'Publish chapter quests through your school content administrator. Local demo quests are not saved to your class.',
-        'bad',
-      )
-      return false
-    }
+  function addDemoQuest(quest: MadeQuest) {
+    if (configured) return false
     if (madeRef.current.length >= 10) {
       toast('Chapter 1 already has 10 quests.', 'bad')
       return false
     }
-    const current = draftRef.current
-    setMade((list) => [
-      ...list,
-      { title, type: current.type, difficulty: current.diff },
-    ])
-    toast(`Quest added: ${title}`, 'ok')
+    setMade((list) => [...list, quest])
+    toast(`Quest added: ${quest.title}`, 'ok')
     return true
   }
 
@@ -726,7 +713,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     glow,
     boardTab,
     made,
-    draft,
     fx,
     toast,
     toggleTheme,
@@ -748,8 +734,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     toggleEquip,
     shopAction,
     consumeItem: (item) => void remoteAction('item', item).catch(() => {}),
-    updateDraft,
-    addQuest,
+    addDemoQuest,
   }
 
   return (

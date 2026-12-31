@@ -1,3 +1,4 @@
+import type { QuestNpc } from './questNpcs'
 import type { ShopAction } from './shop'
 import type { EqKey, PowerName, Question, Role } from './content'
 import type { Profile } from './profile'
@@ -29,6 +30,8 @@ export interface PlayState {
   version?: number
   title?: string
   boss?: boolean
+  npc?: QuestNpc | null
+  feedback?: boolean
   maxHearts?: number
   hintLetter?: string
   hiddenOptions?: number[]
@@ -54,15 +57,6 @@ export interface MadeQuest {
   difficulty: string
 }
 
-export interface QuestDraft {
-  type: string
-  diff: 'Easy' | 'Medium' | 'Hard'
-  att: number
-  time: string
-  fb: boolean
-  npc: 'Slime' | 'Golem' | 'Wisp'
-}
-
 export interface GameContextValue {
   dashboard: Dashboard | null
   backendLoading: boolean
@@ -77,7 +71,6 @@ export interface GameContextValue {
   glow: number
   boardTab: 'c' | 'o'
   made: MadeQuest[]
-  draft: QuestDraft
   fx: (kind: SoundName) => void
   toast: (message: string, kind?: 'ok' | 'bad') => void
   toggleTheme: () => void
@@ -99,6 +92,5 @@ export interface GameContextValue {
   toggleEquip: (key: EqKey) => void
   shopAction: (item: ShopAction) => Promise<void>
   consumeItem: (item: 'potion' | 'leaf') => void
-  updateDraft: (patch: Partial<QuestDraft>) => void
-  addQuest: (title: string) => boolean
+  addDemoQuest: (quest: MadeQuest) => boolean
 }

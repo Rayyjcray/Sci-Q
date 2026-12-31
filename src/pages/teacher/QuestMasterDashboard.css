@@ -316,10 +316,21 @@
   margin: auto;
   grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
 }
-.master-form {
+/* Keep the frame clear of text as questions and student rows are added. */
+.master-builder .master-form,
+.master-roster .master-progress {
+  background-size: 116% 130%;
+  outline: 1px solid #b0895e99;
+  outline-offset: -14px;
+}
+.master-form,
+.master-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 15px;
+}
+.master-fields {
+  gap: inherit;
 }
 .master-form :is(label, .lab) {
   font-size: 15px;
@@ -728,5 +739,168 @@
   }
   .master-form .lobby-picker {
     font-size: 13px;
+  }
+}
+
+.master-selector {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  color: var(--cream);
+  font-size: 16px;
+  text-shadow: 0 2px #103751;
+}
+.master-selector select {
+  min-width: 0;
+  max-width: 440px;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  background: var(--cream);
+  border: 2px solid var(--brown);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 8px;
+  min-height: 42px;
+  box-shadow: 0 3px var(--brown);
+}
+.master-body .master-toggle {
+  margin: 0 auto 24px;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+.master-body .master-create {
+  margin: 0 auto 28px;
+  max-width: 500px;
+}
+.master-form fieldset,
+.master-form label {
+  min-width: 0;
+}
+.master-form label .in {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.master-form textarea {
+  resize: vertical;
+}
+.master-row,
+.master-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.master-row {
+  margin: 12px 0;
+}
+.master-row .lobby-picker,
+.master-questions .lobby-picker {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.master-questions {
+  border-top: 1px solid var(--ln);
+  padding-top: 14px;
+}
+.master-questions fieldset {
+  border: 1px solid var(--ln2);
+  background: #fff6df99;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 14px 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.master-questions legend {
+  padding-inline: 5px;
+  font-weight: 900;
+}
+.master-questions .master-choice label {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 6px;
+  cursor: pointer;
+  margin: 0;
+}
+.master-choice input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--brown);
+}
+.master-choice {
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+.master-choice .in {
+  flex: 1;
+  font-size: 16px;
+}
+.master-questions .master-row {
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.master-questions small {
+  font-weight: 600;
+}
+.master-quests .master-note {
+  margin-block: 20px 8px;
+}
+.master-chapter .lobby-links {
+  margin-top: 14px;
+  justify-content: center;
+}
+.master-link {
+  display: block;
+  margin-top: 18px;
+  text-decoration: underline;
+  text-align: center;
+}
+.master-progress tbody th {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.master-progress .master-tag {
+  white-space: nowrap;
+}
+.master-message h2 + p {
+  margin-top: 12px;
+}
+.master-form .lobby-button:disabled {
+  opacity: 0.6;
+}
+@media (min-width: 761px) {
+  .master-builder .master-quests {
+    position: sticky;
+    top: 0;
+    max-height: calc(100dvh - var(--nav) - var(--top) - var(--safe) - 70px);
+    overflow: auto;
+    overscroll-behavior: auto;
+  }
+}
+@media (max-width: 600px) {
+  .master-selector {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .master-row .lobby-button {
+    font-size: 15px;
+    padding-inline: 5px;
+  }
+  .master-questions fieldset {
+    padding: 10px;
+  }
+  .master-progress tbody th {
+    max-width: none;
   }
 }

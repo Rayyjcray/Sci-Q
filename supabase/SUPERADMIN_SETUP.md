@@ -66,8 +66,9 @@ form's Student and Quest Master buttons do not assign privileges.
 3. Open a private browser window. On the regular login form, enter the full
    issued address in **School email** and use the issued password. No Google account or
    confirmation email is needed. New students choose a character and can join
-   a published chapter with a code. Quest Masters need an owned or assigned
-   campaign to see chapters, just like other teachers.
+   a published chapter with a code. After the [Quest Master migration](GAME_DASHBOARD_SETUP.md),
+   Quest Masters can create a campaign and publish their first chapter in
+   **Chapter access** or work in chapters assigned to them.
 4. Use **Test accounts only** to find the account. Check that it cannot be
    promoted to Super Admin. Check **Audit** for the target ID, action, time
    and administrator. The dashboard logs new test creations, deletions, role

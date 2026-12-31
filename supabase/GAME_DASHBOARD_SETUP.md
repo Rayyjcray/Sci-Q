@@ -15,10 +15,15 @@ use your existing Supabase authentication project and callback settings.
    Supabase, choose **New query**, paste the entire
    [Village shop migration](migration/20261106000000_village_shop.sql), and
    select **Run** once. The shop needs no new Edge Function or client secret.
-4. Deploy the updated frontend. Until the migration is applied, the Shop
-   displays a setup message and disables purchases.
+4. After Village Shop, run the entire
+   [Quest Master migration](migration/20261107000000_quest_master.sql) once
+   in **SQL Editor → New query**. This adds chapter creation, private drafts,
+   publishing, roster queries, and NPC and feedback settings for gameplay.
+   No Edge Function or new client secret is required.
+5. Deploy the updated frontend. The Quest Master tools require the new database
+   functions.
 
-The migration does not create or enroll students in any chapter automatically.
+These migrations do not create or enroll students automatically.
 Real accounts start with no chapters and zero EXP, plus the starter red cap.
 Browser settings can remain local for the signed-out/demo experience; authenticated
 sound/theme settings and chapter selection are saved per account.
@@ -35,26 +40,40 @@ set role = 'quest_master'
 where email = 'YOUR_TEACHER@aup.edu.ph';
 ```
 
-The teacher needs an owned campaign or a `campaign_teachers` assignment. Publish
-the campaign, chapter, and its quests. Each objective question needs an answer key
-in `question_answer_keys`. Supported quest types in the lobby are
-`multiple_choice`, `true_false`, and `short_answer`.
+Sign out and back in after a role change. Quest Masters can start immediately.
+They can also work in chapters assigned through `campaign_teachers`.
 
-For testing without preparing a full chapter, edit the `teacher_email` value in
-`seed_matter_example.sql`, then run that optional script. It creates the sample
-Matter chapter with ten quests and a Boss. Review/replace its sample questions
-before using it for an actual class. Rerunning it does not duplicate the sample.
+1. Open **Chapter access**. Use the first chapter form or **+ New chapter**.
+   Enter a campaign and chapter title or select an existing published campaign
+   you own. **Create and publish chapter** makes the chapter live immediately.
+   Owners can also publish existing chapters within a live campaign. Ask a
+   Super Admin to reactivate a paused campaign.
+2. Choose **Add a quest**. Set the title, type, difficulty, attempts (1–5),
+   time limit, NPC, feedback and optional final boss. Enter 1–30 questions.
+   Use 2–4 distinct choices for multiple choice, mark True or False, or provide
+   a short answer. Short answers ignore case and surrounding spaces.
+3. **Save draft** stores unfinished work for your account only. Reopen it
+   under **My drafts**. Save before leaving the page. **Publish quest** checks
+   all questions and adds a playable quest to the chapter. Published quests
+   stay separate from editable drafts to preserve student attempts.
+4. In **Chapter access**, select **Show enrollment code** and share it with
+   your class. Students enter the code from **Journey** or **Quests**.
+5. Open **Students** and choose the chapter. The roster shows active student
+   enrollments, labels test accounts, and counts cleared published quests.
+   The average includes all scored attempts on published quests, including
+   retries. Only students with a score below 40% are flagged for support.
+   Use **Refresh** or wait for the automatic refresh every 30 seconds while
+   the page is visible.
 
-Log out and back in after changing a role. The teacher's **Chapter access** page
-lists their assigned chapters and retrieves each published chapter's enrollment
-code. Students enter that code from **Journey** or **Quests**. Codes are not exposed
-to arbitrary students through a public table.
+The optional `seed_matter_example.sql` script creates a sample chapter with all
+ten regular quests and a boss. Set `teacher_email` in the script before running
+it. Start a new chapter to publish more quests if the sample is full.
 
 ## Rules and limits
 
 - A level requires 20 cumulative EXP, matching the existing frontend/reference.
-- Quest EXP and maximum attempts come from the quest record; the sample uses
-  7.5 EXP for a regular quest and 25 for the Boss.
+- The editor allows up to 10 regular quests (7.5 EXP each) and one boss
+  (25 EXP) per chapter, with a passing score of 70%.
 - Published quests unlock in chapter order, with any explicit prerequisites also
   enforced. The Boss follows regular quests.
 - Server sessions enforce heart limits, earned Power-Ups, per-question answers,
@@ -71,9 +90,8 @@ to arbitrary students through a public table.
   equipment changes are verified on the server.
 - Image/drawing activities still need their separate upload/review workflow.
   They are labelled as teacher activities and cannot be launched in the lobby.
-- Existing teacher roster/quest-authoring demo screens are not a complete content
-  administration system. Populate reviewed content through the database for now;
-  local demo quest creation cannot silently publish online content.
+- Local demo quests stay in the browser session. Only authenticated Quest
+  Masters and Super Admins can publish online content in chapters they manage.
 
 ## Village shop and rewards
 
@@ -96,9 +114,9 @@ Attack does not affect grading.
 ## Verification
 
 Run `npm run test:backend` to test all migrations against a local PostgreSQL engine
-(PGlite), including enrollment permissions, hidden future answer keys, attempt
-limits, prerequisite locks, replay protection, equipment ownership, rankings, and
-account isolation. This test never connects to your hosted database.
+(PGlite), including chapter creation, draft privacy, publishing, roster scores,
+enrollment permissions, hidden future answer keys, attempt limits, prerequisite
+locks, replay protection, equipment ownership, rankings, and account isolation. This test never connects to your hosted database.
 
 Run `npm run test:ui` for the browser integration checks and desktop/mobile
 screenshots in `test-results/`. These checks use a mocked Supabase API and never
